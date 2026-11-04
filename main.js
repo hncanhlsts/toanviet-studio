@@ -202,6 +202,29 @@ function trimFormula(buf, depthPt, scale) {
   return { buf: img.crop({ x: 0, y: y0, width: W, height: y1 - y0 }).toPNG(), depthPt: dPt };
 }
 
+// Ảnh hình vẽ (hình phẳng, không gian, đồ thị, sơ đồ…): khung đối tượng có cỡ cố định, hình thu vừa theo một chiều nên
+// chiều kia thừa khoảng trống → chèn vào Word chiếm chỗ. Cắt sát phần có nét (cả bốn phía), chừa lề 4 px.
+// Nền trong suốt: nét là điểm có độ đục; nền trắng (Xem ▸ Ảnh xuất ra: nền trắng): nét là điểm không trắng.
+function trimFigure(buf, scale) {
+  const img = nativeImage.createFromBuffer(buf);
+  const { width: W, height: H } = img.getSize();
+  if (!W || !H) return buf;
+  const bmp = img.toBitmap(); // BGRA
+  const ink = (i) => bmp[i + 3] > 16 && Math.min(bmp[i], bmp[i + 1], bmp[i + 2]) < 245;
+  let x0 = W, y0 = H, x1 = -1, y1 = -1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!ink((y * W + x) * 4)) continue;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+    }
+  }
+  if (x1 < 0) return buf; // không có nét: giữ nguyên
+  const m = Math.round(4 * scale);
+  const cx = Math.max(0, x0 - m), cy = Math.max(0, y0 - m), cw = Math.min(W, x1 + m + 1) - cx, ch = Math.min(H, y1 + m + 1) - cy;
+  if (cx === 0 && cy === 0 && cw === W && ch === H) return buf;
+  return img.crop({ x: cx, y: cy, width: cw, height: ch }).toPNG();
+}
+
 // Chụp một đối tượng (hoặc cả trang) thành PNG độ phân giải cao
 async function capture(wc, target, scale) {
   const dbg = wc.debugger;
@@ -214,7 +237,7 @@ async function capture(wc, target, scale) {
     capture.depthPt = rect.depthPt || 0;
     const res = await dbg.sendCommand('Page.captureScreenshot', { format: 'png', clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale } });
     const raw = Buffer.from(res.data, 'base64');
-    if (!rect.depthPt) return raw;
+    if (!rect.depthPt) return target === 'page' ? raw : trimFigure(raw, scale);
     const t = trimFormula(raw, rect.depthPt, scale); capture.depthPt = t.depthPt; return t.buf;
   } finally {
     try { await wc.executeJavaScript('window.__endCapture()'); } catch (e) { /* cửa sổ đã đóng */ }

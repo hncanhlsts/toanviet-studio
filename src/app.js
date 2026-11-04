@@ -210,6 +210,40 @@
   let ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag;
   // ---------- Sơ đồ, sơ đồ tư duy (ô chữ, đường nối bám ô, thêm nhánh): src/mod/sodo.js ----------
   let sodo = { CLOSED: [], isConn: () => false, connSvg: () => "", refreshConns() {}, refreshAll() {} };
+  // Thu gọn khung vừa hình (hình phẳng, không gian): hình thu vừa khung theo một chiều, chiều kia thừa khoảng trống.
+  // Đo phần có nét (nét vẽ, tên điểm), bớt chiều thừa cho bằng lề của chiều vừa khít — tỉ lệ hình không đổi — rồi dời
+  // khung để nét vẽ đứng yên trên trang
+  function khungVua(o) {
+    // phần có nét của đối tượng, toạ độ theo trang (đơn vị px của trang, không tính phóng to)
+    const net = () => {
+      const el = page.querySelector(`[data-id="${o.id}"]`);
+      if (!el) return null;
+      const z = S.zoom || 1, pr = page.getBoundingClientRect();
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      el.querySelectorAll('svg line, svg path, svg circle, svg ellipse, svg polygon, svg polyline, svg rect, svg text, .lb').forEach((n) => {
+        if (n.closest('defs, marker, mask, clipPath, .handle, .pth, .roth')) return;
+        const st = getComputedStyle(n);
+        if (n.getAttribute('stroke') === 'transparent' || st.visibility === 'hidden' || st.display === 'none') return;
+        const r = n.getBoundingClientRect();
+        if (!r.width && !r.height) return;
+        x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom);
+      });
+      return isFinite(x0) ? { x: (x0 - pr.left) / z, y: (y0 - pr.top) / z, w: (x1 - x0) / z, h: (y1 - y0) / z } : null;
+    };
+    const b = net();
+    if (!b) return false;
+    const goc = { x: o.x, y: o.y, w: o.w, h: o.h };
+    // lề (tổng hai bên) của chiều vừa khít; chiều kia bớt cho bằng — rồi nới dần nếu bộ vẽ phải thu nhỏ hình (tên điểm
+    // nằm ngoài phần bộ vẽ tính lề) cho tới khi hình giữ đúng cỡ
+    const lam = Math.max(8, Math.min(o.w - b.w, o.h - b.h));
+    const thu = (k) => { if (o[k] - (k === 'w' ? b.w : b.h) - lam <= 2) return; o[k] = Math.round((k === 'w' ? b.w : b.h) + lam); renderObj(o); let n = 0, c; while ((c = net()) && (c.w < b.w - 0.5 || c.h < b.h - 0.5) && n++ < 60) { o[k] += 4; renderObj(o); } };
+    thu('h'); thu('w');
+    if (o.w >= goc.w && o.h >= goc.h) { Object.assign(o, goc); renderObj(o); return false; }
+    // dời khung để nét vẽ đứng yên trên trang
+    const c = net();
+    if (c) { o.x = Math.round(o.x + b.x - c.x); o.y = Math.round(o.y + b.y - c.y); renderObj(o); }
+    return true;
+  }
   function renderObj(o) {
     let el = page.querySelector(`[data-id="${o.id}"]`);
     if (!el) { el = document.createElement('div'); el.dataset.id = o.id; page.appendChild(el); }
@@ -1208,6 +1242,7 @@
       add(field('fill', 'Tô nhạt các mặt nhìn thấy', 'chk'));
       row(field('stroke', 'Độ dày nét', 'num', 0.1), field('color', 'Màu nét', 'color'));
     } else if (o.type === 'plane') {
+      btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
       const kinds = { __on: (k) => { o.script = Plane.scriptOf(k); } };
       Plane.KINDS.forEach((g) => { for (const k in g[1]) kinds[k] = g[1][k][0]; });
       add(field('kind', 'Hình mẫu (chọn lại sẽ thay kịch bản bên dưới)', 'sel', kinds));
@@ -1238,6 +1273,7 @@
       help('<b>Thông số và số đo</b>: dòng <code>so_do = 60  # chú thích</code> tạo một thông số; dùng tên đó trong toạ độ và phép dựng, ví dụ <code>B = quay(A, O, so_do)</code>. Viết <code>goc AOB = ?</code> hoặc <code>ghi AB = ? cm</code> để hình tự ghi số đo thật.');
       help('<b>Ký hiệu</b>: <code>goc BAC = 60^{\\circ}</code> (đỉnh ở giữa; thêm <code>x2</code> để vẽ hai cung) · <code>vuong BAC</code> · <code>bang AB AC = 1</code> (số gạch) · <code>ssong AB CD</code> · <code>ghi AB = 5\\,cm</code> · <code>diem M N</code> (chấm điểm) · <code>an P Q</code> (ẩn tên) · <code>nhan A = x</code> (đổi tên hiển thị)');
     } else if (o.type === 'space') {
+      btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
       const kinds = { __on: (k) => { o.script = Space.scriptOf(k); Object.assign(o, Space.viewOf(k)); } };
       Space.KINDS.forEach((g) => { for (const k in g[1]) kinds[k] = g[1][k][0]; });
       add(field('kind', 'Hình mẫu (chọn lại sẽ thay kịch bản bên dưới)', 'sel', kinds));
@@ -1838,6 +1874,7 @@
   // Dùng khi chụp ảnh minh hoạ: thêm đối tượng bằng lệnh
   window.__clear = () => loadDoc([], null);
   window.__add = (type, kind, extra) => { const o = insert(type, kind, extra); renderObj(o); return o.id; };
+  window.__khungVua = (id) => khungVua(get(id)); // kiểm thử
   window.__get = (id) => get(id);
   window.__unselect = () => select(null);
   window.__run = (c) => run(c);

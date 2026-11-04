@@ -458,6 +458,32 @@
     document.querySelector('#bgdlg') && document.querySelector('#bgdlg').close();
   });
 
+  // hình chèn vào Word thừa khoảng trống trên / dưới: ảnh cắt sát nét, khung trên trang thu gọn được
+  await step('Hình vẽ: ảnh xuất ra cắt sát nét; "Thu gọn khung vừa hình" bớt chiều thừa, giữ tỉ lệ và chỗ của hình', async () => {
+    __clear(); await w(50);
+    // tam giác dẹt (như hình thầy gửi) trong khung vuông: thừa trên / dưới
+    const id = __add('plane', 'can', { x: 60, y: 60, w: 340, h: 340, script: 'B = (0, 0)\nC = (8, 0)\nA = (4, 3)\ndagiac ABC\ngoc ABC = 1\ngoc ACB = 1' }); await w(200);
+    const anh = async () => {
+      const r = await window.api.renderPng(id, true, true);
+      const img = new Image(); img.src = 'data:image/png;base64,' + r.b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, W = c.width, H = c.height;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      return { W, H, le: Math.max(x0, y0, W - 1 - x1, H - 1 - y1) / 4 };
+    };
+    const a = await anh();
+    ok('ảnh xuất ra cắt sát nét (lề ≤ 5 px)', a.le <= 5, JSON.stringify(a));
+    const el = () => document.querySelector(`#page [data-id="${id}"]`);
+    // vị trí tên điểm tính theo trang (trang có thể cuộn khi vẽ lại)
+    const ab = () => { const p = document.getElementById('page').getBoundingClientRect(), ds = [...el().querySelectorAll('.lb')].map((n) => n.getBoundingClientRect()); return ds.length ? [Math.min(...ds.map((r) => r.left)) - p.left, Math.min(...ds.map((r) => r.top)) - p.top, Math.max(...ds.map((r) => r.right)) - Math.min(...ds.map((r) => r.left))] : null; };
+    const truoc = ab(), h0 = el().getBoundingClientRect().height;
+    ok('thu gọn được', window.__khungVua(id)); await w(200);
+    const sau = ab(), h1 = el().getBoundingClientRect().height;
+    ok('khung thấp đi, tên điểm đứng yên, hình không đổi cỡ', h1 < h0 - 40 && Math.abs(sau[0] - truoc[0]) < 2 && Math.abs(sau[1] - truoc[1]) < 2 && Math.abs(sau[2] - truoc[2]) < 2, JSON.stringify({ h0, h1, truoc, sau }));
+    ok('lần hai: đã vừa, không đổi', !window.__khungVua(id));
+  });
+
   // lỗi 2.10.0: đang gõ chữ (Abc Chữ) mà bấm nút ký hiệu / phím tắt → mã "\frac{#@}{#?}" thành chữ
   await step('Đang gõ chữ: nút ký hiệu, bàn phím ảo, dán LaTeX đều ra công thức (không ra mã thô)', async () => {
     __clear(); await w(50);
