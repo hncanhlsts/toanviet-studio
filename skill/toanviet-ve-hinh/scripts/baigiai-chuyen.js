@@ -164,6 +164,48 @@
     try { return M && M.loi ? M.loi(sp.script) : []; } catch (e) { return [e && e.message ? e.message : String(e)]; }
   }
 
+  // ---------- Bảng #TAB … #ENDTAB (dùng chung: xem trước, docx-writer.js) ----------
+  const oBang = (r) => r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  // đọc bảng bắt đầu ở L[i] === '#TAB' → { rows, end: chỉ số dòng #ENDTAB cuối }. AI hay tách mỗi hàng thành một bảng
+  // riêng (bảng đáp án – hướng dẫn chấm): các bảng liền nhau (chỉ cách dòng trống) cùng số cột ghép thành một bảng
+  function docBang(L, i) {
+    const rows = [];
+    let j = i;
+    for (;;) {
+      while (j + 1 < L.length && L[j + 1].trim() !== '#ENDTAB') { j++; if (L[j].trim()) rows.push(oBang(L[j])); }
+      j++;
+      let k = j + 1; while (k < L.length && !L[k].trim()) k++;
+      if (rows.length && k < L.length && L[k].trim() === '#TAB') {
+        let k2 = k + 1; while (k2 < L.length && !L[k2].trim()) k2++;
+        if (k2 < L.length && L[k2].trim() !== '#ENDTAB' && oBang(L[k2]).length === rows[0].length) { j = k; continue; }
+      }
+      return { rows, end: Math.min(j, L.length - 1) };
+    }
+  }
+  // ô trống đầu hàng (cột Bài, Câu của bảng đáp án) gộp với ô phía trên → span[r][c]: số hàng gộp, 0 là ô bị gộp.
+  // Chỉ với bảng có hàng tiêu đề đủ ô; không gộp vào hàng tiêu đề, không gộp cột cuối
+  function gopBang(rows) {
+    const nc = Math.max(1, ...rows.map((r) => r.length));
+    const span = rows.map(() => new Array(nc).fill(1));
+    if (rows.length < 3 || rows[0].length < nc || !rows[0].every((c) => c)) return span;
+    for (let r = 2; r < rows.length; r++) {
+      for (let c = 0; c < nc - 1; c++) {
+        if (rows[r][c]) break;
+        let t = r - 1; while (t > 0 && span[t][c] === 0) t--;
+        if (t < 1) break;
+        span[t][c]++; span[r][c] = 0;
+      }
+    }
+    return span;
+  }
+  // các dòng trong một ô ("<br>" của AI là xuống dòng)
+  const dongO = (c) => String(c || '').split(/<br\s*\/?>/i).map((x) => x.trim());
+  // cột căn trái: cột có ô nhiều dòng hoặc dài (lời giải); cột ngắn (Bài, Câu, Điểm, số liệu) căn giữa. Hàng tiêu đề không tính
+  function cotTrai(rows) {
+    const nc = Math.max(1, ...rows.map((r) => r.length));
+    return Array.from({ length: nc }, (_, c) => rows.slice(rows.length > 1 ? 1 : 0).some((r) => { const ds = dongO(r[c]); return ds.length > 1 || ds.join('').replace(/\$[^$]*\$/g, 'xx').length > 30; }));
+  }
+
   // ---------- Văn bản (Markdown + LaTeX) → nội dung chuẩn ----------
   function fromText(input) {
     const notes = {};
@@ -198,7 +240,8 @@
     s = s.replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => '\n$$' + x.replace(/\s*\n\s*/g, ' ') + '$$\n');
     s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => '\n$$' + x.replace(/\s*\n\s*/g, ' ') + '$$\n');
     s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => '$' + x.replace(/\s*\n\s*/g, ' ') + '$');
-    const lines = s.split('\n');
+    // "<br>" của AI ngoài bảng: xuống dòng (trong ô bảng giữ lại, xem dongO)
+    const lines = s.split('\n').map((l) => (l.trim().startsWith('|') ? l : l.replace(/<br\s*\/?>/gi, '\n'))).join('\n').split('\n');
     const out = [];
     let first = true;
     for (let i = 0; i < lines.length; i++) {
@@ -685,7 +728,7 @@
     return { markup: (specs.length ? specs.join('\n') + '\n' : '') + out.join('\n'), notes, count: fig, loi };
   }
 
-  const api = { fromText, fromHtml, cleanTex, formulas, figures, texToExpr, linear, TEX_RULES, docKhoi, khoiCau, loiKhoi };
+  const api = { fromText, fromHtml, cleanTex, formulas, figures, texToExpr, linear, TEX_RULES, docKhoi, khoiCau, loiKhoi, docBang, gopBang, dongO, cotTrai };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BaiGiai = api;
 })(this);

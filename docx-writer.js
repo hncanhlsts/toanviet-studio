@@ -4,6 +4,7 @@
 // đúng định dạng add-in ToanViet tự chèn, nên trong Word nhấp đúp (hoặc Ctrl+Alt+E) là mở lại bằng ToanViet để sửa.
 // Mô-đun thuần Node (không cần Electron) để kiểm thử được.
 const zlib = require('zlib');
+const { docBang, gopBang, dongO, cotTrai } = require('./src/baigiai-chuyen.js'); // bảng: ghép bảng một hàng, gộp ô, xuống dòng trong ô
 
 // ---------- ZIP tối giản (đủ cho .docx) ----------
 const CRC = (() => { const t = new Int32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c; } return t; })();
@@ -130,14 +131,20 @@ function buildDocx(markup, formulas, opts) {
     else if (ln.startsWith('- ')) body.push(para('<w:r><w:t xml:space="preserve">•</w:t></w:r><w:r><w:tab/></w:r>' + fill(ln.slice(2), {}), { indent: 360, hanging: 360 }));
     else if (/^\$\$[^$]+\$\$$/.test(ln)) body.push(para(picRun(ln.slice(2, -2).trim()), { align: 'center', before: 2, after: 6 }));
     else if (ln === '#TAB') {
-      const rows = [];
-      while (i + 1 < lines.length && lines[i + 1].trim() !== '#ENDTAB') { i++; rows.push(lines[i].trim().replace(/^\|/, '').replace(/\|$/, '').split('|')); }
-      i++;
-      const ncol = Math.max(...rows.map((r) => r.length), 1);
+      // ghép các bảng một hàng liền nhau, gộp ô trống cột đầu (bảng đáp án: cột Bài, Câu), "<br>" xuống dòng trong ô
+      const t = docBang(lines, i), rows = t.rows, span = gopBang(rows), trai = cotTrai(rows);
+      i = t.end;
+      const ncol = span.length ? span[0].length : 1;
+      const dau = rows.length > 2 && span.some((r) => r.some((n) => n !== 1)); // có gộp ô: bảng đáp án có hàng tiêu đề, lặp lại khi sang trang
       const b = '<w:top w:val="single" w:sz="4" w:color="000000"/><w:left w:val="single" w:sz="4" w:color="000000"/><w:bottom w:val="single" w:sz="4" w:color="000000"/><w:right w:val="single" w:sz="4" w:color="000000"/><w:insideH w:val="single" w:sz="4" w:color="000000"/><w:insideV w:val="single" w:sz="4" w:color="000000"/>';
       body.push('<w:tbl><w:tblPr><w:jc w:val="center"/><w:tblBorders>' + b + '</w:tblBorders><w:tblLayout w:type="autofit"/></w:tblPr><w:tblGrid>' + '<w:gridCol/>'.repeat(ncol) + '</w:tblGrid>' +
-        rows.map((r, ri) => '<w:tr>' + Array.from({ length: ncol }, (_, ci) => '<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>' +
-          para(fill((r[ci] || '').trim(), {}), { align: 'center', before: 2, after: 2, keep: ri < rows.length - 1 }) + '</w:tc>').join('') + '</w:tr>').join('') + '</w:tbl>');
+        rows.map((r, ri) => '<w:tr>' + (ri === 0 && dau ? '<w:trPr><w:tblHeader/></w:trPr>' : '') + Array.from({ length: ncol }, (_, ci) => {
+          const n = span[ri][ci], ds = n ? dongO(r[ci]) : [''];
+          const dai = trai[ci] && ri > 0;
+          const vm = n === 0 ? '<w:vMerge/>' : n > 1 ? '<w:vMerge w:val="restart"/>' : '';
+          return '<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/>' + vm + (n !== 1 || !dai ? '<w:vAlign w:val="center"/>' : '') + '</w:tcPr>' +
+            ds.map((d) => para(fill(d, ri === 0 && dau ? { bold: true } : {}), { align: dai ? 'left' : 'center', before: 2, after: 2, keep: ri < rows.length - 1 })).join('') + '</w:tc>';
+        }).join('') + '</w:tr>').join('') + '</w:tbl>');
       body.push(para('', { after: 2 }));
     } else body.push(para(fill(ln, {})));
   }

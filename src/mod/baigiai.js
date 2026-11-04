@@ -64,10 +64,14 @@
         if (/^#G/.test(ln)) { out.push('<div class="pv-g">' + fillHtml(ln.slice(2).trim() || 'Lời giải') + '</div>'); continue; }
         if (ln === '#PAGE') { out.push('<hr class="pv-page">'); continue; }
         if (ln === '#TAB') {
-          const rows = [];
-          while (i + 1 < L.length && L[i + 1].trim() !== '#ENDTAB') { i++; rows.push(L[i].trim().replace(/^\|/, '').replace(/\|$/, '').split('|')); }
-          i++;
-          out.push('<table class="pv-tab">' + rows.map((r) => '<tr>' + r.map((c) => '<td>' + fillHtml(c.trim()) + '</td>').join('') + '</tr>').join('') + '</table>');
+          // ghép các bảng một hàng liền nhau, gộp ô trống cột đầu, "<br>" xuống dòng trong ô (src/baigiai-chuyen.js)
+          const t = BaiGiai.docBang(L, i), rows = t.rows, span = BaiGiai.gopBang(rows), trai = BaiGiai.cotTrai(rows);
+          i = t.end;
+          out.push('<table class="pv-tab">' + rows.map((r, ri) => '<tr>' + span[ri].map((n, ci) => {
+            if (!n) return '';
+            const ds = BaiGiai.dongO(r[ci]);
+            return '<td' + (n > 1 ? ' rowspan="' + n + '"' : '') + (trai[ci] && ri > 0 ? ' style="text-align:left"' : '') + '>' + ds.map(fillHtml).join('<br>') + '</td>';
+          }).join('') + '</tr>').join('') + '</table>');
           continue;
         }
         if (/^\$\$[^$]+\$\$$/.test(ln)) { out.push('<div class="pv-eq">' + fillHtml(ln) + '</div>'); continue; }

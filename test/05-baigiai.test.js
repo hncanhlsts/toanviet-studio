@@ -106,3 +106,16 @@ thu('Bài giải AI: hình phẳng đặt ngay đầu lời giải; câu đã c�
   const r2 = BaiGiai.figures('#C Câu 1.\nTrong mặt phẳng Oxy, biểu diễn miền nghiệm của hệ $\\begin{cases} x\\ge 0 \\\\ y \\ge 0 \\\\ x+y\\le 4 \\end{cases}$. Các đỉnh $O(0; 0)$, $A(4; 0)$, $B(0; 4)$.');
   dung(!/"type":"plane"/.test(r2.markup), r2.markup);
 });
+
+// bảng đáp án – hướng dẫn chấm AI tách mỗi hàng thành một bảng, ô trống cột Bài / Câu, <br> trong ô (lỗi 2.9.0)
+thu('bảng: ghép các bảng một hàng liền nhau, gộp ô trống cột đầu, <br> là xuống dòng', () => {
+  const L = ['#TAB', '|Bài|Câu|Nội dung|Điểm|', '#ENDTAB', '#TAB', '|**Bài 1**|a|$x=1$|0.5đ|', '#ENDTAB', '', '#TAB', '|||Vậy $x=1$.|0.5đ|', '#ENDTAB',
+    '#TAB', '||b|Ta có:<br>$y=2$|0.25đ|', '#ENDTAB', '#TAB', '|A|B|', '#ENDTAB', 'Hết.'];
+  const t = BaiGiai.docBang(L, 0);
+  bang(t.rows.length, 4, 'số hàng ghép');
+  bang(L[t.end], '#ENDTAB'); bang(t.end, 12, 'dừng trước bảng khác số cột');
+  bang(BaiGiai.gopBang(t.rows).map((r) => r.join('')), ['1111', '3211', '0011', '0111']);
+  bang(BaiGiai.dongO(t.rows[3][2]), ['Ta có:', '$y=2$']);
+  const r = BaiGiai.fromText('Suy ra:<br>$x=1$');
+  bang(r.markup, 'Suy ra:\n$x=1$');
+});

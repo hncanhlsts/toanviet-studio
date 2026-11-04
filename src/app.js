@@ -609,9 +609,14 @@
   $('#fBold').onclick = () => { fSt.bold = !fSt.bold; syncF(); };
   $('#fKeys').onclick = () => { $('#fKeyList').hidden = !$('#fKeyList').hidden; };
 
+  // hộp công thức mở dạng không modal (bàn phím toán ảo nằm ngoài hộp vẫn bấm được); hộp modal đang mở (Soạn đề kiểm tra,
+  // Bài giải AI, Thư viện…) luôn ở lớp trên cùng và che hộp công thức → tạm đóng, đóng hộp công thức thì mở lại
+  let fxUnder = [];
   // st: {size, color, bold} của công thức đang sửa (bỏ trống khi chèn công thức vào dòng chữ)
   function openFx(latex, done, st, okLabel) {
     fxDone = done;
+    fxUnder = [...document.querySelectorAll('dialog[open]')].filter((x) => x !== dlg && x.matches(':modal'));
+    fxUnder.forEach((x) => x.close());
     if (st) Object.assign(fSt, { size: +st.size || 16, color: st.color || '#000000', bold: !!st.bold });
     fTex.value = latex || '';
     $('#fxok').textContent = okLabel || (latex ? 'Cập nhật' : 'Chèn vào trang');
@@ -632,6 +637,8 @@
     dlg.close();
     $('#fxback').hidden = true;
     kbHide();
+    const u = fxUnder; fxUnder = [];
+    u.forEach((x) => { if (!x.open) x.showModal(); }); // mở lại trước khi trả kết quả (nơi gọi đặt lại con trỏ vào ô của hộp)
     const d = fxDone; fxDone = null;
     if (d) d(ok ? thFix(v) : null);
   }

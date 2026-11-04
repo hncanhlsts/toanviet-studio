@@ -458,6 +458,23 @@
     document.querySelector('#bgdlg') && document.querySelector('#bgdlg').close();
   });
 
+  // lỗi 2.9.0: hộp công thức (không modal) bị hộp modal Soạn đề kiểm tra che
+  await step('Chèn công thức từ hộp Soạn đề kiểm tra: hộp công thức nổi trên cùng, chèn xong trở lại hộp Soạn đề', async () => {
+    __clear(); await w(50);
+    __run('exam'); await w(400);
+    const ex = document.getElementById('examdlg');
+    if (ex && !ex.querySelector('[data-fx]')) { ex.querySelector('[data-add]').click(); await w(200); } // đề trống: thêm một câu
+    ok('hộp Soạn đề mở', !!ex && ex.open && !!ex.querySelector('[data-fx]'));
+    ex.querySelector('[data-fx]').click(); await w(400);
+    const fx = document.getElementById('fxdlg'), r = fx.getBoundingClientRect();
+    const tren = document.elementFromPoint(r.left + r.width / 2, r.top + 30);
+    ok('hộp công thức nằm trên cùng (nhấp được)', fx.open && !!tren && fx.contains(tren), tren && (tren.id || tren.className));
+    document.getElementById('mf').setValue('x^2'); await w(100);
+    document.getElementById('fxok').click(); await w(300);
+    ok('đóng hộp công thức: hộp Soạn đề mở lại, công thức vào ô câu hỏi', ex.open && ex.matches(':modal') && /\$x\^2\$/.test(ex.querySelector('#exstem').value), ex.querySelector('#exstem') && ex.querySelector('#exstem').value);
+    ex.close();
+  });
+
   await step('Thanh công cụ một hàng; đoạn / mũi tên nằm ngang, kéo đầu mút để xoay (bắt thẳng, Shift 15°, gắn vào ô)', async () => {
     __clear(); await w(50);
     const grps = [...document.querySelectorAll('#ribbon > .grp')].filter((g) => g.offsetParent !== null);
