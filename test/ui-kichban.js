@@ -458,6 +458,25 @@
     document.querySelector('#bgdlg') && document.querySelector('#bgdlg').close();
   });
 
+  // lỗi 2.10.0: đang gõ chữ (Abc Chữ) mà bấm nút ký hiệu / phím tắt → mã "\frac{#@}{#?}" thành chữ
+  await step('Đang gõ chữ: nút ký hiệu, bàn phím ảo, dán LaTeX đều ra công thức (không ra mã thô)', async () => {
+    __clear(); await w(50);
+    __run('ins-formula'); await w(600);
+    const mf = document.getElementById('mf'), val = () => mf.getValue('latex-expanded');
+    const chu = (s) => { mf.setValue(''); mf.focus(); mf.executeCommand(['switchMode', 'text']); mf.insert(s, { mode: 'text' }); };
+    chu('Thử nghiệm ');
+    document.querySelector('#palette button').click(); await w(150);
+    ok('nút phân số khi đang gõ chữ: phân số rỗng sau đoạn chữ, chuyển sang gõ toán', /^\\text\{Thử nghiệm \}\\frac\{\\placeholder\{\}\}\{\\placeholder\{\}\}$/.test(val()) && mf.mode === 'math' && !/textbackslash/.test(val()), val());
+    chu('Ta có ');
+    window.mathVirtualKeyboard.executeCommand(['insert', '\\frac{#@}{#?}']); await w(150);
+    ok('bàn phím ảo khi đang gõ chữ: ra công thức', /\\frac/.test(val()) && !/textbackslash/.test(val()), val());
+    chu('Xét ');
+    const dt = new DataTransfer(); dt.setData('text/plain', '$\\sqrt{x+1}$');
+    mf.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true, composed: true })); await w(150);
+    ok('dán mã LaTeX khi đang gõ chữ: thành công thức', /\\text\{Xét \}\\sqrt\{x\+1\}/.test(val()) && !/textbackslash/.test(val()), val());
+    document.getElementById('fxcancel').click(); await w(100);
+  });
+
   // lỗi 2.9.0: hộp công thức (không modal) bị hộp modal Soạn đề kiểm tra che
   await step('Chèn công thức từ hộp Soạn đề kiểm tra: hộp công thức nổi trên cùng, chèn xong trở lại hộp Soạn đề', async () => {
     __clear(); await w(50);

@@ -409,9 +409,17 @@
     if (mf.mode !== 'math') mf.executeCommand(['switchMode', 'math']);
     syncTex(); syncTM();
   }
+  // t là mã LaTeX (mẫu trên bảng ký hiệu, phím tắt, chữ \text{…} của ô gõ chữ): luôn chèn ở chế độ toán. Đang gõ chữ
+  // (Abc Chữ) mà chèn theo chế độ hiện tại thì MathLive ghi nguyên mã thành chữ "\frac{#@}{#?}" — chuyển sang toán trước
   function fIns(t, raw) {
     if (t === '\\text{#?}' && !raw) { setTM(mf.mode === 'text' ? 'math' : 'text'); return; }
-    if (fMode === 'v') { mf.focus(); mf.insert(t, { focus: true, selectionMode: t.includes('#?') ? 'placeholder' : 'after' }); fTex.value = mfVal(); }
+    if (fMode === 'v') {
+      mf.focus();
+      // vừa gõ chữ: "#@" (lấy phần ngay trước con trỏ làm tử số, cơ số…) sẽ nuốt cả đoạn chữ → để ô trống
+      if (mf.mode !== 'math') { if (mf.selectionIsCollapsed) t = t.replace(/#@/g, '#?'); mf.executeCommand(['switchMode', 'math']); }
+      mf.insert(t, { focus: true, mode: 'math', format: 'latex', selectionMode: t.includes('#?') ? 'placeholder' : 'after' });
+      fTex.value = mfVal(); syncTM();
+    }
     else { fTex.setRangeText(t.replace(/#[?@]/g, ''), fTex.selectionStart, fTex.selectionEnd, 'end'); fTex.focus(); }
     previewF();
   }
@@ -440,6 +448,14 @@
       $('#fPfx').textContent = 'Đã chuyển sang gõ chữ (Abc Chữ). Bấm Ctrl+Shift+E hoặc nút ∑ Toán để gõ toán tiếp.';
     }, 0);
   });
+  // dán mã LaTeX ($x^2$, \frac{a}{b}…) khi đang gõ chữ: chèn thành công thức, không thành chữ "\frac…"
+  mf.addEventListener('paste', (e) => {
+    if (mf.mode !== 'text' || !e.clipboardData) return;
+    const t = e.clipboardData.getData('text/plain').trim().replace(/^\$\$?([\s\S]*?)\$?\$$/, '$1').trim();
+    if (!/\\[A-Za-z]+|[\^_]\{/.test(t)) return;
+    e.preventDefault(); e.stopPropagation();
+    fIns(t, true);
+  }, true);
   mf.addEventListener('mode-change', () => setTimeout(syncTM, 0));
   mf.addEventListener('selection-change', syncTM);
   // Bắt phím ở tầng cửa sổ (pha bắt sự kiện), trước khi MathLive nhận: MathLive xử lý phím thật trước mọi bộ xử lý gắn trên
