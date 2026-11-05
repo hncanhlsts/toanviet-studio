@@ -482,6 +482,17 @@
     const sau = ab(), h1 = el().getBoundingClientRect().height;
     ok('khung thấp đi, tên điểm đứng yên, hình không đổi cỡ', h1 < h0 - 40 && Math.abs(sau[0] - truoc[0]) < 2 && Math.abs(sau[1] - truoc[1]) < 2 && Math.abs(sau[2] - truoc[2]) < 2, JSON.stringify({ h0, h1, truoc, sau }));
     ok('lần hai: đã vừa, không đổi', !window.__khungVua(id));
+    // chèn từ thanh công cụ: tự thu gọn ngay (không cần bấm nút); đổi hình mẫu: về khung mẫu rồi thu gọn
+    __clear(); await w(50);
+    const pk = document.getElementById('planeKind'); pk.value = 'hinhthang'; __run('ins-plane'); await w(300);
+    const S_last = () => { const els = document.querySelectorAll('#page .obj'); return els.length ? __get(els[els.length - 1].dataset.id) : null; };
+    const o1 = S_last(), cao = (o) => Math.max(...[...document.querySelector(`#page [data-id="${o.id}"]`).querySelectorAll('.lb')].map((n) => n.getBoundingClientRect().bottom)) - Math.min(...[...document.querySelector(`#page [data-id="${o.id}"]`).querySelectorAll('.lb')].map((n) => n.getBoundingClientRect().top));
+    ok('chèn hình mẫu (hình thang): khung tự thu gọn', o1 && o1.type === 'plane' && o1.h < 280 && o1.h - cao(o1) < 30, o1 && JSON.stringify({ w: o1.w, h: o1.h, net: cao(o1) }));
+    const hThang = o1.h;
+    const sel = [...document.querySelectorAll('#props select')].find((s) => [...s.options].some((op) => op.value === 'can'));
+    sel.value = 'can'; sel.dispatchEvent(new Event('change')); await w(300);
+    const o2 = S_last();
+    ok('đổi sang tam giác cân: khung theo mẫu mới, vẫn vừa hình', o2.h - cao(o2) < 30 && o2.h > hThang, JSON.stringify({ hThang, h2: o2.h, net: cao(o2) }));
   });
 
   // lỗi 2.10.0: đang gõ chữ (Abc Chữ) mà bấm nút ký hiệu / phím tắt → mã "\frac{#@}{#?}" thành chữ

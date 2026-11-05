@@ -360,8 +360,12 @@
     const n = S.objs.length % 8;
     const o = Object.assign({ id: 'o' + S.seq++, type, x: Math.round(60 + n * 18 + stage.scrollLeft / S.zoom), y: Math.round(50 + n * 18 + stage.scrollTop / S.zoom) }, base, extra || {});
     if (o.type === 'bbt' && !o.xrow) { try { autoBBT(o); } catch (e) { msg(e.message, true); } }
+    // hình phẳng, hình không gian: khung mặc định cỡ cố định, hình dẹt / cao sẽ thừa chỗ → thu gọn khung ngay khi chèn
+    // (khi đang sửa kịch bản, thông số thì không tự đổi khung để hình khỏi nhảy; giuKhung: giữ đúng cỡ người gọi đặt)
+    const giu = o.giuKhung; delete o.giuKhung;
     S.objs.push(o);
     renderObj(o);
+    if (!giu && (o.type === 'plane' || o.type === 'space')) khungVua(o);
     select(o.id);
     return o;
   }
@@ -1243,7 +1247,8 @@
       row(field('stroke', 'Độ dày nét', 'num', 0.1), field('color', 'Màu nét', 'color'));
     } else if (o.type === 'plane') {
       btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
-      const kinds = { __on: (k) => { o.script = Plane.scriptOf(k); } };
+      // chọn hình mẫu khác: cả hình thay mới → về khung mặc định của mẫu rồi thu gọn vừa hình
+      const kinds = { __on: (k) => { o.script = Plane.scriptOf(k); Object.assign(o, { w: defaults('plane', k).w, h: defaults('plane', k).h }); setTimeout(() => { if (khungVua(o)) { commit(); buildProps(); } }, 0); } };
       Plane.KINDS.forEach((g) => { for (const k in g[1]) kinds[k] = g[1][k][0]; });
       add(field('kind', 'Hình mẫu (chọn lại sẽ thay kịch bản bên dưới)', 'sel', kinds));
       const ps = Plane.params(o.script);
@@ -1274,7 +1279,7 @@
       help('<b>Ký hiệu</b>: <code>goc BAC = 60^{\\circ}</code> (đỉnh ở giữa; thêm <code>x2</code> để vẽ hai cung) · <code>vuong BAC</code> · <code>bang AB AC = 1</code> (số gạch) · <code>ssong AB CD</code> · <code>ghi AB = 5\\,cm</code> · <code>diem M N</code> (chấm điểm) · <code>an P Q</code> (ẩn tên) · <code>nhan A = x</code> (đổi tên hiển thị)');
     } else if (o.type === 'space') {
       btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
-      const kinds = { __on: (k) => { o.script = Space.scriptOf(k); Object.assign(o, Space.viewOf(k)); } };
+      const kinds = { __on: (k) => { o.script = Space.scriptOf(k); Object.assign(o, Space.viewOf(k), { w: defaults('space', k).w, h: defaults('space', k).h }); setTimeout(() => { if (khungVua(o)) { commit(); buildProps(); } }, 0); } };
       Space.KINDS.forEach((g) => { for (const k in g[1]) kinds[k] = g[1][k][0]; });
       add(field('kind', 'Hình mẫu (chọn lại sẽ thay kịch bản bên dưới)', 'sel', kinds));
       const ps = Space.params(o.script);
@@ -1873,7 +1878,8 @@
 
   // Dùng khi chụp ảnh minh hoạ: thêm đối tượng bằng lệnh
   window.__clear = () => loadDoc([], null);
-  window.__add = (type, kind, extra) => { const o = insert(type, kind, extra); renderObj(o); return o.id; };
+  // kiểm thử: giữ đúng khung đặt sẵn (không tự thu gọn) trừ khi truyền giuKhung: false
+  window.__add = (type, kind, extra) => { const o = insert(type, kind, Object.assign({ giuKhung: true }, extra)); renderObj(o); return o.id; };
   window.__khungVua = (id) => khungVua(get(id)); // kiểm thử
   window.__get = (id) => get(id);
   window.__unselect = () => select(null);
