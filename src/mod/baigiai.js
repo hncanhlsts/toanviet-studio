@@ -385,7 +385,7 @@
           const o = figObj(key, specs[key]);
           S.objs = [o]; page.innerHTML = ''; renderObj(o);
           const r = await api.renderPng(o.id, false, false);
-          if (r) figs.push({ key, file: r.file, w: r.w, h: r.h, alt: 'TVS1:' + objToB64(o), scale: specs[key].scale || 0.8 });
+          if (r) figs.push({ key, file: r.file, w: r.w, h: r.h, alt: 'TVS1:' + objToB64(o), scale: specs[key].scale || 0.8, align: specs[key].align === 'left' ? 'left' : '' });
         }
       } finally { S.objs = saved; S.sel = savedSel; renderAll(); if (btn) btn.disabled = false; }
       say('Đang ghép tệp Word…');

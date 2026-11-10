@@ -116,7 +116,7 @@ function buildDocx(markup, formulas, opts) {
     const fg = /^\[FIG ([^|\]]+)(?:\|([^\]]*))?\]$/.exec(ln);
     if (fg) { // hình ToanViet căn giữa, chú thích nghiêng bên dưới
       const key = fg[1].trim(), cap = (fg[2] || '').trim();
-      body.push(para(picRun(key, figures[key] || null), { align: 'center', before: 4, after: cap ? 0 : 6, keep: !!cap }));
+      body.push(para(picRun(key, figures[key] || null), { align: (figures[key] && figures[key].align) || 'center', before: 4, after: cap ? 0 : 6, keep: !!cap }));
       if (cap) body.push(para(fill(cap, { italic: true, size: PT - 1 }), { align: 'center', after: 6 }));
       continue;
     }

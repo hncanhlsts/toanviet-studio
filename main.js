@@ -562,7 +562,7 @@ ipcMain.handle('makeDocx', async (e, o) => {
   const { buildDocx } = require('./docx-writer');
   const formulas = {}, figures = {};
   for (const f of o.formulas || []) { try { formulas[f.latex] = { png: fs.readFileSync(f.file), w: f.w, h: f.h, depthPt: f.depthPt || 0, alt: f.alt }; } catch (err) { /* ảnh lỗi: ghi mã LaTeX */ } }
-  for (const f of o.figures || []) { try { figures[f.key] = { png: fs.readFileSync(f.file), w: f.w, h: f.h, alt: f.alt, scale: f.scale || 0.8 }; } catch (err) { /* hình lỗi: ghi [THIẾU HÌNH] */ } }
+  for (const f of o.figures || []) { try { figures[f.key] = { png: fs.readFileSync(f.file), w: f.w, h: f.h, alt: f.alt, scale: f.scale || 0.8, align: f.align || '' }; } catch (err) { /* hình lỗi: ghi [THIẾU HÌNH] */ } }
   const r = buildDocx(o.markup, formulas, { pt: o.pt || 12, figures });
   (o.formulas || []).concat(o.figures || []).forEach((f) => fs.unlink(f.file, () => {}));
   const name = (String(o.name || 'Loi-giai').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Loi-giai') + '.docx';
