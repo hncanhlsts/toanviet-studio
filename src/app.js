@@ -1501,6 +1501,12 @@
     try { localStorage.setItem('tvs-nen-trang', trang ? '1' : '0'); } catch (e) { /* bỏ qua */ }
     msg(trang ? 'Ảnh công thức, hình vẽ xuất ra có nền trắng' : 'Ảnh công thức, hình vẽ xuất ra có nền trong suốt (hợp với trang, ô bảng, slide có màu)');
   }
+  // Ảnh chép / xuất PNG: nét cao (mặc định, cho Word, PowerPoint) hoặc đúng cỡ màn hình (dán lên web như Canvas không bị to gấp đôi)
+  const anhWeb = () => { try { return localStorage.getItem('tvs-anh-web') === '1'; } catch (e) { return false; } };
+  function setAnhWeb(web) {
+    try { localStorage.setItem('tvs-anh-web', web ? '1' : '0'); } catch (e) { /* bỏ qua */ }
+    msg(web ? 'Ảnh chép, PNG: đúng cỡ cho web — dán lên Canvas, Google Docs không bị to' : 'Ảnh chép, PNG: nét cao — hợp với Word, PowerPoint, in ấn');
+  }
   try { if (localStorage.getItem('tvs-nen-trang') === '1') document.body.classList.add('nentrang'); } catch (e) { /* bỏ qua */ }
   // Môn / cấp học (chọn ở chân trang hoặc menu Xem): thanh công cụ chỉ hiện nhóm nút của môn đó.
   // Tiểu học: nhóm nút Tiểu học, công thức theo quy ước tiểu học. Vật lí / Hoá học / Sinh học: ẩn hình học và
@@ -1636,7 +1642,7 @@
     copyimg: async () => {
       if (!cur()) return msg('Hãy chọn một đối tượng để sao chép', true);
       if (!api) return;
-      try { await api.capture({ target: many() ? 'sel:' + S.multi.join(',') : S.sel, mode: 'clipboard' }); msg('Đã chép ảnh vào bộ nhớ tạm — dán (Ctrl+V) vào Word/PowerPoint'); } catch (e) { msg('Lỗi chép ảnh: ' + e.message, true); }
+      try { await api.capture({ target: many() ? 'sel:' + S.multi.join(',') : S.sel, mode: 'clipboard', web: anhWeb() }); msg('Đã chép ảnh vào bộ nhớ tạm — dán (Ctrl+V) vào Word/PowerPoint'); } catch (e) { msg('Lỗi chép ảnh: ' + e.message, true); }
     },
     copytex: () => { const l = fxLatex(); if (l === null) return msg('Hãy chọn một công thức', true); if (api) api.copyText(multiline(l).replace(/\\dongdang(?![a-zA-Z])/g, '\\backsim')); msg('Đã chép mã LaTeX'); },
     copymml: () => {
@@ -1647,7 +1653,7 @@
     },
     png: async () => {
       if (!api) return;
-      try { const f = await api.capture({ target: many() ? 'sel:' + S.multi.join(',') : S.sel || 'page', mode: 'file', name: S.sel ? 'hinh' : 'trang' }); if (f) msg('Đã xuất ' + f); } catch (e) { msg('Lỗi xuất ảnh: ' + e.message, true); }
+      try { const f = await api.capture({ target: many() ? 'sel:' + S.multi.join(',') : S.sel || 'page', mode: 'file', name: S.sel ? 'hinh' : 'trang', web: anhWeb() }); if (f) msg('Đã xuất ' + f); } catch (e) { msg('Lỗi xuất ảnh: ' + e.message, true); }
     },
     pdf: async () => { if (!api) return; const z = S.zoom; setZoom(1); try { const f = await api.pdf(); if (f) msg('Đã xuất ' + f); } catch (e) { msg('Lỗi xuất PDF: ' + e.message, true); } setZoom(z); },
     new: async () => { if (await confirmDiscard()) { loadDoc([], null); if (api && api.draft) api.draft({ action: 'clear' }); } },
@@ -1692,6 +1698,8 @@
     'font-tex': () => setFormulaFont(false),
     'nen-trong': () => setNenTrang(false),
     'nen-trang': () => setNenTrang(true),
+    'anh-net': () => setAnhWeb(false),
+    'anh-web': () => setAnhWeb(true),
     report: () => openReport(),
     update: () => checkUpdate(true),
   };

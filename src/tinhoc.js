@@ -240,7 +240,7 @@
     const ox = (targetW - cardW * scale) / 2;
     const oy = (targetH - cardH * scale) / 2;
 
-    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${r1(scale)})">`);
+    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${Math.floor(scale * 1000) / 1000})">`);
 
     // Hộp chứa nền bo góc
     const rx = 8;
@@ -553,7 +553,7 @@
       sub: '#f3e5f5'
     }[n.k] || '#ffffff');
 
-    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${r1(s)})">`);
+    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${Math.floor(s * 1000) / 1000})">`);
 
     // Các đường nối và mũi tên
     for (const e of o.edges) {
@@ -753,7 +753,7 @@
         const oy = (h - origH * k) / 2;
 
         const inner = s.replace(/^<svg[^>]*>/i, '').replace(/<\/svg>\s*$/i, '');
-        out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${r1(k)})">${inner}</g>`);
+        out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${Math.floor(k * 1000) / 1000})">${inner}</g>`);
         return;
       } catch (e) {
         if (errs) errs.push('Lỗi dựng scratchblocks: ' + e.message);
@@ -844,7 +844,7 @@
     const ox = (w - totalW * s) / 2;
     const oy = (h - totalH * s) / 2;
 
-    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${r1(s)})">`);
+    out.push(`<g transform="translate(${r1(ox)},${r1(oy)}) scale(${Math.floor(s * 1000) / 1000})">`);
 
     renderedBlocks.forEach((blk, idx) => {
       const C = SCRATCH_CAT[blk.cat] || SCRATCH_CAT.motion;

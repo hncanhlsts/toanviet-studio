@@ -97,6 +97,8 @@ function createWindow() {
       { label: 'Phông công thức: mặc định', click: send('font-tex') },
       { label: 'Ảnh xuất ra: nền trong suốt', click: send('nen-trong') },
       { label: 'Ảnh xuất ra: nền trắng', click: send('nen-trang') },
+      { label: 'Ảnh chép, PNG: nét cao (Word, PowerPoint, in)', click: send('anh-net') },
+      { label: 'Ảnh chép, PNG: đúng cỡ cho web (Canvas, Google Docs…)', click: send('anh-web') },
       { type: 'separator' },
       { label: 'Toàn màn hình', role: 'togglefullscreen' },
       { label: 'Công cụ lập trình', role: 'toggleDevTools' },
@@ -254,8 +256,10 @@ async function capMode(dbg) {
   await dbg.sendCommand('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
 }
 
-ipcMain.handle('capture', async (e, { target, mode, name }) => {
-  const buf = await capture(e.sender, target, mode === 'clipboard' ? 2 : 3);
+// web: ảnh đúng cỡ màn hình (1 điểm ảnh = 1 px) để dán / tải lên trang web như Canvas — trình duyệt hiện ảnh theo số điểm ảnh,
+// ảnh nét cao (gấp 2–3) sẽ to gấp 2–3 lần
+ipcMain.handle('capture', async (e, { target, mode, name, web }) => {
+  const buf = await capture(e.sender, target, web ? 1 : mode === 'clipboard' ? 2 : 3);
   if (mode === 'clipboard') { clipboard.writeImage(nativeImage.createFromBuffer(buf)); return true; }
   const r = await dialog.showSaveDialog(win, { title: 'Xuất ảnh PNG', defaultPath: (name || 'hinh') + '.png', filters: [{ name: 'Ảnh PNG', extensions: ['png'] }] });
   if (r.canceled) return false;

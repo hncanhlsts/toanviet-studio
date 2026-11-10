@@ -495,6 +495,23 @@
     ok('đổi sang tam giác cân: khung theo mẫu mới, vẫn vừa hình', o2.h - cao(o2) < 30 && o2.h > hThang, JSON.stringify({ hThang, h2: o2.h, net: cao(o2) }));
   });
 
+  // lỗi: tỉ lệ thu hình Tin học làm tròn 0,1 (lên) → khối Scratch dài tràn khung, ảnh xuất ra mất phần cuối
+  await step('Khối Scratch dài: nằm trọn trong khung, ảnh xuất ra đủ khối cuối', async () => {
+    __clear(); await w(50);
+    const dong = ['khi bấm vào cờ xanh', 'đặt [điểm v] thành (0)'];
+    for (let i = 0; i < 9; i++) dong.push('di chuyển (' + (10 + i) + ') bước');
+    dong.push('nói [Hoàn thành!] trong (2) giây');
+    let tran = 0;
+    for (const h of [200, 215, 230, 245, 260, 275]) {
+      __clear();
+      const id = __add('tinhoc', 'scratchVi', { x: 40, y: 40, w: 340, h, src: dong.join('\n') }); await w(250);
+      const el = document.querySelector(`#page [data-id="${id}"]`), er = el.getBoundingClientRect();
+      let b = 0; el.querySelectorAll('svg path, svg rect, svg text').forEach((n) => { const r = n.getBoundingClientRect(); if (r.height) b = Math.max(b, r.bottom); });
+      tran = Math.max(tran, b - er.bottom);
+    }
+    ok('khối cuối không tràn khỏi khung (mọi chiều cao khung)', tran <= 0.5, 'tràn ' + tran.toFixed(1) + ' px');
+  });
+
   // lỗi 2.10.0: đang gõ chữ (Abc Chữ) mà bấm nút ký hiệu / phím tắt → mã "\frac{#@}{#?}" thành chữ
   await step('Đang gõ chữ: nút ký hiệu, bàn phím ảo, dán LaTeX đều ra công thức (không ra mã thô)', async () => {
     __clear(); await w(50);
