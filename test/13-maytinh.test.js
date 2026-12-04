@@ -88,6 +88,15 @@ thu('số liệu ghép nhóm, xác suất nhân và toàn phần, dãy số trê
   dung(/= 0\.68/.test(v({ loai: 'xsdl', p: '0.8 0.85' })) && /= 0\.36/.test(v({ loai: 'xstp', p: '0.6 0.2 0.6' })), 'xác suất');
   dung(/= 231000/.test(v({ loai: 'bangtinh', ts: 'csc', p: '10000 1000 14' })) && /= 88$/.test(v({ loai: 'bangtinh', ts: 'fib', p: '9' })) && /= 19682$/.test(v({ loai: 'bangtinh', ts: 'csn', p: '2 3 9' })), 'dãy số: tổng');
 });
+thu('giới hạn, lượng giác, số phức, cơ số n, giải tam giác', () => {
+  const v = (o) => MayTinh.ketQua(o).dong.map((x) => x.l).join(' | ');
+  dung(/giới hạn = 1$/.test(v({ loai: 'gioihan', bt: '(sqrt(x+9)*6-18)/x', xa: '0' })), 'giới hạn tại 0: ' + v({ loai: 'gioihan', bt: '(sqrt(x+9)*6-18)/x', xa: '0' }));
+  dung(/giới hạn = -2$/.test(v({ loai: 'gioihan', bt: '(2^x+2*3^(x-1))/(3*2^x-3^(x-1)+2)', xa: '' })) && /không tồn tại/.test(v({ loai: 'gioihan', bt: 'abs(x)/x', xa: '0' })), 'giới hạn dãy số, hai phía khác nhau');
+  dung(/= 0\.66326/.test(v({ loai: 'luonggiac', ham: 'sin', gt: '41 32 57', dv: 'dms' })) && /30°0′0″/.test(v({ loai: 'luonggiac', ham: 'asin', gt: '0.5', dv: 'deg' })) && /-1\.7320508/.test(v({ loai: 'luonggiac', ham: 'tan', gt: '-7pi/3', dv: 'rad' })), 'lượng giác');
+  dung(/-4 − 2i/.test(v({ loai: 'sophuc', z: '(1+i)^4+(1-i)^2' })) && /2∠45°/.test(v({ loai: 'sophuc', z: '2@45' })) && /1\.414213562 \+ 1\.414213562i/.test(v({ loai: 'sophuc', z: '2@45' })), 'số phức');
+  dung(/Thập phân: 4 \|/.test(v({ loai: 'coso', cs: '2', bt: '11+1' })) && /Thập lục phân: 20/.test(v({ loai: 'coso', cs: '16', bt: '1F+1' })) && /Nhị phân: 1000 /.test(v({ loai: 'coso', cs: '2', bt: '1010 and 1100' })) && /22B/.test(v({ loai: 'coso', cs: '10', bt: '15*37' })), 'Base-N');
+  dung(/Cạnh còn lại = 5\.7357/.test(v({ loai: 'tamgiac', tgm: 'ccg', p: '5 5 70' })) && /Không tạo được tam giác/.test(v({ loai: 'tamgiac', tgm: 'ccc', p: '3 4 7' })) && /S = 6$/.test(v({ loai: 'tamgiac', tgm: 'heron', p: '3 4 5' })), 'tam giác');
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);

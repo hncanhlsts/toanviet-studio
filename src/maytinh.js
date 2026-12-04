@@ -296,11 +296,11 @@
     return out;
   }
   // Các bước bấm bằng lời cho từng dạng bài; mỗi bước: {k: [phím], ghi: lời}
-  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số', ghepnhom: 'Số liệu ghép nhóm (Grouped Data)', xsdl: 'Xác suất của hai biến cố độc lập (nhân)', xstp: 'Xác suất toàn phần (Total prob.)', bangtinh: 'Dãy số trên bảng tính: Fibonacci, cấp số cộng, cấp số nhân' };
+  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số', ghepnhom: 'Số liệu ghép nhóm (Grouped Data)', xsdl: 'Xác suất của hai biến cố độc lập (nhân)', xstp: 'Xác suất toàn phần (Total prob.)', bangtinh: 'Dãy số trên bảng tính: Fibonacci, cấp số cộng, cấp số nhân', gioihan: 'Dự đoán giới hạn bằng bảng giá trị (Table)', luonggiac: 'Giá trị lượng giác, hàm ngược, góc độ phút giây', sophuc: 'Tính toán số phức (Complex)', coso: 'Tính toán cơ số n (Base-N)', tamgiac: 'Giải tam giác (MathExplorer)' };
   const MENU = { pt2: ['Polynomial', 'bậc 2', 'Chọn Polynomial', 'Chọn ax²+bx+c'], pt3: ['Polynomial', 'bậc 3', 'Chọn Polynomial', 'Chọn ax³+bx²+cx+d'], he2: ['Simul Equation', '2 ẩn', 'Chọn Simul Equation', 'Chọn 2 Unknowns'], he3: ['Simul Equation', '3 ẩn', 'Chọn Simul Equation', 'Chọn 3 Unknowns'], solver: ['Solver', '', 'Chọn Solver'] };
   // ---------- Thống kê, vectơ, bảng giá trị, đổi dạng số, Euclid trên bảng tính ----------
   // Nguồn: Hướng dẫn sử dụng fx-880BTG PLUS (Casio, 4/2026) và mục "Học tập theo lớp" của hdsd880plus.bitexedu.com.
-  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong', 'ghepnhom', 'xsdl', 'xstp', 'bangtinh'];
+  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong', 'ghepnhom', 'xsdl', 'xstp', 'bangtinh', 'gioihan', 'luonggiac', 'sophuc', 'coso', 'tamgiac'];
   const kp = (l, t, extra) => Object.assign({ l, t: t || 'ctl' }, extra || {});
   const so = (n) => String(n).split('').map((ch) => kk(ch)).filter((k) => k && k.l);
   const nhapSo = (v) => { const ks = []; for (const ch of String(v)) { if (ch === '-') ks.push(Object.assign(kk('neg'), { vang: '(−)', sh: false })); else if (/[0-9.]/.test(ch)) ks.push(kk(ch)); else if (ch === ',') ks.push(kk('.')); } return ks; };
@@ -489,6 +489,99 @@
     const sum = col.reduce((a, b) => a + b, 0), show8 = col.slice(0, 8);
     return { dong: [{ l: BT[ts][0], r: false }, { l: 'A1…A' + col.length + ' = ' + show8.join('; ') + (col.length > 8 ? '; …; ' + col[col.length - 1] : ''), r: false }, { l: 'Tổng A1…A' + col.length + ' = ' + sum, r: true }] };
   }
+  // ---------- Giới hạn, lượng giác, số phức, hệ đếm Base-N, giải tam giác ----------
+  const PI = Math.PI, rd = (v, d) => Math.round(v * (d || 1e9)) / (d || 1e9);
+  const dms = (g) => { const sg = g < 0 ? '-' : '', a = Math.abs(g); let d = Math.floor(a + 1e-12), m = Math.floor((a - d) * 60 + 1e-9), sec = rd(((a - d) * 60 - m) * 60, 1e4); if (sec >= 60) { sec = 0; m++; } if (m >= 60) { m = 0; d++; } return sg + d + '°' + m + '′' + sec + '″'; };
+  function gioiHan(o) {
+    const bt = o.bt || '(2^n+2*3^(n-1))/(3*2^n-3^(n-1)+2)'.replace(/n/g, 'x'), xs = String(o.xa === undefined ? '' : o.xa).trim().toLowerCase(), er = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    const f = (x) => fx(bt, x, true), vc = xs === '' || /inf|∞/.test(xs), a = vc ? NaN : sl(xs, 0), vao = [];
+    let est, ghi;
+    if (vc) {
+      const nega = /^-/.test(xs) && !/inf/.test(xs) ? false : /^-/.test(xs);
+      for (let k = 1; k <= 45; k++) vao.push(k);
+      const ks = [1, 2, 3, 4, 5, 6, 8, 10, 20, 45]; est = NaN;
+      for (const k of ks.slice().reverse()) { const v = f(nega ? -k : k); if (Number.isFinite(v)) { est = v; break; } }
+      const ex = [10, 100, 1000, 100000, 1e7].map((k) => f(nega ? -k : k)).filter(Number.isFinite);
+      if (ex.length) est = ex[ex.length - 1];
+      ghi = { l: 'f(1), f(2), f(3) = ' + [1, 2, 3].map((k) => r9(f(nega ? -k : k))).join('; ') + '; … ; f(45) = ' + r9(f(nega ? -45 : 45)), r: false };
+    } else {
+      const L = [3, 4, 5, 6].map((k) => f(a - Math.pow(10, -k))), R = [3, 4, 5, 6].map((k) => f(a + Math.pow(10, -k)));
+      const l = L[L.length - 1], r = R[R.length - 1];
+      if (Number.isFinite(l) && Number.isFinite(r) && Math.abs(l - r) > 1e-3 * Math.max(1, Math.abs(l))) return { dong: [{ l: 'f(x) = ' + bt, r: false }, { l: 'Giới hạn trái ≈ ' + r9(l) + ', giới hạn phải ≈ ' + r9(r), r: true }, { l: 'Hai giới hạn khác nhau: không tồn tại giới hạn tại x = ' + a, r: true }] };
+      est = Number.isFinite(r) ? r : l; ghi = { l: 'f(' + (a - 1e-4) + ') ≈ ' + r9(L[1]) + '; f(' + (a + 1e-4) + ') ≈ ' + r9(R[1]), r: false };
+    }
+    if (!Number.isFinite(est)) return { dong: [{ l: 'f(x) = ' + bt, r: false }, { l: 'Không dự đoán được giới hạn (có thể là ±∞ hoặc máy báo Math ERROR)', r: true }] };
+    const g = gan(est, 1e-5, 50), big = Math.abs(est) > 1e8;
+    return { dong: [{ l: 'f(x) = ' + bt.replace(/\*/g, '×'), r: false }, ghi, { l: big ? 'Giá trị rất lớn: giới hạn có thể là ' + (est > 0 ? '+∞' : '−∞') : 'Dự đoán giới hạn = ' + (g || r9(est)) + (g && /\//.test(g) ? ' ≈ ' + r9(est) : ''), r: true }] };
+  }
+  const r9 = (v) => (Number.isFinite(v) ? dec(rd(v, 1e8)) : 'ERROR');
+  function lgKq(o) {
+    const ham = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan'].includes(o.ham) ? o.ham : 'sin', dv = o.dv || 'deg', er = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    let gt = String(o.gt === undefined || o.gt === '' ? '30' : o.gt).trim(), bt;
+    if (dv === 'dms') { const t = gt.split(/[\s;]+/).map(Number); if (t.some((x) => !Number.isFinite(x))) return er('Syntax ERROR'); bt = ham + '(' + ((t[0] || 0) + (t[1] || 0) / 60 + (t[2] || 0) / 3600) + ')'; }
+    else bt = ham + '(' + gt + ')';
+    const r = tinh(bt, { rad: dv === 'rad' }); if (!r.ok) return er(r.error);
+    const inv = ham[0] === 'a', num = typeof r.value === 'number' ? r.value : Number(r.value.n) / Number(r.value.d), dd = [{ l: bt.replace('asin', 'sin⁻¹').replace('acos', 'cos⁻¹').replace('atan', 'tan⁻¹') + (dv === 'rad' ? '  (Radian)' : '  (Độ)'), r: false }, { l: 'Kết quả = ' + (r.frac && r.frac !== r.dec ? r.frac + ' ≈ ' + r.dec : r.dec), r: true }];
+    if (inv) dd.push({ l: dv === 'rad' ? 'tức ' + dec(rd(num * 180 / PI, 1e8)) + '° (đổi sang độ)' : 'tức ' + dms(num), r: false });
+    return { dong: dd };
+  }
+  // số phức: bộ đọc biểu thức riêng (a+bi), + − × ÷ lũy thừa nguyên, conj, abs, arg, re, im
+  function cplx(src) {
+    const t = String(src).replace(/\s+/g, '').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/').replace(/∠/g, '@'); let p = 0;
+    const C = (re, im) => ({ re, im: im || 0 }), add = (a, b) => C(a.re + b.re, a.im + b.im), mul = (a, b) => C(a.re * b.re - a.im * b.im, a.re * b.im + a.im * b.re);
+    const dv = (a, b) => { const d = b.re * b.re + b.im * b.im; if (!d) throw new Error('Math ERROR'); return C((a.re * b.re + a.im * b.im) / d, (a.im * b.re - a.re * b.im) / d); };
+    const pw = (a, n) => { if (!Number.isInteger(n)) throw new Error('Syntax ERROR'); let r = C(1, 0); const m = Math.abs(n); for (let i = 0; i < m; i++) r = mul(r, a); return n < 0 ? dv(C(1, 0), r) : r; };
+    function ex() { let v = tm(); while (t[p] === '+' || t[p] === '-') { const o = t[p++], w = tm(); v = o === '+' ? add(v, w) : add(v, C(-w.re, -w.im)); } return v; }
+    function tm() { let v = ng(); for (;;) { if (t[p] === '*') { p++; v = mul(v, ng()); } else if (t[p] === '/') { p++; v = dv(v, ng()); } else if (t[p] === '(' || t[p] === 'i' || /[0-9a-z.]/.test(t[p] || '')) { v = mul(v, ng()); } else if (t[p] === '@') { p++; const g = ng(); v = C(v.re * Math.cos(g.re * PI / 180), v.re * Math.sin(g.re * PI / 180)); } else return v; } }
+    function ng() { if (t[p] === '-') { p++; const v = ng(); return C(-v.re, -v.im); } if (t[p] === '+') { p++; return ng(); } return pwr(); }
+    function pwr() { let v = at(); while (t[p] === '^') { p++; let neg = false; if (t[p] === '-') { neg = true; p++; } const e = at(); v = pw(v, (neg ? -1 : 1) * e.re); } return v; }
+    function at() {
+      if (t[p] === '(') { p++; const v = ex(); if (t[p] !== ')') throw new Error('Syntax ERROR'); p++; return v; }
+      if (t[p] === 'i') { p++; return C(0, 1); }
+      const m = /^(conj|abs|arg|re|im)\(/.exec(t.slice(p));
+      if (m) { p += m[0].length; const v = ex(); if (t[p] !== ')') throw new Error('Syntax ERROR'); p++; return { conj: C(v.re, -v.im), abs: C(Math.hypot(v.re, v.im)), arg: C(Math.atan2(v.im, v.re) * 180 / PI), re: C(v.re), im: C(v.im) }[m[1]]; }
+      const n = /^[0-9]*\.?[0-9]+/.exec(t.slice(p)); if (!n) throw new Error('Syntax ERROR'); p += n[0].length; return C(Number(n[0]));
+    }
+    const v = ex(); if (p !== t.length) throw new Error('Syntax ERROR'); return v;
+  }
+  const cs = (v) => { const a = rd(v.re, 1e9), b = rd(v.im, 1e9); if (!b) return show(a); const bi = Math.abs(b) === 1 ? '' : show(Math.abs(b)); return (a ? show(a) + (b < 0 ? ' − ' : ' + ') : (b < 0 ? '−' : '')) + bi + 'i'; };
+  function spKq(o) {
+    const er = (m) => ({ loi: m, dong: [{ l: m, r: true }] }); let v;
+    try { v = cplx(o.z || '(1+i)^4+(1-i)^2'); } catch (e) { return er(e.message === 'Math ERROR' ? 'Math ERROR' : 'Syntax ERROR'); }
+    if (![v.re, v.im].every(Number.isFinite)) return er('Math ERROR');
+    const r = Math.hypot(v.re, v.im), th = Math.atan2(v.im, v.re) * 180 / PI;
+    return { dong: [{ l: o.z || '(1+i)^4+(1-i)^2', r: false }, { l: 'Dạng a+bi: ' + cs(v), r: true }, { l: 'Dạng cực: ' + (r < 1e-12 ? '0' : r9(r) + '∠' + r9(th) + '°'), r: true }, { l: '|z| = ' + r9(r) + ',  arg(z) = ' + r9(th) + '°,  z̄ = ' + cs({ re: v.re, im: -v.im }), r: false }] };
+  }
+  const TOKB = /xnor|xor|and|or|neg|not|[0-9a-f]+?(?=xnor|xor|and|or|neg|not|[^0-9a-f]|$)|[+\-*\/()]/g;
+  function cosoKq(o) {
+    const base = [2, 8, 10, 16].includes(Number(o.cs)) ? Number(o.cs) : 2, src = String(o.bt || '11+1').replace(/\s+/g, '').toLowerCase(), er = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    const dig = '0123456789abcdef'.slice(0, base), tok = src.match(TOKB);
+    if (!tok || tok.join('') !== src) return er('Syntax ERROR');
+    let i = 0; const W = 2n ** 32n, wrap = (x) => { let y = ((x % W) + W) % W; return y >= W / 2n ? y - W : y; };
+    const num = (t) => { if (![...t].every((c) => dig.includes(c))) throw new Error('Syntax ERROR'); let v = 0n; for (const c of t) v = v * BigInt(base) + BigInt(dig.indexOf(c)); return base === 10 ? v : (v >= W / 2n && v < W ? v - W : v); };
+    const prim = () => { const t = tok[i++]; if (t === '(') { const v = lg(); i++; return v; } if (t === '-') return wrap(-prim()); if (t === 'not') return wrap(~prim()); if (t === 'neg') return wrap(-prim()); if (!t || !/^[0-9a-f]+$/.test(t)) throw new Error('Syntax ERROR'); return num(t); };
+    const mu = () => { let v = prim(); while (tok[i] === '*' || tok[i] === '/') { const o2 = tok[i++], w = prim(); if (o2 === '/' && w === 0n) throw new Error('Math ERROR'); v = wrap(o2 === '*' ? v * w : v / w); } return v; };
+    const ad = () => { let v = mu(); while (tok[i] === '+' || tok[i] === '-') { const o2 = tok[i++], w = mu(); v = wrap(o2 === '+' ? v + w : v - w); } return v; };
+    function lg() { let v = ad(); while (['and', 'or', 'xor', 'xnor'].includes(tok[i])) { const o2 = tok[i++], w = ad(); v = wrap(o2 === 'and' ? v & w : o2 === 'or' ? v | w : o2 === 'xor' ? v ^ w : ~(v ^ w)); } return v; }
+    let v; try { v = lg(); if (i !== tok.length) throw new Error('Syntax ERROR'); } catch (e) { return er(e.message === 'Math ERROR' ? 'Math ERROR' : 'Syntax ERROR'); }
+    const u = v < 0n ? v + W : v, f = (b) => u.toString(b).toUpperCase();
+    return { dong: [{ l: String(o.bt || '11+1').trim().toUpperCase() + '  (cơ số ' + base + ')', r: false }, { l: 'Thập phân: ' + v, r: true }, { l: 'Thập lục phân: ' + f(16), r: true }, { l: 'Nhị phân: ' + f(2), r: true }, { l: 'Bát phân: ' + f(8), r: true }] };
+  }
+  function tgKq(o) {
+    const m = ['ccg', 'ccc', 'heron'].includes(o.tgm) ? o.tgm : 'ccg', p = nums2(o.p || (m === 'ccg' ? '5 5 70' : '3 4 5')), er = (x) => ({ loi: x, dong: [{ l: x, r: true }] });
+    const deg = (x) => x * 180 / PI;
+    if (m === 'ccg') {
+      const [a, b, g] = p; if (![a, b, g].every(Number.isFinite) || !(a > 0) || !(b > 0) || !(g > 0 && g < 180)) return er('Math ERROR');
+      const c = Math.sqrt(a * a + b * b - 2 * a * b * Math.cos(g * PI / 180)), A = deg(Math.acos((b * b + c * c - a * a) / (2 * b * c))), B = 180 - g - A;
+      return { dong: [{ l: 'Hai cạnh ' + a + ', ' + b + ' và góc xen giữa ' + g + '°', r: false }, { l: 'Cạnh còn lại = ' + r9(c), r: true }, { l: 'Hai góc còn lại: ' + r9(A) + '° và ' + r9(B) + '°', r: true }] };
+    }
+    const [a, b, c] = p; if (![a, b, c].every((x) => Number.isFinite(x) && x > 0)) return er('Math ERROR');
+    const ok = a + b > c && a + c > b && b + c > a;
+    if (!ok) return { dong: [{ l: 'Ba cạnh ' + a + ', ' + b + ', ' + c, r: false }, { l: 'Không tạo được tam giác (một cạnh ≥ tổng hai cạnh kia) — máy báo Math ERROR', r: true }] };
+    const A = deg(Math.acos((b * b + c * c - a * a) / (2 * b * c))), B = deg(Math.acos((a * a + c * c - b * b) / (2 * a * c))), pp = (a + b + c) / 2, S = Math.sqrt(pp * (pp - a) * (pp - b) * (pp - c));
+    if (m === 'heron') return { dong: [{ l: 'Ba cạnh ' + a + ', ' + b + ', ' + c, r: false }, { l: 'Nửa chu vi p = ' + r9(pp), r: false }, { l: 'Diện tích S = ' + r9(S), r: true }] };
+    return { dong: [{ l: 'Ba cạnh ' + a + ', ' + b + ', ' + c, r: false }, { l: 'Ba góc: ' + r9(A) + '°, ' + r9(B) + '°, ' + r9(180 - A - B) + '°', r: true }, { l: 'Tam giác hợp lệ; diện tích S = ' + r9(S), r: false }] };
+  }
   function ketQua2(o) {
     const kind = o.loai;
     if (kind === 'thongke') {
@@ -508,6 +601,11 @@
     }
     if (kind === 'daoham' || kind === 'tichphan' || kind === 'tong') return giaiTichKq(o);
     if (kind === 'ghepnhom') return ghepNhom(o);
+    if (kind === 'gioihan') return gioiHan(o);
+    if (kind === 'luonggiac') return lgKq(o);
+    if (kind === 'sophuc') return spKq(o);
+    if (kind === 'coso') return cosoKq(o);
+    if (kind === 'tamgiac') return tgKq(o);
     if (kind === 'xsdl' || kind === 'xstp') return xsKq(o);
     if (kind === 'bangtinh') return bangTinh(o);
     if (kind === 'nto') {
@@ -659,6 +757,48 @@
         B.push({ k: [kp('TOOLS'), kk('1'), kp('A1'), kk(ts === 'csc' ? '+' : '*')].concat(nhapNeg(p[1]), [kk('LEFT')]), ghi: 'Ô A2 bấm TOOLS 1, nhập công thức =A1' + (ts === 'csc' ? '+' : '×') + p[1] + ' (số hạng sau = số hạng trước ' + (ts === 'csc' ? 'cộng công sai ' : 'nhân công bội ') + p[1] + '), rồi chọn miền áp dụng xuống tới A' + n, chua: true });
       }
       B.push({ k: [kk('HOME'), kp('CATALOG'), kk('8')], ghi: 'Ô A' + (n + 1) + ' (ngay dưới số hạng cuối): nhập công thức tổng bằng hàm Sum (HOME/CATALOG, mục 8) chọn khối ô từ A1 đến A' + n + ', rồi bấm EXE để có tổng', chua: true });
+    } else if (kind === 'gioihan') {
+      const bt = o.bt || 'x^2', xs = String(o.xa === undefined ? '' : o.xa).trim().toLowerCase(), vc = xs === '' || /inf|∞/.test(xs), a = vc ? 0 : sl(xs, 0), ex = phim(bt, o.may).slice(0, -1);
+      B.push({ k: [kk('FX'), kk('3')].concat(ex, [kk('EXE')]), ghi: 'Gán biểu thức vào f(x): bấm f(x), 3 (Define f(x)), nhập ' + bt.replace(/\*/g, '×') + ' (biến n của dãy số thay bằng phím x) rồi EXE' });
+      B.push({ k: [kk('HOME'), kk('5')], ghi: 'Bấm HOME, rồi 5 để vào ứng dụng Table' });
+      B.push({ k: [kp('TOOLS'), kk('3'), kk('2'), kk('BACK'), kk('BACK')], ghi: 'Chọn bảng chỉ có f(x): TOOLS 3 2, rồi BACK hai lần' });
+      if (vc) B.push({ k: [kp('TOOLS'), kk('1'), kk('1'), kk('EXE'), kk('4'), kk('5'), kk('EXE'), kk('1'), kk('EXE')], ghi: 'Nhập miền giá trị: TOOLS 1, Start = 1, End = 45, Step = 1 (bảng tối đa 45 dòng); đọc xem f(x) ổn định về số nào khi x lớn' });
+      else {
+        B.push({ k: [kp('TOOLS'), kk('1')].concat(nhapNeg(String(rd(a + 0.01, 1e9))), [kk('EXE')], nhapNeg(String(a)), [kk('EXE'), kk('SHIFT'), Object.assign(kk('neg'), { vang: '(−)', sh: false }), kk('frac'), kk('0'), kk('.'), kk('0'), kk('1'), kk('RIGHT'), kk('4'), kk('4'), kk('EXE')]), ghi: 'Cho x tiến dần về ' + a + ' từ bên phải: TOOLS 1, Start = ' + rd(a + 0.01, 1e9) + ', End = ' + a + ', Step = −0,01/44 (bước lùi); muốn xét từ bên trái thì Start = ' + rd(a - 0.01, 1e9) + ' và bước dương', chua: true });
+        B.push({ k: [kk('BACK'), kk('FX'), kk('1')], ghi: 'Kiểm tra lại: quay về màn hình tính (BACK), gọi f(x) bằng f(x) 1 và nhập một giá trị rất gần ' + a + ' (ví dụ ' + rd(a + 1e-9, 1e12) + ')', chua: true });
+      }
+      B.push({ k: [kk('EXE')], ghi: 'Bấm EXE để xuất bảng, dùng ▼ xem tiếp. Từ dòng mà kết quả được máy làm tròn (không đổi nữa) có thể dự đoán giới hạn' });
+    } else if (kind === 'luonggiac') {
+      const ham = ['sin', 'cos', 'tan', 'asin', 'acos', 'atan'].includes(o.ham) ? o.ham : 'sin', dv = o.dv || 'deg', gt = String(o.gt === undefined || o.gt === '' ? '30' : o.gt).trim();
+      B.push({ k: [Object.assign(kk('HOME'), { l: 'SETTINGS' }), kk('1'), kk('2'), kk(dv === 'rad' ? '2' : '1'), kk('AC')], ghi: 'Đặt đơn vị góc là ' + (dv === 'rad' ? 'Radian' : 'Độ') + ': SETTINGS 1 2 ' + (dv === 'rad' ? '2' : '1') + ', rồi AC để về màn hình tính' });
+      if (dv === 'dms') {
+        const t = gt.split(/[\s;]+/), ks = [kk(ham)]; if (ham[0] === 'a') ks[0] = kk(ham); ks.push(kk('('));
+        const dm = Object.assign(kk('+'), { vang: '° ′ ″' });
+        t.forEach((x) => { nhapNeg(x).forEach((k) => ks.push(k)); ks.push(kk('SHIFT'), dm); });
+        ks.push(kk('EXE'));
+        B.push({ k: ks, ghi: 'Nhập số đo góc theo độ, phút, giây: sau mỗi số bấm SHIFT rồi phím + (chữ vàng ° ′ ″), rồi EXE', chua: true });
+      } else B.push({ k: phim(ham + '(' + gt + ')', o.may), ghi: ham[0] === 'a' ? 'Hàm ngược sin⁻¹, cos⁻¹, tan⁻¹ bấm SHIFT rồi phím sin, cos, tan. Kết quả là số đo góc theo đơn vị đã chọn' : 'Nhập hàm lượng giác và số đo góc rồi EXE; π bấm SHIFT 7' });
+    } else if (kind === 'sophuc') {
+      const z = String(o.z || '(1+i)^4+(1-i)^2');
+      B.push({ k: [kk('HOME'), kk('8')], ghi: 'Bấm HOME, rồi 8 để vào ứng dụng Complex (số phức); phím số này suy ra từ thứ tự các ứng dụng', chua: true });
+      const ks = []; String(z).replace(/\s+/g, '').split('').forEach((ch) => { if (ch === 'i') ks.push(Object.assign(kp('i', 'fn'), { vang: 'i' })); else if (ch === '+') ks.push(kk('+')); else if (ch === '-') ks.push(kk('-')); else if (ch === '*') ks.push(kk('*')); else if (ch === '/') ks.push(kk('/')); else if (ch === '^') ks.push(kk('pow')); else if (ch === '(' || ch === ')') ks.push(kk(ch)); else if (/[0-9.]/.test(ch)) ks.push(kk(ch)); });
+      ks.push(kk('EXE'));
+      B.push({ k: ks, ghi: 'Nhập biểu thức số phức, i là phím (i); mũ nhập bằng phím x■ rồi ▶ để thoát ô. Bấm EXE', chua: true });
+      B.push({ k: [kp('FORMAT')], ghi: 'Đổi kết quả sang dạng cực: bấm FORMAT chọn Polar Coord; về lại dạng a+bi chọn Rectangular Coord. Liên hợp, |z|, góc, phần thực, phần ảo nằm trong CATALOG nhóm Complex', chua: true });
+    } else if (kind === 'coso') {
+      const base = [2, 8, 10, 16].includes(Number(o.cs)) ? Number(o.cs) : 2, step = { 10: 0, 16: 1, 2: 2, 8: 3 }[base], src = String(o.bt || '11+1').replace(/\s+/g, '');
+      B.push({ k: [kk('HOME'), kk('9')], ghi: 'Bấm HOME, rồi 9 để vào ứng dụng Base-N; phím số này suy ra từ thứ tự các ứng dụng. Mặc định là thập phân', chua: true });
+      if (step) B.push({ k: Array.from({ length: step }, () => kp('FORMAT')), ghi: 'Đổi phương thức số: mỗi lần bấm máy chuyển Thập phân → Thập lục phân → Nhị phân → Bát phân; bấm ' + step + ' lần để vào ' + { 16: 'thập lục phân', 2: 'nhị phân', 8: 'bát phân' }[base], chua: true });
+      const ks = []; (src.toLowerCase().match(TOKB) || []).forEach((t) => { if (/^[0-9a-f]+$/.test(t)) t.split('').forEach((c) => ks.push(/[0-9]/.test(c) ? kk(c) : kp(c.toUpperCase(), 'fn'))); else if (t === '+') ks.push(kk('+')); else if (t === '-') ks.push(kk('-')); else if (t === '*') ks.push(kk('*')); else if (t === '/') ks.push(kk('/')); else if (t === '(' || t === ')') ks.push(kk(t)); else ks.push(kp(t, 'fn')); });
+      ks.push(kk('EXE'));
+      B.push({ k: ks, ghi: 'Nhập phép tính (chữ A đến F là các phím chữ; hoặc CATALOG ▸ Hex Value). Phép and, or, xor, xnor, Not, Neg nằm trong menu Logic Operation. Bấm EXE', chua: true });
+      B.push({ k: [kp('FORMAT')], ghi: 'Muốn xem kết quả ở cơ số khác: bấm phím đổi phương thức số (kết quả được chuyển ngay)', chua: true });
+    } else if (kind === 'tamgiac') {
+      const m = ['ccg', 'ccc', 'heron'].includes(o.tgm) ? o.tgm : 'ccg', p = nums2(o.p || (m === 'ccg' ? '5 5 70' : '3 4 5'));
+      B.push({ k: m === 'ccg' ? [kk('HOME'), kp('÷'), kk('3'), kk('1'), kk('1')] : [kk('HOME'), kp('÷'), kk('3'), kk(m === 'heron' ? '2' : '4')], ghi: m === 'ccg' ? 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Triangle, rồi 1 1 chọn dạng biết hai cạnh và góc xen giữa' : m === 'heron' ? 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Geometry, rồi 2 chọn Heron’s Formula (diện tích khi biết ba cạnh)' : 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Triangle, rồi 4 chọn tìm ba góc khi biết ba cạnh', chua: m === 'heron' });
+      const ks = []; p.slice(0, 3).forEach((v) => { nhapNeg(v).forEach((k) => ks.push(k)); ks.push(kk('EXE')); });
+      B.push({ k: ks, ghi: m === 'ccg' ? 'Nhập hai cạnh rồi góc xen giữa (độ), mỗi giá trị kết thúc bằng EXE' : 'Nhập ba cạnh, mỗi cạnh kết thúc bằng EXE', chua: m === 'ccg' });
+      B.push({ k: [kk('EXE')], ghi: 'Bấm EXE để xem kết quả; ▼ xem tiếp các đại lượng. Nếu ba cạnh không tạo được tam giác, máy báo lỗi' });
     } else if (kind === 'nto') {
       const n = String(o.n === undefined || o.n === '' ? 1014 : o.n);
       B.push({ k: so(n).concat([kk('EXE')]), ghi: 'Nhập số nguyên dương (tối đa 10 chữ số) rồi bấm EXE' });
@@ -668,7 +808,7 @@
       B.push({ k: so(a).concat([kp('CATALOG'), kk('4'), kk('1')], so(b), [kk('EXE')]), ghi: 'Nhập số bị chia, chọn ÷R (CATALOG, nhóm Func Analysis, mục Remainder), nhập số chia rồi EXE. Máy hiển thị thương và số dư; thương lưu ở biến E, số dư ở biến F', chua: true });
     } else if (kind === 'tyle') {
       const t = String(o.tl || '3 8 12').split(/[\s;]+/).filter(Boolean), kieu = o.kieu === 'cx' ? 'cx' : 'xd';
-      B.push({ k: [kk('HOME'), kp('RATIO')], ghi: 'Bấm HOME, chọn ứng dụng Ratio (dùng phím mũi tên rồi OK nếu máy không có phím số cho ứng dụng này)', chua: true });
+      B.push({ k: [kk('HOME'), kk('-')], ghi: 'Bấm HOME, rồi phím − để vào ứng dụng Ratio (tỉ lệ thức)' });
       B.push({ k: [kk('OK')], ghi: 'Chọn ' + (kieu === 'xd' ? 'A:B=X:D' : 'A:B=C:X') + ' rồi bấm OK' });
       const ks = []; t.slice(0, 3).forEach((v) => { nhapNeg(v).forEach((k) => ks.push(k)); ks.push(kk('EXE')); });
       B.push({ k: ks, ghi: 'Nhập các hệ số ' + (kieu === 'xd' ? 'A, B, D' : 'A, B, C') + ', mỗi số kết thúc bằng EXE (hệ số bằng 0 gây Math ERROR)' });
@@ -676,7 +816,7 @@
     } else if (kind === 'matran') {
       const A = parseMat(o.ma || '2 1;1 1'), M2 = parseMat(o.mb || '2 -1;-1 2'), p = o.mphep || 'tich', hai = ['tich', 'tong', 'hieu'].includes(p);
       const nhapM = (M) => { const ks = []; M.forEach((r) => r.forEach((x) => { nhapNeg(qs(x)).forEach((k) => ks.push(k)); ks.push(kk('EXE')); })); return ks; };
-      B.push({ k: [kk('HOME'), kp('MATRIX')], ghi: 'Bấm HOME, chọn ứng dụng Matrix (tối đa 4 hàng 4 cột)', chua: true });
+      B.push({ k: [kk('HOME'), kk('0')], ghi: 'Bấm HOME, rồi phím 0 để vào ứng dụng Matrix (tối đa 4 hàng 4 cột; phím số này suy ra từ thứ tự các ứng dụng)', chua: true });
       const luu = (nhan, M, idx) => { const ks = [kp('TOOLS'), kk('1')]; for (let j = 0; j < idx; j++) ks.push(kk('DOWN')); ks.push(kk('OK'), kk('OK')); return ks.concat(nhapM(M), [kk('AC')]); };
       B.push({ k: luu('A', A, 0), ghi: 'Lưu MatA (' + A.length + '×' + A[0].length + '): mở danh sách biến ma trận, chọn MatA, OK, giữ đúng số hàng và cột, nhập các phần tử theo từng hàng (mỗi phần tử kết thúc bằng EXE), rồi AC để về màn hình tính', chua: true });
       if (hai) B.push({ k: luu('B', M2, 1), ghi: 'Lưu MatB tương tự (chọn MatB ở dòng thứ hai của danh sách)', chua: true });
@@ -847,13 +987,24 @@
     bamXSTP: ['Bấm máy: xác suất toàn phần', { ve: 'bam', loai: 'xstp', p: '0.6 0.2 0.6', fs: 13, w: 520, h: 280 }],
     bamFib: ['Bấm máy: tổng dãy Fibonacci trên bảng tính', { ve: 'bam', loai: 'bangtinh', ts: 'fib', p: '9', fs: 13, w: 560, h: 380 }],
     bamCSC: ['Bấm máy: tổng cấp số cộng trên bảng tính', { ve: 'bam', loai: 'bangtinh', ts: 'csc', p: '10000 1000 14', fs: 13, w: 560, h: 380 }],
+    bamGioiHan: ['Bấm máy: dự đoán giới hạn bằng bảng giá trị', { ve: 'bam', loai: 'gioihan', bt: '(sqrt(x+9)*6-18)/x', xa: '0', fs: 13, w: 560, h: 420 }],
+    bamLuongGiac: ['Bấm máy: giá trị lượng giác', { ve: 'bam', loai: 'luonggiac', ham: 'sin', gt: '41 32 57', dv: 'dms', fs: 13, w: 560, h: 320 }],
+    bamSoPhuc: ['Bấm máy: tính toán số phức', { ve: 'bam', loai: 'sophuc', z: '(1+i)^4+(1-i)^2', fs: 13, w: 560, h: 360 }],
+    bamCoSo: ['Bấm máy: tính toán nhị phân, thập lục phân (Base-N)', { ve: 'bam', loai: 'coso', cs: '2', bt: '11+1', fs: 13, w: 560, h: 360 }],
+    bamTamGiac: ['Bấm máy: giải tam giác', { ve: 'bam', loai: 'tamgiac', tgm: 'ccg', p: '5 5 70', fs: 13, w: 560, h: 340 }],
     bamHe2: ['Bấm máy: giải hệ hai phương trình', { ve: 'bam', loai: 'he2', he: '2 1 5 1 -1 1', fs: 13, w: 520, h: 330 }],
   }]];
   const KINDS = {}, MON = {};
   G.forEach((g) => { for (const k in g[2]) { KINDS[k] = g[2][k]; MON[k] = g[1]; } });
   const FIELDS = {
     bam: [
-      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ', ghepnhom: 'Số liệu ghép nhóm', xsdl: 'Xác suất nhân (độc lập)', xstp: 'Xác suất toàn phần', bangtinh: 'Dãy số trên bảng tính' }],
+      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ', ghepnhom: 'Số liệu ghép nhóm', xsdl: 'Xác suất nhân (độc lập)', xstp: 'Xác suất toàn phần', bangtinh: 'Dãy số trên bảng tính', gioihan: 'Dự đoán giới hạn (Table)', luonggiac: 'Lượng giác, góc độ phút giây', sophuc: 'Số phức', coso: 'Cơ số n (Base-N)', tamgiac: 'Giải tam giác' }],
+      ['ham', 'Hàm lượng giác', 'sel', { sin: 'sin', cos: 'cos', tan: 'tan', asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹' }],
+      ['gt', 'Số đo góc hoặc giá trị (độ phút giây: 41 32 57)', 'text'],
+      ['dv', 'Đơn vị góc', 'sel', { deg: 'Độ', rad: 'Radian', dms: 'Độ phút giây' }],
+      ['z', 'Biểu thức số phức, i là đơn vị ảo (vd (1+i)^4+(1-i)^2)', 'text'],
+      ['cs', 'Cơ số của phép tính', 'sel', { 2: 'Nhị phân (2)', 8: 'Bát phân (8)', 10: 'Thập phân (10)', 16: 'Thập lục phân (16)' }],
+      ['tgm', 'Giải tam giác', 'sel', { ccg: 'Hai cạnh và góc xen giữa', ccc: 'Ba cạnh → ba góc', heron: 'Ba cạnh → diện tích (Heron)' }],
       ['gb', 'Ghép nhóm: Start End Step (vd 0 240 40)', 'text'],
       ['gf', 'Ghép nhóm: các tần số, cách nhau dấu cách', 'text'],
       ['p', 'Xác suất (P(A) P(B)) hoặc (P(A) P(B|A) P(B|Ā)) hoặc tham số dãy số', 'text'],
