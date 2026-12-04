@@ -43,10 +43,10 @@
         '</div><div id="mtcat" hidden>' + CAT.map((k) => '<button type="button" data-k="' + esc(k[1]) + '">' + esc(k[0]) + '</button>').join('') + '</div>' +
         '<div class="mtg6">' + KEYS6.map((r) => r.map(kbtn).join('')).join('') + '</div>' +
         '<div class="mtg5">' + KEYS.map((r) => r.map(kbtn).join('')).join('') + '</div></div></div>' +
-        '<div class="mtrow"><button type="button" id="mtbam" class="primary" title="Chèn vào trang hình các phím cần bấm trên Casio fx-880BTG cho biểu thức này">⌨ Chèn hướng dẫn bấm máy</button><button type="button" id="mtcopy">Chép kết quả</button></div>' +
+        '<div class="mtside"><div class="mtrow"><button type="button" id="mtbam" class="primary" title="Chèn vào trang hình các phím cần bấm trên Casio fx-880BTG cho biểu thức này">⌨ Chèn hướng dẫn bấm máy</button><button type="button" id="mtcopy">Chép kết quả</button></div>' +
         '<details class="mtpt"><summary>Giải phương trình, hệ phương trình</summary><div class="mtrow"><select id="mtloai"><option value="pt2">Bậc 2: ax²+bx+c=0</option><option value="pt3">Bậc 3: ax³+bx²+cx+d=0</option><option value="he2">Hệ 2 ẩn: a1 b1 c1  a2 b2 c2</option><option value="he3">Hệ 3 ẩn: a1 b1 c1 d1  a2 b2 c2 d2  a3 b3 c3 d3</option><option value="bpt2">Bất phương trình bậc 2: a b c</option></select><select id="mtdau" title="Dấu bất phương trình"><option value="≥">≥ 0</option><option value="≤">≤ 0</option><option value=">">&gt; 0</option><option value="<">&lt; 0</option></select><input id="mthe" type="text" value="1 -5 6" placeholder="các hệ số, cách nhau dấu cách"><button type="button" id="mtgiai">Giải</button></div><div id="mtptkq"></div><div class="mtrow"><button type="button" id="mtbampt">⌨ Chèn hướng dẫn bấm máy (giải phương trình)</button></div></details>' +
         '<details class="mtpt"><summary>Thống kê, véc-tơ, bảng giá trị, đổi dạng số, Euclid</summary><div class="mtrow"><select id="mtl2"><option value="thongke">Thống kê một biến</option><option value="vec">Véc-tơ</option><option value="bang">Bảng giá trị (Table)</option><option value="doi">Đổi phân số, hỗn số, thập phân</option><option value="euclid">ƯCLN bằng Euclid</option><option value="nto">Phân tích thừa số nguyên tố</option><option value="chiadu">Chia có dư ÷R</option><option value="tyle">Tỉ lệ thức (Ratio)</option><option value="matran">Ma trận</option><option value="daoham">Đạo hàm tại một điểm, tiếp tuyến</option><option value="tichphan">Tích phân xác định</option><option value="tong">Tổng Σ của dãy số</option><option value="ghepnhom">Số liệu ghép nhóm</option><option value="xsdl">Xác suất nhân (độc lập)</option><option value="xstp">Xác suất toàn phần</option><option value="bangtinh">Dãy số trên bảng tính</option><option value="gioihan">Dự đoán giới hạn</option><option value="luonggiac">Lượng giác, góc độ phút giây</option><option value="sophuc">Số phức</option><option value="coso">Cơ số n (Base-N)</option><option value="tamgiac">Giải tam giác</option><option value="tgdeu">Tam giác đều</option><option value="cungtron">Cung tròn, hình quạt</option><option value="khoangcach">Khoảng cách hai điểm</option><option value="xucxac">Tung xúc xắc, đồng xu</option></select><select id="mtph"><option value="tong">k1A+k2B+k3C</option><option value="dot">A·B</option><option value="cross">A×B</option><option value="goc">Góc(A,B)</option><option value="dai">|A|</option></select><select id="mtdg"><option value="hon">phân số → hỗn số</option><option value="nhap">hỗn số → phân số</option><option value="tuanhoan">thập phân tuần hoàn → phân số</option></select></div><div class="mtrow"><input id="mtd1" type="text" placeholder=""><input id="mtd2" type="text" placeholder=""><input id="mtd3" type="text" placeholder=""></div><div class="mtrow"><button type="button" id="mtgiai2">Tính</button><button type="button" id="mtbam2">⌨ Chèn hướng dẫn bấm máy</button></div><div id="mtkq2"></div></details>' +
-        '<div class="mtnote">Máy tính tính chính xác phân số, căn, giai thừa, tổ hợp, lượng giác theo độ hoặc rad. Chữ vàng trên phím: bấm SHIFT trước. CATALOG mở !, %, nCr, nPr, Abs, ³√, eˣ. Phím viền vàng nét đứt trong hướng dẫn bấm máy là phím chưa đối chiếu.</div></div>';
+        '<div class="mtnote">Máy tính tính chính xác phân số, căn, giai thừa, tổ hợp, lượng giác theo độ hoặc rad. Chữ vàng trên phím: bấm SHIFT trước. CATALOG mở !, %, nCr, nPr, Abs, ³√, eˣ. Phím viền vàng nét đứt trong hướng dẫn bấm máy là phím chưa đối chiếu.</div></div></div>';
       document.body.appendChild(d);
       const $$ = (s) => d.querySelector(s), inp = $$('#mtin');
       const put = (t) => { const a = inp.selectionStart, b = inp.selectionEnd; inp.setRangeText(t, a, b, 'end'); inp.focus(); };
@@ -109,7 +109,15 @@
       $$('#mtbam2').onclick = () => { const o = dat2(), k = MayTinh.ketQua(o); if (k.loi) { $$('#mtkq2').innerHTML = '<span class="mterr">' + esc(k.loi) + '</span>'; return; } insert('maytinh', MAU2[o.loai][0], o); commit(); d.close(); msg('Đã chèn hướng dẫn bấm máy'); };
       d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } });
     }
-    function open() { if (!d) build(); if (!d.open) d.show(); d.querySelector('#mtin').focus(); }
+    // vừa khung hình: thân máy giữ tỉ lệ như máy thật (rộng : cao ≈ 1 : 2), thu nhỏ theo chiều cao cửa sổ để không phải cuộn
+    function fit() {
+      if (!d) return; const f = d.querySelector('.mtface'); if (!f) return;
+      f.style.zoom = 1; const nat = f.offsetHeight || 760, chrome = 46 + 24 + 34;
+      const s = Math.max(0.55, Math.min(1, (window.innerHeight - chrome - 64) / nat));
+      f.style.zoom = String(Math.round(s * 100) / 100);
+    }
+    window.addEventListener('resize', fit);
+    function open() { if (!d) build(); if (!d.open) d.show(); fit(); d.querySelector('#mtin').focus(); }
     return { open };
   };
 })(window);

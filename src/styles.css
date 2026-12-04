@@ -461,12 +461,14 @@ dialog#keysdlg h4 { margin: 14px 0 6px; color: #1a3b66; }
 dialog#keysdlg .kgrid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; align-items: baseline; }
 dialog#keysdlg kbd { font: 12px Consolas, monospace; background: #f4f6f9; border: 1px solid #c9d3e0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 
-dialog#mtdlg { position: fixed; top: 60px; left: auto; right: 40px; margin: 0; z-index: 48; width: 440px; max-height: 94vh; overflow: auto; }
+dialog#mtdlg { position: fixed; top: 60px; left: auto; right: 40px; margin: 0; z-index: 48; width: min(790px, 97vw); max-height: 97vh; overflow: hidden; }
 dialog#mtdlg .tvhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #dde3ea; background: #f2f6fb; }
 dialog#mtdlg .tvhead b { color: #1a3b66; flex: 1; }
 dialog#mtdlg .tvhead button { border: 0; background: none; font-size: 17px; cursor: pointer; }
-dialog#mtdlg .mtbody { padding: 10px 14px 12px; }
-dialog#mtdlg .mtlcd { background: linear-gradient(#dfe9d6, #cfdcc5); border: 2px solid #0e0f10; border-radius: 10px 10px 20px 20px; padding: 6px 10px; font-family: Consolas, monospace; min-height: 96px; }
+dialog#mtdlg .mtbody { padding: 10px 14px 12px; display: flex; gap: 16px; align-items: flex-start; }
+dialog#mtdlg .mtside { flex: 1; min-width: 290px; max-height: calc(100vh - 130px); overflow: auto; }
+dialog#mtdlg .mtface { flex: 0 0 360px; width: 360px; box-sizing: border-box; }
+dialog#mtdlg .mtlcd { background: linear-gradient(#dfe9d6, #cfdcc5); border: 2px solid #0e0f10; border-radius: 10px 10px 20px 20px; padding: 6px 10px; font-family: Consolas, monospace; min-height: 190px; display: flex; flex-direction: column; }
 dialog#mtdlg #mthist div { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #3a4a3a; }
 dialog#mtdlg #mtin { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: 15px Consolas, monospace; outline: none; margin-top: 4px; }
 dialog#mtdlg #mtout { text-align: right; min-height: 34px; }
