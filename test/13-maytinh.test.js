@@ -71,6 +71,15 @@ thu('thừa số nguyên tố, chia có dư, tỉ lệ thức, ma trận', () =>
   dung(/\[3  0\] \[1  1\]/.test(m('tich', '2 1;1 1', '2 -1;-1 2')) && /\| 1$/.test(m('det', '2 1;1 1')) && /\[1  -1\] \[-1  2\]/.test(m('nghich', '2 1;1 1')), 'ma trận: tích, định thức, nghịch đảo');
   dung(/Math ERROR/.test(m('nghich', '1 2;2 4')) && /Dimension ERROR/.test(m('tich', '1 2 3;4 5 6', '1 2;3 4')), 'ma trận: lỗi');
 });
+thu('đạo hàm tại một điểm, tích phân xác định, tổng Σ (sách THPT fx-880BTG PLUS)', () => {
+  const v = (o) => MayTinh.ketQua(o).dong.map((x) => x.l).join(' | ');
+  const P = (o) => MayTinh.buoc(o).map((b) => b.k.map((k) => k.l).join(' ')).join(' | ');
+  dung(/f'\(1\) = -3/.test(v({ loai: 'daoham', bt: 'x^3-3x^2+4', xa: '1' })) && /y = -3x \+ 5/.test(v({ loai: 'daoham', bt: 'x^3-3x^2+4', xa: '1' })), 'tiếp tuyến y = −3x + 5: ' + v({ loai: 'daoham', bt: 'x^3-3x^2+4', xa: '1' }));
+  dung(/22\.709/.test(v({ loai: 'daoham', bt: '4*exp(1.4*x)', xa: '1' })), 'B′(1) ≈ 22,709 (nghìn con/năm)');
+  dung(/14\/3/.test(v({ loai: 'tichphan', bt: 'x^2+1', xa: '0', xb: '2' })) && /-12\.0703463/.test(v({ loai: 'tichphan', bt: 'exp(x)*cos(x)', xa: '0', xb: '3.14159265358979' })), 'tích phân');
+  dung(/19682/.test(v({ loai: 'tong', bt: '2*3^(x-1)', xa: '1', xb: '9' })), 'tổng cấp số nhân');
+  dung(P({ loai: 'daoham', bt: 'x^2', xa: '1' }).startsWith('SHIFT CATALOG 1') && P({ loai: 'tichphan', bt: 'x', xa: '0', xb: '1' }).startsWith('SHIFT CATALOG 2') && P({ loai: 'tong', bt: 'x', xa: '1', xb: '3' }).startsWith('SHIFT CATALOG 3'), 'phím gọi đạo hàm, tích phân, Σ');
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);
