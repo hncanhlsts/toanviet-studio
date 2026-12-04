@@ -97,6 +97,16 @@ thu('giới hạn, lượng giác, số phức, cơ số n, giải tam giác', (
   dung(/Thập phân: 4 \|/.test(v({ loai: 'coso', cs: '2', bt: '11+1' })) && /Thập lục phân: 20/.test(v({ loai: 'coso', cs: '16', bt: '1F+1' })) && /Nhị phân: 1000 /.test(v({ loai: 'coso', cs: '2', bt: '1010 and 1100' })) && /22B/.test(v({ loai: 'coso', cs: '10', bt: '15*37' })), 'Base-N');
   dung(/Cạnh còn lại = 5\.7357/.test(v({ loai: 'tamgiac', tgm: 'ccg', p: '5 5 70' })) && /Không tạo được tam giác/.test(v({ loai: 'tamgiac', tgm: 'ccc', p: '3 4 7' })) && /S = 6$/.test(v({ loai: 'tamgiac', tgm: 'heron', p: '3 4 5' })), 'tam giác');
 });
+thu('sách THCS: tam giác đều, cung tròn, hình quạt, khoảng cách, xúc xắc và đồng xu', () => {
+  const v = (o) => MayTinh.ketQua(o).dong.map((x) => x.l).join(' | ');
+  dung(/h = a√3\/2 = 4\.3301270/.test(v({ loai: 'tgdeu', p: '5' })) && /S = a²√3\/4 = 10\.825317/.test(v({ loai: 'tgdeu', p: '5' })), 'tam giác đều cạnh 5');
+  dung(/\(5\/3\)π ≈ 5\.2359877/.test(v({ loai: 'cungtron', p: '5 60' })) && /12π ≈ 37\.699111/.test(v({ loai: 'cungtron', p: '6 120' })), 'cung tròn, hình quạt');
+  dung(/AB = 5$/.test(v({ loai: 'khoangcach', p: '1 2 4 6' })) && /AB = √2/.test(v({ loai: 'khoangcach', p: '0 0 1 1' })), 'khoảng cách');
+  const x = v({ loai: 'xucxac', mo: 'xucxac', p: '1 150' });
+  const tong = (x.match(/: (\d+) lần/g) || []).reduce((a, t) => a + Number(/\d+/.exec(t)[0]), 0);
+  dung(tong === 150 && /Math ERROR/.test(v({ loai: 'xucxac', mo: 'xucxac', p: '1 300' })), 'xúc xắc: đủ 150 lần, quá 250 báo lỗi');
+  dung(MayTinh.buoc({ loai: 'xucxac', mo: 'dongxu', p: '2 20' })[0].k.map((k) => k.l).join(' ') === 'HOME × 2' && MayTinh.buoc({ loai: 'tgdeu', p: '5' })[0].k.map((k) => k.l).join(' ') === 'HOME ÷ 3 5 1', 'phím vào ứng dụng');
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);

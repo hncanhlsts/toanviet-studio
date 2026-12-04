@@ -296,11 +296,11 @@
     return out;
   }
   // Các bước bấm bằng lời cho từng dạng bài; mỗi bước: {k: [phím], ghi: lời}
-  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số', ghepnhom: 'Số liệu ghép nhóm (Grouped Data)', xsdl: 'Xác suất của hai biến cố độc lập (nhân)', xstp: 'Xác suất toàn phần (Total prob.)', bangtinh: 'Dãy số trên bảng tính: Fibonacci, cấp số cộng, cấp số nhân', gioihan: 'Dự đoán giới hạn bằng bảng giá trị (Table)', luonggiac: 'Giá trị lượng giác, hàm ngược, góc độ phút giây', sophuc: 'Tính toán số phức (Complex)', coso: 'Tính toán cơ số n (Base-N)', tamgiac: 'Giải tam giác (MathExplorer)' };
+  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số', ghepnhom: 'Số liệu ghép nhóm (Grouped Data)', xsdl: 'Xác suất của hai biến cố độc lập (nhân)', xstp: 'Xác suất toàn phần (Total prob.)', bangtinh: 'Dãy số trên bảng tính: Fibonacci, cấp số cộng, cấp số nhân', gioihan: 'Dự đoán giới hạn bằng bảng giá trị (Table)', luonggiac: 'Giá trị lượng giác, hàm ngược, góc độ phút giây', sophuc: 'Tính toán số phức (Complex)', coso: 'Tính toán cơ số n (Base-N)', tamgiac: 'Giải tam giác (MathExplorer)', tgdeu: 'Tam giác đều: chiều cao và diện tích', cungtron: 'Độ dài cung tròn, diện tích hình quạt (Sector)', khoangcach: 'Khoảng cách giữa hai điểm (Distance)', xucxac: 'Mô phỏng tung xúc xắc, đồng xu (Math Box)' };
   const MENU = { pt2: ['Polynomial', 'bậc 2', 'Chọn Polynomial', 'Chọn ax²+bx+c'], pt3: ['Polynomial', 'bậc 3', 'Chọn Polynomial', 'Chọn ax³+bx²+cx+d'], he2: ['Simul Equation', '2 ẩn', 'Chọn Simul Equation', 'Chọn 2 Unknowns'], he3: ['Simul Equation', '3 ẩn', 'Chọn Simul Equation', 'Chọn 3 Unknowns'], solver: ['Solver', '', 'Chọn Solver'] };
   // ---------- Thống kê, vectơ, bảng giá trị, đổi dạng số, Euclid trên bảng tính ----------
   // Nguồn: Hướng dẫn sử dụng fx-880BTG PLUS (Casio, 4/2026) và mục "Học tập theo lớp" của hdsd880plus.bitexedu.com.
-  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong', 'ghepnhom', 'xsdl', 'xstp', 'bangtinh', 'gioihan', 'luonggiac', 'sophuc', 'coso', 'tamgiac'];
+  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong', 'ghepnhom', 'xsdl', 'xstp', 'bangtinh', 'gioihan', 'luonggiac', 'sophuc', 'coso', 'tamgiac', 'tgdeu', 'cungtron', 'khoangcach', 'xucxac'];
   const kp = (l, t, extra) => Object.assign({ l, t: t || 'ctl' }, extra || {});
   const so = (n) => String(n).split('').map((ch) => kk(ch)).filter((k) => k && k.l);
   const nhapSo = (v) => { const ks = []; for (const ch of String(v)) { if (ch === '-') ks.push(Object.assign(kk('neg'), { vang: '(−)', sh: false })); else if (/[0-9.]/.test(ch)) ks.push(kk(ch)); else if (ch === ',') ks.push(kk('.')); } return ks; };
@@ -582,6 +582,31 @@
     if (m === 'heron') return { dong: [{ l: 'Ba cạnh ' + a + ', ' + b + ', ' + c, r: false }, { l: 'Nửa chu vi p = ' + r9(pp), r: false }, { l: 'Diện tích S = ' + r9(S), r: true }] };
     return { dong: [{ l: 'Ba cạnh ' + a + ', ' + b + ', ' + c, r: false }, { l: 'Ba góc: ' + r9(A) + '°, ' + r9(B) + '°, ' + r9(180 - A - B) + '°', r: true }, { l: 'Tam giác hợp lệ; diện tích S = ' + r9(S), r: false }] };
   }
+  // ---------- Sách THCS: tam giác đều, cung và hình quạt, khoảng cách, xúc xắc / đồng xu ----------
+  const pimul = (k) => { const g = gan(k, 1e-12, 360); return g ? (g === '1' ? 'π' : g.includes('/') ? '(' + g + ')π' : g + 'π') : r9(k) + 'π'; };
+  function hinhKq(o) {
+    const kind = o.loai, p = nums2(o.p), er = (x) => ({ loi: x, dong: [{ l: x, r: true }] });
+    if (kind === 'tgdeu') {
+      const a = p.length ? p[0] : 5; if (!(a > 0)) return er('Math ERROR');
+      return { dong: [{ l: 'Tam giác đều cạnh a = ' + a, r: false }, { l: 'Chiều cao h = a√3/2 = ' + r9(a * Math.sqrt(3) / 2), r: true }, { l: 'Diện tích S = a²√3/4 = ' + r9(a * a * Math.sqrt(3) / 4), r: true }, { l: 'Chu vi = ' + r9(3 * a), r: false }] };
+    }
+    if (kind === 'cungtron') {
+      const [R, n] = p.length >= 2 ? p : [5, 60]; if (!(R > 0) || !(n > 0 && n <= 360)) return er('Math ERROR');
+      const l = Math.PI * R * n / 180, S = Math.PI * R * R * n / 360;
+      return { dong: [{ l: 'Bán kính R = ' + R + ', góc ở tâm n = ' + n + '°', r: false }, { l: 'Độ dài cung l = πRn/180 = ' + pimul(R * n / 180) + ' ≈ ' + r9(l), r: true }, { l: 'Diện tích hình quạt S = πR²n/360 = ' + pimul(R * R * n / 360) + ' ≈ ' + r9(S), r: true }] };
+    }
+    if (kind === 'khoangcach') {
+      const [x1, y1, x2, y2] = p.length >= 4 ? p : [1, 2, 4, 6]; if (![x1, y1, x2, y2].every(Number.isFinite)) return er('Math ERROR');
+      const d2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1), d = Math.sqrt(d2);
+      return { dong: [{ l: 'A(' + x1 + '; ' + y1 + '), B(' + x2 + '; ' + y2 + ')', r: false }, { l: 'AB = ' + (Number.isInteger(d) ? d : '√' + rd(d2, 1e9) + ' ≈ ' + r9(d)), r: true }] };
+    }
+    const dongXu = o.mo === 'dongxu', k = Math.round(p.length ? p[0] : (dongXu ? 2 : 1)), n = Math.round(p.length > 1 ? p[1] : 150), mat = dongXu ? 2 : 6;
+    if (!(k >= 1 && k <= (dongXu ? 4 : 2)) || !(n >= 1 && n <= 250)) return er('Math ERROR (số lần tối đa 250)');
+    let seed = (n * 7919 + k * 104729 + mat) >>> 0; const rnd = () => { seed = (seed + 0x6D2B79F5) >>> 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const cnt = {}; for (let i = 0; i < n; i++) { let key; if (dongXu) { let ng = 0; for (let j = 0; j < k; j++) if (rnd() < 0.5) ng++; key = ng + ' ngửa'; } else { let t = 0; for (let j = 0; j < k; j++) t += 1 + Math.floor(rnd() * 6); key = String(t); } cnt[key] = (cnt[key] || 0) + 1; }
+    const keys = Object.keys(cnt).sort((a, b) => parseInt(a) - parseInt(b));
+    return { dong: [{ l: (dongXu ? k + ' đồng xu' : k + ' xúc xắc') + ', ' + n + ' lần (mô phỏng minh họa, mỗi lần máy cho kết quả khác)', r: false }].concat(keys.map((x) => ({ l: (dongXu ? x : 'Tổng ' + x) + ': ' + cnt[x] + ' lần, tần số tương đối ' + r9(cnt[x] / n), r: false }))) };
+  }
   function ketQua2(o) {
     const kind = o.loai;
     if (kind === 'thongke') {
@@ -606,6 +631,7 @@
     if (kind === 'sophuc') return spKq(o);
     if (kind === 'coso') return cosoKq(o);
     if (kind === 'tamgiac') return tgKq(o);
+    if (['tgdeu', 'cungtron', 'khoangcach', 'xucxac'].includes(kind)) return hinhKq(o);
     if (kind === 'xsdl' || kind === 'xstp') return xsKq(o);
     if (kind === 'bangtinh') return bangTinh(o);
     if (kind === 'nto') {
@@ -799,6 +825,29 @@
       const ks = []; p.slice(0, 3).forEach((v) => { nhapNeg(v).forEach((k) => ks.push(k)); ks.push(kk('EXE')); });
       B.push({ k: ks, ghi: m === 'ccg' ? 'Nhập hai cạnh rồi góc xen giữa (độ), mỗi giá trị kết thúc bằng EXE' : 'Nhập ba cạnh, mỗi cạnh kết thúc bằng EXE', chua: m === 'ccg' });
       B.push({ k: [kk('EXE')], ghi: 'Bấm EXE để xem kết quả; ▼ xem tiếp các đại lượng. Nếu ba cạnh không tạo được tam giác, máy báo lỗi' });
+    } else if (kind === 'tgdeu' || kind === 'cungtron' || kind === 'khoangcach') {
+      const p = nums2(o.p), me = [kk('HOME'), kp('÷'), kk('3')];
+      const nhapP = (v) => { const ks = []; v.forEach((x) => { nhapNeg(x).forEach((k) => ks.push(k)); ks.push(kk('EXE')); }); return ks; };
+      if (kind === 'tgdeu') {
+        const a = p.length ? p[0] : 5;
+        B.push({ k: me.concat([kk('5'), kk('1')]), ghi: 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Geometry, 5 chọn Equilateral Triangle (tam giác đều), 1 là tính chiều cao' });
+        B.push({ k: nhapP([a]).concat([kk('EXE')]), ghi: 'Nhập độ dài cạnh a = ' + a + ' rồi EXE để có chiều cao', chua: true });
+        B.push({ k: [kk('BACK'), kk('BACK'), kk('3')].concat(nhapP([a]), [kk('EXE')]), ghi: 'Muốn tính diện tích: bấm BACK hai lần rồi 3 (Area), nhập lại cạnh và EXE', chua: true });
+      } else if (kind === 'cungtron') {
+        const [R, n] = p.length >= 2 ? p : [5, 60];
+        B.push({ k: me.concat([kk('6'), kk('2')]), ghi: 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Geometry, 6 chọn Sector, 2 tính độ dài cung tròn' });
+        B.push({ k: nhapP([R, n]).concat([kk('EXE')]), ghi: 'Nhập bán kính Radius = ' + R + ' và số đo góc ở tâm = ' + n + '° (mỗi giá trị kết thúc bằng EXE) rồi EXE; bấm S⇔D để đổi giữa dạng π và số thập phân', chua: true });
+        B.push({ k: [kk('BACK'), kk('BACK'), kk('3')].concat(nhapP([R, n]), [kk('EXE')]), ghi: 'Muốn tính diện tích hình quạt: BACK hai lần rồi 3 (Area of Sector), nhập lại bán kính, góc ở tâm và EXE', chua: true });
+      } else {
+        const q = p.length >= 4 ? p : [1, 2, 4, 6];
+        B.push({ k: me.concat([kk('3'), kk('1')]), ghi: 'Bấm HOME, ÷ vào MathExplorer, 3 chọn Geometry, 3 chọn Distance, 1 là khoảng cách giữa hai điểm', chua: true });
+        B.push({ k: nhapP(q).concat([kk('EXE')]), ghi: 'Nhập tọa độ điểm thứ nhất (x₁, y₁) rồi điểm thứ hai (x₂, y₂), mỗi giá trị kết thúc bằng EXE, rồi EXE để có khoảng cách', chua: true });
+      }
+    } else if (kind === 'xucxac') {
+      const dongXu = o.mo === 'dongxu', p = nums2(o.p), k = Math.round(p.length ? p[0] : (dongXu ? 2 : 1)), n = Math.round(p.length > 1 ? p[1] : 150);
+      B.push({ k: [kk('HOME'), kp('×'), kk(dongXu ? '2' : '1')], ghi: 'Bấm HOME, × vào Math Box, rồi ' + (dongXu ? '2 chọn Coin Toss (tung đồng xu)' : '1 chọn Dice Roll (tung xúc xắc)') });
+      B.push({ k: [kk('OK'), kk(String(k))].concat(nhapNeg(String(n)), [kk('OK')]), ghi: 'Bấm OK, chọn số ' + (dongXu ? 'đồng xu' : 'xúc xắc') + ' là ' + k + '; ở mục Attempts nhập số lần ' + n + ' (tối đa 250); mục Same Result giữ Off; bấm OK', chua: true });
+      B.push({ k: [kk('EXE')], ghi: 'Bấm EXE để thực hiện tung; máy hiển thị kết quả theo tần số hoặc tần số tương đối (đổi bằng phím số 1 hoặc 2 trên màn hình kết quả). Mỗi lần tung cho kết quả khác nhau', chua: true });
     } else if (kind === 'nto') {
       const n = String(o.n === undefined || o.n === '' ? 1014 : o.n);
       B.push({ k: so(n).concat([kk('EXE')]), ghi: 'Nhập số nguyên dương (tối đa 10 chữ số) rồi bấm EXE' });
@@ -992,13 +1041,18 @@
     bamSoPhuc: ['Bấm máy: tính toán số phức', { ve: 'bam', loai: 'sophuc', z: '(1+i)^4+(1-i)^2', fs: 13, w: 560, h: 360 }],
     bamCoSo: ['Bấm máy: tính toán nhị phân, thập lục phân (Base-N)', { ve: 'bam', loai: 'coso', cs: '2', bt: '11+1', fs: 13, w: 560, h: 360 }],
     bamTamGiac: ['Bấm máy: giải tam giác', { ve: 'bam', loai: 'tamgiac', tgm: 'ccg', p: '5 5 70', fs: 13, w: 560, h: 340 }],
+    bamTgDeu: ['Bấm máy: tam giác đều', { ve: 'bam', loai: 'tgdeu', p: '5', fs: 13, w: 560, h: 340 }],
+    bamCungTron: ['Bấm máy: độ dài cung tròn, diện tích hình quạt', { ve: 'bam', loai: 'cungtron', p: '5 60', fs: 13, w: 560, h: 360 }],
+    bamKhoangCach: ['Bấm máy: khoảng cách hai điểm', { ve: 'bam', loai: 'khoangcach', p: '1 2 4 6', fs: 13, w: 560, h: 300 }],
+    bamXucXac: ['Bấm máy: mô phỏng tung xúc xắc', { ve: 'bam', loai: 'xucxac', mo: 'xucxac', p: '1 150', fs: 13, w: 560, h: 340 }],
     bamHe2: ['Bấm máy: giải hệ hai phương trình', { ve: 'bam', loai: 'he2', he: '2 1 5 1 -1 1', fs: 13, w: 520, h: 330 }],
   }]];
   const KINDS = {}, MON = {};
   G.forEach((g) => { for (const k in g[2]) { KINDS[k] = g[2][k]; MON[k] = g[1]; } });
   const FIELDS = {
     bam: [
-      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ', ghepnhom: 'Số liệu ghép nhóm', xsdl: 'Xác suất nhân (độc lập)', xstp: 'Xác suất toàn phần', bangtinh: 'Dãy số trên bảng tính', gioihan: 'Dự đoán giới hạn (Table)', luonggiac: 'Lượng giác, góc độ phút giây', sophuc: 'Số phức', coso: 'Cơ số n (Base-N)', tamgiac: 'Giải tam giác' }],
+      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ', ghepnhom: 'Số liệu ghép nhóm', xsdl: 'Xác suất nhân (độc lập)', xstp: 'Xác suất toàn phần', bangtinh: 'Dãy số trên bảng tính', gioihan: 'Dự đoán giới hạn (Table)', luonggiac: 'Lượng giác, góc độ phút giây', sophuc: 'Số phức', coso: 'Cơ số n (Base-N)', tamgiac: 'Giải tam giác', tgdeu: 'Tam giác đều', cungtron: 'Cung tròn, hình quạt', khoangcach: 'Khoảng cách hai điểm', xucxac: 'Tung xúc xắc, đồng xu' }],
+      ['mo', 'Mô phỏng', 'sel', { xucxac: 'Tung xúc xắc', dongxu: 'Tung đồng xu' }],
       ['ham', 'Hàm lượng giác', 'sel', { sin: 'sin', cos: 'cos', tan: 'tan', asin: 'sin⁻¹', acos: 'cos⁻¹', atan: 'tan⁻¹' }],
       ['gt', 'Số đo góc hoặc giá trị (độ phút giây: 41 32 57)', 'text'],
       ['dv', 'Đơn vị góc', 'sel', { deg: 'Độ', rad: 'Radian', dms: 'Độ phút giây' }],
