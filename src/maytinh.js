@@ -251,10 +251,12 @@
         else { out.push(kk('pow')); phimCay(n.b, out); out.push(kk('RIGHT')); }
         break;
       }
-      case 'fact': phimCay(n.a, out); out.push(Object.assign(kk('CATALOG'), { ghi: 'Probability ▸ Factorial(!)' })); break;
-      case 'pct': phimCay(n.a, out); out.push(Object.assign(kk('CATALOG'), { ghi: 'Probability ▸ %' })); break;
+      // bản PLUS (hdsd880plus.bitexedu.com): n! = SHIFT CATALOG 0, % = SHIFT ÷, Abs = SHIFT ×; bản thường: qua CATALOG
+      case 'fact': phimCay(n.a, out); if (MAY === 'plus') out.push(kk('SHIFT'), kk('CATALOG'), kk('0')); else out.push(Object.assign(kk('CATALOG'), { ghi: 'Probability ▸ Factorial(!)' })); break;
+      case 'pct': phimCay(n.a, out); if (MAY === 'plus') out.push(kk('SHIFT'), Object.assign(kk('/'), { vang: '%' })); else out.push(Object.assign(kk('CATALOG'), { ghi: 'Probability ▸ %' })); break;
       case 'f': {
         if (n.f === 'sqrt') { out.push(kk('sqrt')); phimCay(n.a, out); out.push(kk('RIGHT')); break; }
+        if (n.f === 'abs' && MAY === 'plus') { out.push(kk('SHIFT'), Object.assign(kk('*'), { vang: 'Abs' })); phimCay(n.a, out); out.push(kk('RIGHT')); break; }
         if (n.f === 'abs' || n.f === 'cbrt' || n.f === 'exp') { out.push(Object.assign(kk('CATALOG'), { chua: true, ghi: n.f === 'abs' ? 'Abs' : n.f === 'cbrt' ? '³√' : 'e^' })); phimCay(n.a, out); out.push(kk('RIGHT')); break; }
         if (n.f === 'log') { withShift(kk('log')).forEach((x) => out.push(x)); phimCay(n.a, out); out.push(kk(')')); break; }
         withShift(kk(n.f)).forEach((x) => out.push(x)); phimCay(n.a, out); out.push(kk(')')); break;
@@ -263,9 +265,12 @@
       default: break;
     }
   }
-  function phim(src) {
+  let MAY = 'plus';
+  function phim(src, may) {
     const tree = parse(src), out = [];
+    MAY = may === 'thuong' ? 'thuong' : 'plus';
     phimCay(tree, out);
+    MAY = 'plus';
     // Casio: ngoặc đóng và ▶ ngay trước EXE có thể bỏ qua
     while (out.length && (out[out.length - 1].l === ')' || out[out.length - 1].l === '▶')) out.pop();
     out.push(kk('EXE'));

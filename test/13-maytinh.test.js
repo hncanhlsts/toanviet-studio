@@ -35,6 +35,8 @@ thu('dãy phím fx-880BTG: phân số, căn, mũ cần ▶ để thoát ô; hàm
   dung(L('sqrt(16)') === '√■ 1 6 EXE' && L('2^3') === '2 x■ 3 EXE' && L('5^2') === '5 x² EXE', L('sqrt(16)') + ' | ' + L('2^3'));
   dung(L('asin(0.5)') === 'SHIFT [sin⁻¹]sin 0 . 5 EXE', L('asin(0.5)'));
   dung(L('log(1000)') === 'SHIFT [log]x² 1 0 0 0 EXE' && L('2pi') === '2 SHIFT [π]7 EXE', 'log, π qua SHIFT');
+  dung(L('5!') === '5 SHIFT CATALOG 0 EXE' && L('20%') === '2 0 SHIFT [%]÷ EXE' && L('abs(-5)') === 'SHIFT [Abs]× SHIFT [(−)]− 5 EXE', 'bản PLUS: n!, %, Abs: ' + L('5!') + ' | ' + L('20%') + ' | ' + L('abs(-5)'));
+  dung(MayTinh.phim('5!', 'thuong').some((k) => /Factorial/.test(k.ghi || '')), 'bản thường: n! qua CATALOG');
   dung(MayTinh.phim('Ans+1').some((k) => k.l === 'Ans'), 'phím Ans');
   dung(MayTinh.phim('C(10,3)').some((k) => k.l === 'CATALOG' && /Combination/.test(k.ghi)), 'nCr qua CATALOG ▸ Probability');
 });
