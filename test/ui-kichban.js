@@ -697,6 +697,22 @@
     __clear();
   });
 
+  await step('Máy tính khoa học: gõ biểu thức, kết quả phân số, chèn hướng dẫn bấm máy vào trang', async () => {
+    __clear(); await w(50);
+    window.__run('maytinh'); await w(200);
+    const d = document.getElementById('mtdlg'), inp = document.getElementById('mtin');
+    ok('mở hộp máy tính khoa học', !!d && d.open && !!inp);
+    inp.value = '1/3+1/6'; inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); await w(80);
+    ok('1/3 + 1/6 ra phân số 1/2 kèm số thập phân', /1\/2/.test(document.getElementById('mtout').textContent) && /0\.5/.test(document.getElementById('mtout').textContent), document.getElementById('mtout').textContent);
+    d.querySelector('.mtpad button[data-k="@ac"]').click(); inp.value = '(3/4+1/2)*sqrt(16)-2^3';
+    document.getElementById('mtbam').click(); await w(300);
+    const objs = [...document.querySelectorAll('#page .obj')];
+    const o = objs.length ? __get(objs[objs.length - 1].dataset.id) : {};
+    ok('chèn hướng dẫn bấm máy: đối tượng Bấm máy có hình phím và màn hình -3', o.type === 'maytinh' && /EXE/.test(objs[objs.length - 1].innerHTML) && /-3/.test(objs[objs.length - 1].innerHTML), o.type);
+    ok('hộp máy tính đóng sau khi chèn', !d.open);
+    __clear();
+  });
+
   await step('Bảng phím tắt (Ctrl+/): có đủ các nhóm, đóng được bằng Esc', async () => {
     window.__run('phimtat'); await w(150);
     const d = document.getElementById('keysdlg');

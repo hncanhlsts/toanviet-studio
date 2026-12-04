@@ -68,6 +68,7 @@ function createWindow() {
       { label: 'Thư viện của tôi…', accelerator: 'Ctrl+L', click: send('lib') },
       { label: 'Soạn đề kiểm tra…', accelerator: 'Ctrl+Shift+D', click: send('exam') },
       { label: 'Bài giải AI → tài liệu Word…', accelerator: 'Ctrl+Shift+B', click: send('baigiai') },
+      { label: 'Máy tính khoa học và hướng dẫn bấm máy…', accelerator: 'Ctrl+Shift+K', click: send('maytinh') },
       { label: 'Chuyển đề PDF / ảnh → tài liệu Word (nhờ AI đọc đề)…', click: send('chuyende') },
       { label: 'Mở tệp Markdown → tài liệu Word…', click: send('mo-md') },
       { label: 'Mẫu theo bài (Toán 1 – 5, Kết nối tri thức)…', accelerator: 'Ctrl+Shift+M', click: send('mau') },

@@ -460,3 +460,27 @@ dialog#keysdlg .kbody { padding: 6px 18px 16px; max-height: calc(90vh - 56px); o
 dialog#keysdlg h4 { margin: 14px 0 6px; color: #1a3b66; }
 dialog#keysdlg .kgrid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; align-items: baseline; }
 dialog#keysdlg kbd { font: 12px Consolas, monospace; background: #f4f6f9; border: 1px solid #c9d3e0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
+
+dialog#mtdlg { position: fixed; top: 60px; left: auto; right: 40px; margin: 0; z-index: 48; width: 400px; max-height: 92vh; overflow: auto; }
+dialog#mtdlg .tvhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #dde3ea; background: #f2f6fb; }
+dialog#mtdlg .tvhead b { color: #1a3b66; flex: 1; }
+dialog#mtdlg .tvhead button { border: 0; background: none; font-size: 17px; cursor: pointer; }
+dialog#mtdlg .mtbody { padding: 10px 14px 12px; }
+dialog#mtdlg .mtlcd { background: #d8e4cf; border: 2px solid #2b2f36; border-radius: 8px; padding: 6px 10px; font-family: Consolas, monospace; min-height: 96px; }
+dialog#mtdlg #mthist div { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #3a4a3a; }
+dialog#mtdlg #mtin { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: 15px Consolas, monospace; outline: none; margin-top: 4px; }
+dialog#mtdlg #mtout { text-align: right; min-height: 34px; }
+dialog#mtdlg .mtbig { font-size: 22px; font-weight: 700; color: #1c261c; }
+dialog#mtdlg #mtout small { display: block; font-size: 12px; color: #3a4a3a; }
+dialog#mtdlg .mterr { color: #a02020; }
+dialog#mtdlg .mtpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+dialog#mtdlg .mtpad button { padding: 9px 0; border: 1px solid #111; border-radius: 8px; background: #454b55; color: #fff; font: 600 13px Segoe UI, sans-serif; cursor: pointer; }
+dialog#mtdlg .mtpad button.n { background: #2b2f36; font-size: 15px; }
+dialog#mtdlg .mtpad button.c { background: #1a5fb4; }
+dialog#mtdlg .mtpad button.e { background: #1f232a; }
+dialog#mtdlg .mtpad button:active { filter: brightness(1.3); }
+dialog#mtdlg .mtrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+dialog#mtdlg .mtrow input, dialog#mtdlg .mtrow select { flex: 1; min-width: 0; }
+dialog#mtdlg .mtpt { margin-top: 8px; }
+dialog#mtdlg #mtptkq div { font-family: Consolas, monospace; }
+dialog#mtdlg .mtnote { font-size: 11.5px; color: #5a6676; margin-top: 8px; }

@@ -282,6 +282,7 @@
         else if (o.type === 'minhhoa') res = MinhHoa.render(o, o.w, o.h);
         else if (o.type === 'khtn') res = KhoaHoc.render(o, o.w, o.h);
         else if (o.type === 'tinhoc') res = TinHoc.render(o, o.w, o.h);
+        else if (o.type === 'maytinh') { res = MayTinh.render(o, o.w, o.h); if (o.h) { /* chiều cao theo nội dung */ } }
         else if (o.type === 'soanbai') res = SoanBai.render(o, o.w, o.h, { tex });
         else res = { svg: connSvg || shapeSvg(o), labels: [], errors: [] };
         el.style.cssText += `width:${o.w}px;height:${o.h}px;`;
@@ -343,6 +344,7 @@
       case 'minhhoa': return Object.assign({ kind, color: '#222222' }, JSON.parse(JSON.stringify(MinhHoa.KINDS[kind][1])));
       case 'khtn': return Object.assign({ kind }, JSON.parse(JSON.stringify(KhoaHoc.KINDS[kind][1])));
       case 'tinhoc': return Object.assign({ kind }, JSON.parse(JSON.stringify(TinHoc.KINDS[kind][1])));
+      case 'maytinh': return Object.assign({ kind }, JSON.parse(JSON.stringify(MayTinh.KINDS[kind][1])));
       case 'soanbai': return Object.assign({ kind }, JSON.parse(JSON.stringify(SoanBai.KINDS[kind][1])));
       case 'shape':
         // ô chữ (sơ đồ): nền trắng, chữ ở giữa; đường nối: cong, mũi tên một đầu
@@ -1413,9 +1415,9 @@
       if (o.kind !== 'tieude' && o.kind !== 'oly') add(field('kieude', 'Cách ghi đề bài', 'sel', { sgk: 'Như sách: số bài trong hình tròn, "Số" trong ô vàng', thuong: 'Chữ "Bài 1." in đậm' }));
       add(field('phong', 'Phông chữ', 'sel', { sgk: 'Như sách giáo khoa (không chân)', times: 'Times New Roman' }));
       row(field('size', 'Cỡ chữ', 'num', 1), field('color', 'Màu chữ', 'color'), field('acolor', 'Màu đáp án', 'color'));
-    } else if (o.type === 'minhhoa' || o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai') {
+    } else if (o.type === 'minhhoa' || o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai' || o.type === 'maytinh') {
       // hình minh hoạ tiểu học (src/minhhoa.js), hình theo môn THCS – THPT (src/khtn.js), Tin học (src/tinhoc.js), Soạn bài SGK (src/soanbai.js): cùng một cách nhập
-      const MH = o.type === 'soanbai' ? SoanBai : (o.type === 'tinhoc' ? TinHoc : (o.type === 'khtn' ? KhoaHoc : MinhHoa)), base = (o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai') ? {} : { color: '#222222' };
+      const MH = o.type === 'maytinh' ? MayTinh : (o.type === 'soanbai' ? SoanBai : (o.type === 'tinhoc' ? TinHoc : (o.type === 'khtn' ? KhoaHoc : MinhHoa))), base = (o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai' || o.type === 'maytinh') ? {} : { color: '#222222' };
       const kinds = { __on: (k) => { Object.keys(o).forEach((key) => { if (!/^(id|type|x|y|grp)$/.test(key)) delete o[key]; }); Object.assign(o, { kind: k }, base, JSON.parse(JSON.stringify(MH.KINDS[k][1]))); } };
       for (const k in MH.KINDS) if (o.type === 'minhhoa' || o.type === 'soanbai' || MH.MON[k] === MH.MON[o.kind]) kinds[k] = MH.KINDS[k][0];
       add(field('kind', 'Mẫu (chọn lại sẽ thay nội dung bên dưới)', 'sel', kinds));
@@ -1489,7 +1491,7 @@
   // ---------- Thư viện của tôi, báo lỗi / góp ý: src/mod/thuvien.js ----------
   let modal, libThumb, openLib, openReport;
   // ---------- Soạn đề kiểm tra theo cấu trúc 2025, xuất sang Word: src/mod/soande.js ----------
-  let openExam, openBaiGiai, makeBaiGiai, openKichBan, openPhuongTrinh;
+  let openExam, openBaiGiai, makeBaiGiai, openKichBan, openPhuongTrinh, openMayTinh;
   // ---------- Trình chiếu tương tác, mẫu theo bài sách Kết nối tri thức: src/mod/trinhchieu.js ----------
   let startPresent, stopPresent, openMau, isPresenting;
   function setFormulaFont(times) {
@@ -1699,6 +1701,8 @@
     chuyende: () => openBaiGiai('de'),
     'mo-md': () => openBaiGiai('md'),
     phimtat: () => showKeys(),
+    maytinh: () => openMayTinh(),
+    'ins-bam': () => { insert('maytinh', 'bamTinh'); commit(); },
     'font-times': () => setFormulaFont(true),
     'font-tex': () => setFormulaFont(false),
     'nen-trong': () => setNenTrang(false),
@@ -1944,6 +1948,7 @@
   ({ startPresent, stopPresent, openMau, isPresenting } = TVM.trinhchieu({ $, page, stage, S, esc, msg, insert, renderObj, renderAll, buildProps, commit, setSel, elOf, modal, setZoom }));
   ({ openPhuongTrinh } = TVM.hoahoc({ $, esc, msg, modal, tex, insert, commit }));
   ({ openBaiGiai, makeBaiGiai, openKichBan } = TVM.baigiai({ $, page, api, S, esc, msg, modal, tex, renderObj, renderAll, toPx, defaults, insert, commit }));
+  ({ open: openMayTinh } = TVM.maytinh({ esc, msg, insert, commit }));
   window.__baigiai = { open: () => openBaiGiai(), openDe: () => openBaiGiai('de'), make: (t) => makeBaiGiai(t) }; // kiểm thử
   ({ openExam } = TVM.soande({ $, page, api, S, esc, msg, cur, title, textHtml, renderObj, many, cleanObj, elOf, groupData, select, dlg, openFx, modal, libThumb }));
 
