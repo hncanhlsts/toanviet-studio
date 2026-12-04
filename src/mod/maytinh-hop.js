@@ -16,7 +16,7 @@
       [['1', '1', '', '', 'n'], ['2', '2', '', '', 'n'], ['3', '3', '', '', 'n'], ['+', '+'], ['−', '−', '(−)', '−']],
       [['0', '0', '', '', 'n'], ['.', '.', '', '', 'n'], ['×10ˣ', '×10^('], ['Ans', 'Ans'], ['EXE', '@exe', '', '', 'e']],
     ];
-    const CAT = [['n!', '!'], ['%', '%'], ['nCr', 'C('], ['nPr', 'P('], ['Abs', 'abs('], ['³√', 'cbrt('], ['eˣ', 'exp(']];
+    const CAT = [['n!', '!'], ['%', '%'], ['nCr', 'C('], ['nPr', 'P('], ['GCD', 'gcd('], ['LCM', 'lcm('], ['Abs', 'abs('], ['³√', 'cbrt('], ['eˣ', 'exp(']];
 
     function build() {
       d = document.createElement('dialog'); d.id = 'mtdlg';
@@ -25,7 +25,7 @@
         '<div class="mtcas"><div class="mtctl"><button type="button" data-k="@shift" id="mtshift" class="sh">SHIFT</button><button type="button" data-k="@cat" class="ct">CATALOG</button><button type="button" data-k="@ac" class="ct">HOME</button></div><div class="mtnav"><button type="button" data-k="@up" class="u">▲</button><button type="button" data-k="@left" class="l">◀</button><button type="button" data-k="@exe" class="o">OK</button><button type="button" data-k="@right" class="r">▶</button><button type="button" data-k="@down" class="dn">▼</button></div><div class="mtscr"><button type="button" data-k="@up" title="Cuộn lên (phím cuộn)">⌃</button><button type="button" data-k="@down" title="Cuộn xuống (phím cuộn)">⌄</button></div></div><div id="mtcat" hidden>' + CAT.map((k) => '<button type="button" data-k="' + esc(k[1]) + '">' + esc(k[0]) + '</button>').join('') + '</div>' +
         '<div class="mtpad">' + KEYS.map((r) => r.map((k) => '<button type="button" data-k="' + esc(k[1]) + '" data-s="' + esc(k[3] || '') + '"' + (k[4] ? ' class="' + k[4] + '"' : '') + '>' + (k[2] ? '<i>' + esc(k[2]) + '</i>' : '') + esc(k[0]) + '</button>').join('')).join('') + '</div>' +
         '<div class="mtrow"><button type="button" id="mtsd" title="Đổi giữa phân số và số thập phân (S⇔D)">S⇔D</button><button type="button" id="mtbam" class="primary" title="Chèn vào trang hình các phím cần bấm trên Casio fx-880BTG cho biểu thức này">⌨ Chèn hướng dẫn bấm máy</button><button type="button" id="mtcopy">Chép kết quả</button></div>' +
-        '<details class="mtpt"><summary>Giải phương trình, hệ phương trình</summary><div class="mtrow"><select id="mtloai"><option value="pt2">Bậc 2: ax²+bx+c=0</option><option value="pt3">Bậc 3: ax³+bx²+cx+d=0</option><option value="he2">Hệ 2 ẩn: a1 b1 c1  a2 b2 c2</option><option value="he3">Hệ 3 ẩn: a1 b1 c1 d1  a2 b2 c2 d2  a3 b3 c3 d3</option></select><input id="mthe" type="text" value="1 -5 6" placeholder="các hệ số, cách nhau dấu cách"><button type="button" id="mtgiai">Giải</button></div><div id="mtptkq"></div><div class="mtrow"><button type="button" id="mtbampt">⌨ Chèn hướng dẫn bấm máy (giải phương trình)</button></div></details>' +
+        '<details class="mtpt"><summary>Giải phương trình, hệ phương trình</summary><div class="mtrow"><select id="mtloai"><option value="pt2">Bậc 2: ax²+bx+c=0</option><option value="pt3">Bậc 3: ax³+bx²+cx+d=0</option><option value="he2">Hệ 2 ẩn: a1 b1 c1  a2 b2 c2</option><option value="he3">Hệ 3 ẩn: a1 b1 c1 d1  a2 b2 c2 d2  a3 b3 c3 d3</option><option value="bpt2">Bất phương trình bậc 2: a b c</option></select><select id="mtdau" title="Dấu bất phương trình"><option value="≥">≥ 0</option><option value="≤">≤ 0</option><option value=">">&gt; 0</option><option value="<">&lt; 0</option></select><input id="mthe" type="text" value="1 -5 6" placeholder="các hệ số, cách nhau dấu cách"><button type="button" id="mtgiai">Giải</button></div><div id="mtptkq"></div><div class="mtrow"><button type="button" id="mtbampt">⌨ Chèn hướng dẫn bấm máy (giải phương trình)</button></div></details>' +
         '<div class="mtnote">Máy tính tính chính xác phân số, căn, giai thừa, tổ hợp, lượng giác theo độ hoặc rad. Chữ vàng trên phím: bấm SHIFT trước. CATALOG mở !, %, nCr, nPr, Abs, ³√, eˣ. Phím viền vàng nét đứt trong hướng dẫn bấm máy là phím chưa đối chiếu.</div></div>';
       document.body.appendChild(d);
       const $$ = (s) => d.querySelector(s), inp = $$('#mtin');
@@ -74,10 +74,10 @@
         insert('maytinh', 'bamTinh', { bt: e.replace(/√/g, 'sqrt').replace(/−/g, '-').replace(/×/g, '*').replace(/÷/g, '/'), goc: rad ? 'rad' : 'deg' }); commit(); d.close(); msg('Đã chèn hướng dẫn bấm máy — sửa biểu thức ở khung Thuộc tính');
       };
       $$('#mtgiai').onclick = () => {
-        const loai = $$('#mtloai').value, he = $$('#mthe').value, k = MayTinh.ketQua({ loai, he });
+        const loai = $$('#mtloai').value, he = $$('#mthe').value, k = MayTinh.ketQua({ loai, he, dau: $$('#mtdau').value });
         $$('#mtptkq').innerHTML = k.loi ? '<span class="mterr">' + esc(k.loi) + '</span>' : k.dong.map((x) => '<div>' + esc(x.l) + '</div>').join('');
       };
-      $$('#mtbampt').onclick = () => { const loai = $$('#mtloai').value, he = $$('#mthe').value; insert('maytinh', 'bamPT2', { loai, he }); commit(); d.close(); msg('Đã chèn hướng dẫn bấm máy giải phương trình'); };
+      $$('#mtbampt').onclick = () => { const loai = $$('#mtloai').value, he = $$('#mthe').value; insert('maytinh', 'bamPT2', { loai, he, dau: $$('#mtdau').value }); commit(); d.close(); msg('Đã chèn hướng dẫn bấm máy giải phương trình'); };
       d.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.preventDefault(); d.close(); } });
     }
     function open() { if (!d) build(); if (!d.open) d.show(); d.querySelector('#mtin').focus(); }

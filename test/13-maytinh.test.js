@@ -38,7 +38,17 @@ thu('dãy phím fx-880BTG: phân số, căn, mũ cần ▶ để thoát ô; hàm
   dung(L('5!') === '5 SHIFT CATALOG 0 EXE' && L('20%') === '2 0 SHIFT [%]÷ EXE' && L('abs(-5)') === 'SHIFT [Abs]× SHIFT [(−)]− 5 EXE', 'bản PLUS: n!, %, Abs: ' + L('5!') + ' | ' + L('20%') + ' | ' + L('abs(-5)'));
   dung(MayTinh.phim('5!', 'thuong').some((k) => /Factorial/.test(k.ghi || '')), 'bản thường: n! qua CATALOG');
   dung(MayTinh.phim('Ans+1').some((k) => k.l === 'Ans'), 'phím Ans');
-  dung(MayTinh.phim('C(10,3)').some((k) => k.l === 'CATALOG' && /Combination/.test(k.ghi)), 'nCr qua CATALOG ▸ Probability');
+  dung(L('C(10,3)') === '1 0 CATALOG 2 4 3 EXE' && L('P(5;2)') === '5 CATALOG 2 3 2 EXE', 'bản PLUS: nCr = CATALOG 2 4, nPr = CATALOG 2 3: ' + L('C(10,3)'));
+  dung(MayTinh.phim('C(10,3)', 'thuong').some((k) => k.l === 'CATALOG' && /Combination/.test(k.ghi)), 'bản thường: nCr qua CATALOG ▸ Probability');
+  dung(L('gcd(12,18)') === 'SHIFT CATALOG . 1 2 SHIFT [,]) 1 8 EXE' && L('lcm(4,6)') === 'CATALOG 3 2 4 SHIFT [,]) 6 EXE', 'GCD, LCM: ' + L('gcd(12,18)') + ' | ' + L('lcm(4,6)'));
+});
+thu('ƯCLN, BCNN; bất phương trình bậc hai và các bước HOME + phím số của bản PLUS', () => {
+  dung(MT('gcd(12,18)').text === '6' && MT('lcm(4,6)').text === '12' && MT('gcd(0,5)').error === 'Math ERROR', 'gcd, lcm');
+  const kq = (he, dau) => MayTinh.ketQua({ loai: 'bpt2', he, dau }).dong[1].l;
+  dung(kq('1 -5 4', '≥') === 'x≤1, 4≤x' && kq('1 -5 4', '≤') === '1≤x≤4' && kq('-1 0 4', '>') === '-2<x<2' && kq('1 0 1', '<').startsWith('∅') && kq('1 2 1', '>') === 'x ≠ -1', 'tập nghiệm: ' + kq('1 -5 4', '≥') + ' | ' + kq('-1 0 4', '>'));
+  const P = (o) => MayTinh.buoc(o).map((b) => b.k.map((k) => k.l).join(' ')).join(' | ');
+  dung(P({ loai: 'bpt2', he: '1 -5 4', dau: '≥' }).startsWith('HOME 7 1 | 3 | 1 EXE'), 'bpt2: HOME 7 1, phím 3: ' + P({ loai: 'bpt2', he: '1 -5 4', dau: '≥' }));
+  dung(P({ loai: 'pt2', he: '1 -5 6' }).startsWith('HOME 6 2 1 | 1 EXE') && P({ loai: 'he2', he: '2 1 5 1 -1 1' }).startsWith('HOME 6 1 1'), 'pt2: HOME 6 2 1; hệ 2 ẩn: HOME 6 1 1');
 });
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
