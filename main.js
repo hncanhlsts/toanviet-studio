@@ -61,6 +61,8 @@ function createWindow() {
       { type: 'separator' },
       { label: 'Xuất ảnh PNG…', accelerator: 'Ctrl+E', click: send('png') },
       { label: 'Xuất PDF…', accelerator: 'Ctrl+P', click: send('pdf') },
+      { label: 'Chèn vào Word (đối tượng đang chọn; đang soạn từ Word: chèn và đóng)', accelerator: 'Ctrl+Alt+W', click: send('toword') },
+      { label: 'Chèn vào PowerPoint (đối tượng đang chọn; đang soạn từ PowerPoint: chèn và đóng)', accelerator: 'Ctrl+Alt+P', click: send('toppt') },
       { type: 'separator' },
       { label: 'Tài liệu mẫu', click: send('demo') },
       { label: 'Thư viện của tôi…', accelerator: 'Ctrl+L', click: send('lib') },
@@ -71,6 +73,7 @@ function createWindow() {
       { label: 'Mẫu theo bài (Toán 1 – 5, Kết nối tri thức)…', accelerator: 'Ctrl+Shift+M', click: send('mau') },
       { type: 'separator' },
       { label: 'Thoát', accelerator: 'Ctrl+Q', role: 'quit' },
+      { label: 'Đóng cửa sổ và thoát', accelerator: 'Ctrl+W', role: 'quit' },
     ] },
     { label: 'Sửa', submenu: [
       { label: 'Hoàn tác', accelerator: 'Ctrl+Z', click: send('undo') },

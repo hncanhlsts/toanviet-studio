@@ -1766,7 +1766,8 @@
   fitRibbon();
   $('#modeBadge').onchange = (e) => setMon(e.target.value);
   $('#uiBadge').onclick = () => run('coban');
-  if (api) api.onMenu(run);
+  // Từ Word / PowerPoint: Ctrl+Alt+W (hoặc Ctrl+Alt+P) = chèn và đóng, như bấm nút "Chèn vào … và đóng" (đang mở hộp công thức thì chèn công thức)
+  if (api) api.onMenu((c) => { if (OFFICE && (c === 'toword' || c === 'toppt')) { if (dlg.open) closeFx(true); else officeInsertAndQuit(); } else run(c); });
   if (api && api.onLibFile) api.onLibFile(async (r) => {
     try {
       const d = JSON.parse(r.data);
@@ -2103,7 +2104,7 @@
     if (OFFICE.mode === 'convert') return runConvert();
     document.body.classList.add('office');
     $('#officebar').hidden = false;
-    $('#officetxt').textContent = 'Đang soạn cho ' + officeName() + ': Ctrl+Enter chèn và đóng · Esc đóng không chèn.';
+    $('#officetxt').textContent = 'Đang soạn cho ' + officeName() + ': Ctrl+Enter (hoặc Ctrl+Alt+W) chèn và đóng · Esc hoặc Ctrl+Q đóng không chèn.';
     $('#officeins').textContent = 'Chèn vào ' + officeName() + ' và đóng';
     $('#officeins').onclick = officeInsertAndQuit;
     if (OFFICE.app === 'word') { const cb = $('#fEq'); $('#fEqWrap').hidden = false; cb.checked = eqMode(); cb.onchange = () => { try { localStorage.setItem('tvs-insert-eq', cb.checked ? '1' : '0'); } catch (e) { /* bỏ qua */ } }; }
