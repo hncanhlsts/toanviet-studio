@@ -461,38 +461,49 @@ dialog#keysdlg h4 { margin: 14px 0 6px; color: #1a3b66; }
 dialog#keysdlg .kgrid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; align-items: baseline; }
 dialog#keysdlg kbd { font: 12px Consolas, monospace; background: #f4f6f9; border: 1px solid #c9d3e0; border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; white-space: nowrap; }
 
-dialog#mtdlg { position: fixed; top: 60px; left: auto; right: 40px; margin: 0; z-index: 48; width: 400px; max-height: 92vh; overflow: auto; }
+dialog#mtdlg { position: fixed; top: 60px; left: auto; right: 40px; margin: 0; z-index: 48; width: 440px; max-height: 94vh; overflow: auto; }
 dialog#mtdlg .tvhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #dde3ea; background: #f2f6fb; }
 dialog#mtdlg .tvhead b { color: #1a3b66; flex: 1; }
 dialog#mtdlg .tvhead button { border: 0; background: none; font-size: 17px; cursor: pointer; }
 dialog#mtdlg .mtbody { padding: 10px 14px 12px; }
-dialog#mtdlg .mtlcd { background: #d8e4cf; border: 2px solid #2b2f36; border-radius: 8px; padding: 6px 10px; font-family: Consolas, monospace; min-height: 96px; }
+dialog#mtdlg .mtlcd { background: linear-gradient(#dfe9d6, #cfdcc5); border: 2px solid #0e0f10; border-radius: 10px 10px 20px 20px; padding: 6px 10px; font-family: Consolas, monospace; min-height: 96px; }
 dialog#mtdlg #mthist div { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; color: #3a4a3a; }
 dialog#mtdlg #mtin { width: 100%; box-sizing: border-box; border: 0; background: transparent; font: 15px Consolas, monospace; outline: none; margin-top: 4px; }
 dialog#mtdlg #mtout { text-align: right; min-height: 34px; }
 dialog#mtdlg .mtbig { font-size: 22px; font-weight: 700; color: #1c261c; }
 dialog#mtdlg #mtout small { display: block; font-size: 12px; color: #3a4a3a; }
 dialog#mtdlg .mterr { color: #a02020; }
-dialog#mtdlg .mtpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 5px; margin: 0 0 10px; padding: 10px 8px 12px; background: #2a2d33; border-radius: 0 0 22px 22px; }
-dialog#mtdlg .mtcas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 8px 12px; background: #2a2d33; border-radius: 12px 12px 0 0; }
-dialog#mtdlg .mtctl { display: flex; flex-direction: column; gap: 6px; }
-dialog#mtdlg .mtctl button { padding: 6px 12px; border: 1px solid #111; border-radius: 12px; background: #5b6270; color: #fff; font: 600 11px Segoe UI, sans-serif; cursor: pointer; }
-dialog#mtdlg .mtctl button.sh { background: #d9b45b; color: #222; }
-dialog#mtdlg .mtctl button.sh.on { background: #ffd24a; box-shadow: 0 0 0 2px #fff; }
-dialog#mtdlg .mtnav { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 28px); gap: 3px; }
-dialog#mtdlg .mtnav button { border: 1px solid #111; background: #454b55; color: #fff; border-radius: 6px; cursor: pointer; font-size: 12px; }
-dialog#mtdlg .mtnav .u { grid-area: 1 / 2; } dialog#mtdlg .mtnav .l { grid-area: 2 / 1; } dialog#mtdlg .mtnav .o { grid-area: 2 / 2; background: #1f232a; font-weight: 700; } dialog#mtdlg .mtnav .r { grid-area: 2 / 3; } dialog#mtdlg .mtnav .dn { grid-area: 3 / 2; }
-dialog#mtdlg .mtscr { display: flex; flex-direction: column; gap: 4px; margin-left: 6px; }
-dialog#mtdlg .mtscr button { width: 30px; height: 42px; border: 1px solid #111; border-radius: 15px; background: #454b55; color: #fff; cursor: pointer; font-size: 15px; }
-dialog#mtdlg #mtcat { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px; background: #3a3f48; } dialog#mtdlg #mtcat[hidden] { display: none; }
+dialog#mtdlg .mtface { background: linear-gradient(#26272b, #17181b); border-radius: 26px; padding: 14px 14px 16px; box-shadow: 0 3px 10px rgba(0,0,0,.45), inset 0 0 0 2px #3a3c42; }
+dialog#mtdlg .mtst { display: flex; gap: 14px; font: 600 10px Segoe UI, sans-serif; color: #3d4a3a; letter-spacing: .5px; }
+dialog#mtdlg .mtst .mtmn { margin-left: auto; font-size: 14px; line-height: 10px; }
+dialog#mtdlg .mtpad { background: none; padding: 14px 0 0; margin: 0; border-radius: 0; display: block; }
+dialog#mtdlg .mtg6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 20px 8px; margin-top: 6px; }
+dialog#mtdlg .mtg6.top { grid-template-areas: "dial home . up . rock" "set back left ok right rock" "shift var func down cat tools"; gap: 14px 8px; margin-top: 0; }
+dialog#mtdlg .mtg5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 20px 10px; margin-top: 20px; }
+dialog#mtdlg .mtg6 { margin-top: 20px; } dialog#mtdlg .mtg6.top { margin-top: 0; }
+dialog#mtdlg .dial { grid-area: dial; height: 36px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #6a6d73, #1d1e21); border: 1px solid #000; }
+dialog#mtdlg .home { grid-area: home; } dialog#mtdlg .up { grid-area: up; } dialog#mtdlg .set { grid-area: set; } dialog#mtdlg .back { grid-area: back; }
+dialog#mtdlg .left { grid-area: left; } dialog#mtdlg .ok { grid-area: ok; } dialog#mtdlg .right { grid-area: right; }
+dialog#mtdlg .shift { grid-area: shift; } dialog#mtdlg .var { grid-area: var; } dialog#mtdlg .func { grid-area: func; } dialog#mtdlg .down { grid-area: down; } dialog#mtdlg .cat { grid-area: cat; } dialog#mtdlg .tools { grid-area: tools; }
+dialog#mtdlg .rock { grid-area: rock; display: flex; flex-direction: column; border-radius: 20px; overflow: hidden; background: #2b2d32; border: 1px solid #000; height: 78px; align-self: start; }
+dialog#mtdlg .rock button { flex: 1; border: 0; background: linear-gradient(#4b4e55, #2e3035); color: #fff; font-size: 15px; cursor: pointer; } dialog#mtdlg .rock button + button { border-top: 1px solid #111; }
+dialog#mtdlg .mtpad button.k { position: relative; height: 38px; padding: 0; border: 1px solid #000; border-radius: 50% / 48%; background: radial-gradient(ellipse at 50% 22%, #5d6067 0%, #33353a 58%, #26272b 100%); color: #f3f3f3; font: 600 14px Segoe UI, sans-serif; cursor: pointer; box-shadow: 0 2px 0 #0b0b0c; display: flex; align-items: center; justify-content: center; gap: 1px; }
+dialog#mtdlg .mtpad button.k svg { width: 19px; height: 19px; }
+dialog#mtdlg .mtpad button.k:active { filter: brightness(1.35); transform: translateY(1px); box-shadow: none; }
+dialog#mtdlg .mtpad button.n { font-size: 19px; background: radial-gradient(ellipse at 50% 22%, #50535a 0%, #2c2e33 60%, #1f2024 100%); }
+dialog#mtdlg .mtpad button.g { font-size: 14px; }
+dialog#mtdlg .mtpad button.c { font-size: 17px; } dialog#mtdlg .mtpad button.e, dialog#mtdlg .mtpad button.f { font-size: 12px; }
+dialog#mtdlg .mtpad button.e { font-size: 15px; font-weight: 700; }
+dialog#mtdlg .mtpad button.ok { font-size: 14px; font-weight: 700; }
+dialog#mtdlg .mtpad button.shift { background: radial-gradient(ellipse at 50% 22%, #f0dcb0 0%, #c9ac6c 60%, #8a7340 100%); color: #3b2f12; }
+dialog#mtdlg .mtpad button.shift.on { box-shadow: 0 0 0 3px #ffd24a, 0 2px 0 #0b0b0c; }
+dialog#mtdlg .mtpad button.k i { position: absolute; left: 4px; top: -14px; font: 700 10px Segoe UI, sans-serif; color: #e8c15a; font-style: normal; white-space: nowrap; letter-spacing: 0; }
+dialog#mtdlg .mtpad button.k i.t { left: 50%; transform: translateX(-50%); color: #d6d9df; font-size: 9px; letter-spacing: .3px; }
+dialog#mtdlg .mtpad button.k i.off { opacity: .45; }
+dialog#mtdlg .mtpad button.k em { font-family: Cambria, serif; margin-right: 1px; }
+dialog#mtdlg .mtpad.shifted button.k:not(.shift) { box-shadow: 0 0 0 2px #e0b64f, 0 2px 0 #0b0b0c; }
+dialog#mtdlg #mtcat { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px; margin-top: 10px; background: #3a3f48; border-radius: 8px; } dialog#mtdlg #mtcat[hidden] { display: none; }
 dialog#mtdlg #mtcat button { padding: 5px 10px; border: 1px solid #111; border-radius: 6px; background: #6b7380; color: #fff; cursor: pointer; }
-dialog#mtdlg .mtpad button i { position: absolute; top: 1px; left: 0; right: 0; text-align: center; font: 700 10px Segoe UI, sans-serif; color: #e0b64f; font-style: normal; }
-dialog#mtdlg .mtpad.shifted button { outline: 2px solid #e0b64f; outline-offset: -2px; }
-dialog#mtdlg .mtpad button { position: relative; padding: 16px 0 7px; border: 1px solid #111; border-radius: 8px; background: #454b55; color: #fff; font: 600 13px Segoe UI, sans-serif; cursor: pointer; }
-dialog#mtdlg .mtpad button.n { background: #2b2f36; font-size: 15px; }
-dialog#mtdlg .mtpad button.c { background: #1a5fb4; }
-dialog#mtdlg .mtpad button.e { background: #1f232a; }
-dialog#mtdlg .mtpad button:active { filter: brightness(1.3); }
 dialog#mtdlg .mtrow { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
 dialog#mtdlg .mtrow input, dialog#mtdlg .mtrow select { flex: 1; min-width: 0; }
 dialog#mtdlg .mtpt { margin-top: 8px; }
