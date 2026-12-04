@@ -109,6 +109,7 @@ function createWindow() {
     { label: 'Trợ giúp', submenu: [
       { label: 'Hướng dẫn sử dụng (PDF)', accelerator: 'F1', click: () => showGuide('Huong-dan-su-dung-ToanViet-Studio.pdf') },
       { label: 'Hướng dẫn lập kịch bản vẽ hình (PDF)', accelerator: 'Shift+F1', click: () => showGuide('Huong-dan-lap-kich-ban-ve-hinh.pdf') },
+      { label: 'Bảng phím tắt…', accelerator: 'Ctrl+/', click: send('phimtat') },
       { label: 'Kiểm tra bản mới (thư mục dùng chung)…', click: send('update') },
       { label: 'Báo lỗi / góp ý…', click: send('report') },
       { type: 'separator' },

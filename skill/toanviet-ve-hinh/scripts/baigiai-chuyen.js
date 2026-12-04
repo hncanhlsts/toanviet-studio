@@ -26,6 +26,15 @@
     ['suy ra viết ⇒', /\\(implies|Longrightarrow)(?![a-zA-Z])/g, '\\Rightarrow'],
     ['bỏ \\displaystyle', /\\displaystyle\s*/g, ''],
     ['bỏ đánh số phương trình (\\tag)', /\\tag\*?\{[^{}]*\}/g, ''],
+    // lệnh trình bày của LaTeX mà MathLive không biết (hiện nguyên mã đỏ): bỏ, hoặc đổi sang lệnh tương đương
+    ['bỏ lệnh trình bày LaTeX không dùng trong công thức (\\label, \\nonumber, \\noindent, \\hfill, \\vspace…)', /\\(?:nonumber|notag|noindent|hfill|vfill|par|bigskip|medskip|smallskip|boldmath|unboldmath|vrule|hrule)(?![a-zA-Z])|\\(?:label|require|vspace\*?|hspace\*\s*)\s*\{[^{}]*\}/g, ''],
+    ['xuống dòng \\\\[2mm], \\newline, \\cr viết \\\\', /\\\\\[\s*-?[\d.]+\s*(?:mm|cm|pt|em|ex)\s*\]|\\newline(?![a-zA-Z])|\\cr(?![a-zA-Z])/g, '\\\\'],
+    ['độ viết ^{\\circ} (\\textdegree, \\degree)', /\\(?:textdegree|degree)(?![a-zA-Z])/g, '^{\\circ}'],
+    ['khoảng cách \\thinspace… viết \\, \\: \\;', /\\(thinspace|negthinspace|medspace|negmedspace|thickspace|negthickspace)(?![a-zA-Z])/g, (m, k) => ({ thinspace: '\\,', negthinspace: '\\!', medspace: '\\:', negmedspace: '\\!', thickspace: '\\;', negthickspace: '\\!' }[k])],
+    ['\\hbox, \\mbox, \\fbox viết \\text, \\boxed', /\\(?:hbox|mbox)\s*\{/g, '\\text{'],
+    ['\\fbox viết \\boxed', /\\fbox\s*\{/g, '\\boxed{'],
+    ['\\mathbbm, \\mathds viết \\mathbb', /\\(?:mathbbm|mathds)\s*\{/g, '\\mathbb{'],
+    ['kiểu chữ cũ {\\rm x}, {\\bf x}, {\\cal L} viết \\mathrm, \\mathbf, \\mathcal', /\{\s*\\(rm|bf|it|sf|tt|cal|mit)\s+([^{}]*)\}/g, (m, k, x) => '\\' + ({ rm: 'mathrm', bf: 'mathbf', it: 'mathit', sf: 'mathsf', tt: 'mathtt', cal: 'mathcal', mit: 'mathit' }[k]) + '{' + x.trim() + '}'],
     // \dots, \dotsb… MathLive không dựng được (hiện nguyên mã màu đỏ): giữa các dấu +, −, = viết \cdots (chấm giữa dòng), còn lại \ldots
     ['dấu ba chấm viết \\cdots / \\ldots', /\\(?:dots[bcmoi]?|hdots|mathellipsis)(?![a-zA-Z])/g, (m, off, str) => (/[+\-−=×·]\s*$/.test(str.slice(0, off)) || /^\s*[+\-−=×·]/.test(str.slice(off + m.length)) ? '\\cdots' : '\\ldots')],
   ];

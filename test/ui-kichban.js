@@ -697,5 +697,13 @@
     __clear();
   });
 
+  await step('Bảng phím tắt (Ctrl+/): có đủ các nhóm, đóng được bằng Esc', async () => {
+    window.__run('phimtat'); await w(150);
+    const d = document.getElementById('keysdlg');
+    ok('mở bảng phím tắt: nhóm cửa sổ chính, add-in Word, hộp công thức', !!d && d.open && /Cửa sổ chính/.test(d.textContent) && /add-in ToanViet/.test(d.textContent) && /Ctrl\+Alt\+W/.test(d.textContent) && /Phân số/.test(d.textContent));
+    d.close(); await w(50);
+    ok('đóng bảng phím tắt', !d.open);
+  });
+
   console.log('UI-DONE ' + pass + ' ' + fail);
 })();

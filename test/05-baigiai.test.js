@@ -8,6 +8,10 @@ thu('mã LaTeX của Gemini: \\dots, \\\\cdot nhân đôi gạch chéo, \\cdot t
   const t = BaiGiai.fromText('$$A = \\frac{1}{3 \\cdot 4} + \\dots + \\frac{1}{2025 \\cdot 2026}$$\nTính $2 \\\\cdot 3 = 6$, $x_1, \\dots, x_n$.\nTa có 3 \\cdot 4 = 12 nên xong.').markup;
   dung(!/\\dots/.test(t) && t.includes('\\cdots') && t.includes('\\ldots') && !/\\\\cdot/.test(t) && t.includes('$3 \\cdot 4$') && t.includes('\\frac{1}{3 \\cdot 4}'), t);
 });
+thu('lệnh LaTeX trình bày AI hay viết: \\textdegree, \\hbox, \\\\[2mm], \\label, \\nonumber, \\mathbbm, {\\rm …}', () => {
+  const t = BaiGiai.fromText('$30\\textdegree$, $\\hbox{abc}$, $x\\thinspace y$\n$$\\begin{aligned} a &= b \\\\[2mm] c &= d \\label{e1} \\end{aligned}$$\n$a = b \\nonumber$, $\\mathbbm{1}$, $y + {\\rm sin} x$').markup;
+  dung(!/textdegree|hbox|thinspace|\[2mm\]|label|nonumber|mathbbm|\\rm/.test(t) && t.includes('30^{\\circ}') && t.includes('\\mathrm{sin}') && t.includes('\\mathbb{1}'), t);
+});
 thu('bỏ câu chào của AI, dựng nhãn Câu, Lời giải', () => {
   const t = BaiGiai.fromText('Chắc chắn rồi! Dưới đây là lời giải.\n**Câu 1:** Tính $x$.\n**Lời giải:**\nTa có $x=2$.\nHy vọng giúp ích!').markup;
   bang(t, '#C Câu 1.\nTính $x$.\n#G\nTa có $x=2$.');

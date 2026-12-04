@@ -1698,6 +1698,7 @@
     baigiai: () => openBaiGiai(),
     chuyende: () => openBaiGiai('de'),
     'mo-md': () => openBaiGiai('md'),
+    phimtat: () => showKeys(),
     'font-times': () => setFormulaFont(true),
     'font-tex': () => setFormulaFont(false),
     'nen-trong': () => setNenTrang(false),
@@ -2156,6 +2157,22 @@
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); officeInsertAndQuit(); }
     else if (e.key === 'Escape' && !typing() && !S.placing) { e.preventDefault(); api.quit(); }
   });
+  // ---------- Bảng phím tắt tổng hợp (Trợ giúp ▸ Bảng phím tắt, Ctrl+/) ----------
+  function showKeys() {
+    let d = document.getElementById('keysdlg');
+    if (!d) {
+      d = document.createElement('dialog'); d.id = 'keysdlg';
+      const grp = (t, rows) => '<h4>' + esc(t) + '</h4><div class="kgrid">' + rows.map((r) => '<kbd>' + esc(r[0]) + '</kbd><span>' + esc(r[1]) + '</span>').join('') + '</div>';
+      d.innerHTML = '<div class="tvhead"><b>Bảng phím tắt</b><button type="button" id="keysx" title="Đóng (Esc)">✕</button></div><div class="kbody">' +
+        grp('Cửa sổ chính', [['Ctrl+N / O / S', 'Mới / Mở / Lưu'], ['Ctrl+Shift+S', 'Lưu thành…'], ['Ctrl+E / Ctrl+P', 'Xuất ảnh PNG / PDF'], ['Ctrl+M', 'Chèn công thức'], ['Ctrl+L', 'Thư viện của tôi'], ['Ctrl+Shift+D', 'Soạn đề kiểm tra'], ['Ctrl+Shift+B', 'Bài giải AI → Word'], ['Ctrl+Shift+M', 'Mẫu theo bài'], ['Ctrl+Z / Ctrl+Y', 'Hoàn tác / Làm lại'], ['Ctrl+C / X / V / D', 'Sao chép / Cắt / Dán / Nhân đôi'], ['Ctrl+A', 'Chọn tất cả'], ['Ctrl+G / Ctrl+Shift+G', 'Nhóm / Bỏ nhóm (đối tượng)'], ['F2', 'Sửa công thức / văn bản đang chọn'], ['Ctrl+= / Ctrl+- / Ctrl+0', 'Phóng to / Thu nhỏ / 100%'], ['F5 / Shift+F5', 'Trình chiếu / hiện dần từng phần'], ['Ctrl+Shift+T', 'Chế độ Tiểu học bật / tắt'], ['F1 / Shift+F1', 'Hướng dẫn sử dụng / lập kịch bản vẽ hình'], ['Ctrl+Alt+W / Ctrl+Alt+P', 'Chèn vào Word / PowerPoint'], ['Ctrl+Q hoặc Ctrl+W', 'Thoát'], ['Ctrl+/', 'Bảng phím tắt này']]) +
+        grp('Từ Word / PowerPoint (add-in ToanViet)', [['Ctrl+Alt+Q', 'Công thức mới'], ['Ctrl+Alt+E', 'Sửa đối tượng ToanViet đang chọn'], ['Ctrl+Alt+G', 'Đồ thị, bảng, hình'], ['Nhấp đúp vào công thức / hình', 'Mở để sửa'], ['Ctrl+Enter hoặc Ctrl+Alt+W', 'Chèn vào tài liệu và đóng'], ['Esc hoặc Ctrl+Q', 'Đóng, không chèn']]) +
+        grp('Trong hộp công thức', FKEYS) + '</div>';
+      document.body.appendChild(d);
+      d.querySelector('#keysx').onclick = () => d.close();
+      d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+    }
+    if (!d.open) d.showModal();
+  }
   if (OFFICE) startOffice();
   else msg('Sẵn sàng — bấm "Công thức" hoặc vào Tệp ▸ Tài liệu mẫu để xem ví dụ');
 })();

@@ -573,8 +573,9 @@
       // Nhãn nhánh (Đúng / Sai)
       if (e.t) {
         const a = r[0], b2 = r[1];
-        const tx = a[0] + (b2[0] >= a[0] - 1 ? fs * 0.4 : -fs * 0.4);
-        const ty = a[1] + (Math.abs(b2[0] - a[0]) < 1 ? fs * 1.1 : -fs * 0.2);
+        const ngang = Math.abs(b2[0] - a[0]) >= 1; // nhánh đi ngang từ góc ô thoi: nhãn cách xa góc, nằm hẳn trên đường nối
+        const tx = a[0] + (b2[0] >= a[0] - 1 ? fs * (ngang ? 0.7 : 0.4) : -fs * 0.7);
+        const ty = a[1] + (!ngang ? fs * 1.1 : -fs * 0.45);
         const anchor = b2[0] > a[0] + 1 ? 'start' : b2[0] < a[0] - 1 ? 'end' : 'start';
         out.push(`<text x="${r1(tx)}" y="${r1(ty)}" text-anchor="${anchor}" font-family="${FONT}" font-style="italic" font-size="${r1(fs * 0.85)}" fill="${ink}">${esc(e.t)}</text>`);
       }
