@@ -14,6 +14,8 @@
   const GIAI = /^(lời giải|giải|bài giải|hướng dẫn giải|hướng dẫn|cách giải)\s*(chi tiết)?\s*[:.]?\s*$/i;
   // quy tắc cho mã LaTeX (theo references/chuan-trinh-bay-sgk.md); mỗi quy tắc có tên để báo người dùng đã sửa gì
   const TEX_RULES = [
+    // Gemini, một số trang chép Markdown nhân đôi dấu gạch chéo (\\cdot, \\frac…): MathLive báo lỗi → trả về \cdot, \frac…
+    ['sửa mã LaTeX bị nhân đôi dấu gạch chéo (\\\\cdot → \\cdot)', /(?<!\\)\\\\(?=(?:cdots?|ldots|dots[bcmoi]?|times|div|pm|mp|d?frac|tfrac|sqrt|leqslant|geqslant|leq?|geq?|neq?|approx|infty|alpha|beta|gamma|delta|varepsilon|pi|theta|lambda|mu|sin|cos|tan|cot|ln|log|lim|sum|int|text|mathrm|overrightarrow|widehat|overline|vec|Delta|Rightarrow|Leftrightarrow|to|in|notin|subset|cup|cap|circ|angle|perp|left|right|quad|qquad)(?![a-zA-Z]))/g, '\\'],
     ['song song viết ⫽ như SGK', /\\parallel(?![a-zA-Z])/g, '⫽'],
     ['tam giác viết Δ', /\\triangle\s*(?=[A-Z])/g, '\\Delta '],
     ['đồng dạng kiểu SGK', /(\\Delta\s*[A-Z]{3})\s*\\sim\s*(?=\\Delta)/g, '$1\\dongdang '],
@@ -24,6 +26,8 @@
     ['suy ra viết ⇒', /\\(implies|Longrightarrow)(?![a-zA-Z])/g, '\\Rightarrow'],
     ['bỏ \\displaystyle', /\\displaystyle\s*/g, ''],
     ['bỏ đánh số phương trình (\\tag)', /\\tag\*?\{[^{}]*\}/g, ''],
+    // \dots, \dotsb… MathLive không dựng được (hiện nguyên mã màu đỏ): giữa các dấu +, −, = viết \cdots (chấm giữa dòng), còn lại \ldots
+    ['dấu ba chấm viết \\cdots / \\ldots', /\\(?:dots[bcmoi]?|hdots|mathellipsis)(?![a-zA-Z])/g, (m, off, str) => (/[+\-−=×·]\s*$/.test(str.slice(0, off)) || /^\s*[+\-−=×·]/.test(str.slice(off + m.length)) ? '\\cdots' : '\\ldots')],
   ];
   // khoảng, đoạn, toạ độ: dấu phẩy → dấu chấm phẩy ([-3, 4) → [-3; 4), A(1, 2) → A(1; 2))
   const TUPLE = /(\\left)?([[(])\s*([^[\](){},;]+?)\s*,\s*([^[\](){},;]+?)(?:\s*,\s*([^[\](){},;]+?))?\s*(\\right)?([\])])/g;
@@ -240,6 +244,15 @@
     s = s.replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => '\n$$' + x.replace(/\s*\n\s*/g, ' ') + '$$\n');
     s = s.replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => '\n$$' + x.replace(/\s*\n\s*/g, ' ') + '$$\n');
     s = s.replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => '$' + x.replace(/\s*\n\s*/g, ' ') + '$');
+    // phép nhân, chia, phân số viết mã LaTeX trần ngoài dấu $ (3 \cdot 4 = 12): bọc vào $…$ để ToanViet dựng công thức
+    {
+      const OP = String.raw`(?:[\w.,]+|\([^()$]*\))`;
+      const NHAN = new RegExp(OP + String.raw`(?:\s*\\(?:cdot|times|div)(?![a-zA-Z])\s*` + OP + ')+', 'g');
+      const FR = /\\(?:d|t)?frac\s*\{[^{}$]*\}\s*\{[^{}$]*\}/g;
+      let nb = 0;
+      s = s.split('\n').map((ln) => (/^(#FIG|\[FIG)/.test(ln) ? ln : ln.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/).map((seg, k) => (k % 2 ? seg : seg.replace(FR, (m) => { nb++; return '$' + m + '$'; }).replace(NHAN, (m) => { nb++; return '$' + m + '$'; }))).join(''))).join('\n');
+      if (nb) note('bọc mã LaTeX trần (\\cdot, \\frac…) thành công thức', nb);
+    }
     // "<br>" của AI ngoài bảng: xuống dòng (trong ô bảng giữ lại, xem dongO)
     const lines = s.split('\n').map((l) => (l.trim().startsWith('|') ? l : l.replace(/<br\s*\/?>/gi, '\n'))).join('\n').split('\n');
     const out = [];

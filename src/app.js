@@ -24,7 +24,9 @@
     '.ML__text{font-family:"Times New Roman",Cambria,serif!important}';
   const addSimCss = (rootNode) => { const st = document.createElement('style'); st.textContent = SIM_CSS; rootNode.appendChild(st); };
   addSimCss(document.head);
-  const expandSim = (l) => String(l).replace(/\\dongdang(?![a-zA-Z])/g, SIM_TEX);
+  // \dots (Gemini hay viết) MathLive không dựng được: giữa các dấu phép tính thành \cdots, còn lại \ldots
+  const dotsFix = (l) => l.replace(/\\(?:dots[bcmoi]?|hdots|mathellipsis)(?![a-zA-Z])/g, (m, off, str) => (/[+\-−=×·]\s*$/.test(str.slice(0, off)) || /^\s*[+\-−=×·]/.test(str.slice(off + m.length)) ? '\\cdots' : '\\ldots'));
+  const expandSim = (l) => dotsFix(String(l).replace(/\\dongdang(?![a-zA-Z])/g, SIM_TEX));
   const collapseSim = (l) => String(l).replace(/\\mathrel\{\\class\{tv-sim\}\{\\sim\}\}/g, '\\dongdang ');
   // Công thức nhiều dòng (\displaylines{a \\ b}) dựng thành các dòng canh trái; chỉ tách ở dấu \\ ngoài cùng
   function multiline(latex) {
@@ -377,7 +379,7 @@
   // Cỡ chữ hiển thị theo point như Word (12 pt = 16 px trên trang)
   const toPt = (px) => Math.round(px * 0.75 * 2) / 2, toPx = (pt) => pt / 0.75;
   // Phím tắt kiểu MathType. Ctrl+G, Ctrl+T, Ctrl+K là phím mở đầu: bấm xong thả ra rồi gõ tiếp một phím.
-  const SC = { f: '\\frac{#@}{#?}', r: '\\sqrt{#?}', h: '#@^{#?}', l: '#@_{#?}', j: '#@_{#?}^{#?}', i: '\\int_{#?}^{#?}#?\\mathrm{d}x', 9: '\\left(#?\\right)', 0: '\\left(#?\\right)', '[': '\\left[#?\\right]',
+  const SC = { f: '\\dfrac{#@}{#?}', r: '\\sqrt{#?}', h: '#@^{#?}', l: '#@_{#?}', j: '#@_{#?}^{#?}', i: '\\int_{#?}^{#?}#?\\mathrm{d}x', 9: '\\left(#?\\right)', 0: '\\left(#?\\right)', '[': '\\left[#?\\right]',
     'shift+{': '\\left\\{#?\\right\\}', 'shift+i': '\\int#?\\mathrm{d}x', 'shift+e': '\\text{#?}' };
   const GREEK = { a: 'alpha', b: 'beta', g: 'gamma', d: 'delta', e: 'varepsilon', z: 'zeta', h: 'eta', q: 'theta', i: 'iota', k: 'kappa', l: 'lambda', m: 'mu', n: 'nu', x: 'xi', p: 'pi', r: 'rho', s: 'sigma', t: 'tau', u: 'upsilon', f: 'varphi', c: 'chi', y: 'psi', w: 'omega',
     D: 'Delta', G: 'Gamma', L: 'Lambda', S: 'Sigma', W: 'Omega', F: 'Phi', P: 'Pi', Q: 'Theta', Y: 'Psi', X: 'Xi' };
@@ -402,7 +404,7 @@
   mf.id = 'mf';
   $('#fMathBox').append(mf);
   mf.mathVirtualKeyboardPolicy = 'manual';
-  mf.macros = Object.assign({}, mf.macros, { dongdang: SIM_TEX });
+  mf.macros = Object.assign({}, mf.macros, { dongdang: SIM_TEX, dots: '\\ldots', dotsb: '\\cdots', hdots: '\\ldots' });
   // <=> ra ⇔ như sách (MathLive mặc định ra mũi tên dài ⟺ kèm khoảng trắng)
   mf.inlineShortcuts = Object.assign({}, mf.inlineShortcuts, { dongdang: '\\dongdang', '<=>': '\\Leftrightarrow', '=>': '\\Rightarrow' });
   let lastSlash = 0;
@@ -417,7 +419,9 @@
     .replace(/(\\(?:dfrac|tfrac|frac|binom)\{[^{}]*\})(\d)/g, '$1{$2}').replace(/\\sqrt(\d)/g, '\\sqrt{$1}');
   // chữ thường đứng ngay trước chữ có dấu (gõ "và" trong ô toán: v rồi tự chuyển sang chữ) gộp vào \text{…}: v\text{à} → \text{và}
   const textJoin = (v) => v.replace(/([A-Za-z]+)\\text\{(?=[À-ỹđĐ])/g, '\\text{$1');
-  const mfVal = () => textJoin(braceFix(spaceFix(collapseSim(mf.getValue('latex-expanded'))))).trim();
+  // phân số luôn viết \dfrac (cỡ lớn như SGK) dù gõ phím /, bấm nút hay mẫu có sẵn
+  const dfracFix = (v) => v.replace(/\\frac(?![a-zA-Z])/g, '\\dfrac');
+  const mfVal = () => textJoin(braceFix(dfracFix(spaceFix(collapseSim(mf.getValue('latex-expanded')))))).trim();
   const fxValue = () => (fMode === 'v' ? mfVal() : collapseSim(fTex.value).trim());
   const syncTex = () => { fTex.value = mfVal(); previewF(); };
 

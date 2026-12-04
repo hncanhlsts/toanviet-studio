@@ -231,10 +231,10 @@
     // Tab trong mẫu số: ra khỏi phân số, không chọn bao cả phân số
     mf.setValue(B + 'frac{1}{2}'); mf.executeCommand('moveToMathfieldEnd'); mf.executeCommand('moveToPreviousChar'); mkey('Tab'); await w(50);
     mf.insert('+x'); await w(80);
-    ok('Tab ra khỏi phân số sang bên phải', tx.value === B + 'frac{1}{2}+x', tx.value);
+    ok('Tab ra khỏi phân số sang bên phải', tx.value === B + 'dfrac{1}{2}+x', tx.value);
     // hỗn số: 2, phím cách, 1, phân số
     mf.setValue(''); mf.insert('2'); mf.executeCommand(['typedText', ' ']); mf.insert('1'); mf.insert(B + 'frac{#@}{#?}', { selectionMode: 'placeholder' }); mf.insert('3'); await w(80);
-    ok('gõ hỗn số 2 1/3 bằng phím cách', tx.value === '2' + B + 'frac{1}{3}', tx.value);
+    ok('gõ hỗn số 2 1/3 bằng phím cách', tx.value === '2' + B + 'dfrac{1}{3}', tx.value);
     const gapOf = () => { const sp = [...mf.shadowRoot.querySelectorAll('span')].filter((s) => !s.children.length); return sp.find((s) => s.textContent === '1').getBoundingClientRect().left - sp.find((s) => s.textContent === '2').getBoundingClientRect().right; };
     const gGo = gapOf(); mf.setValue('2' + B + 'frac{1}{3}'); await w(60); const gChuan = gapOf();
     ok('hỗn số gõ bằng phím cách hiện liền như hỗn số chuẩn (không có khoảng trống thừa)', Math.abs(gGo - gChuan) < 1, gGo + ' / ' + gChuan);
@@ -242,7 +242,7 @@
     ok('gõ 1 000 bằng phím cách ra số tách lớp', tx.value === '1' + B + ',000', tx.value);
     // phân số viết gọn \frac12 được viết lại đủ ngoặc
     mf.setValue(B + 'frac12+' + B + 'sqrt2'); mf.dispatchEvent(new Event('input')); await w(80);
-    ok('viết lại đủ ngoặc: \\frac{1}{2}, \\sqrt{2}', tx.value === B + 'frac{1}{2}+' + B + 'sqrt{2}', tx.value);
+    ok('viết lại đủ ngoặc: \\frac{1}{2}, \\sqrt{2}', tx.value === B + 'dfrac{1}{2}+' + B + 'sqrt{2}', tx.value);
     // chuyển qua lại Trực quan / LaTeX giữ nguyên công thức nhiều dòng có chữ
     const btn = (m) => [...document.getElementById('fMode').children].find((b) => b.dataset.m === m).click();
     mf.setValue(B + 'displaylines{' + B + 'frac{1}{2}' + B + 'text{ khi đó }x=2' + B + B + 'y=3}'); mf.dispatchEvent(new Event('input')); await w(80);
@@ -520,10 +520,10 @@
     const chu = (s) => { mf.setValue(''); mf.focus(); mf.executeCommand(['switchMode', 'text']); mf.insert(s, { mode: 'text' }); };
     chu('Thử nghiệm ');
     document.querySelector('#palette button').click(); await w(150);
-    ok('nút phân số khi đang gõ chữ: phân số rỗng sau đoạn chữ, chuyển sang gõ toán', /^\\text\{Thử nghiệm \}\\frac\{\\placeholder\{\}\}\{\\placeholder\{\}\}$/.test(val()) && mf.mode === 'math' && !/textbackslash/.test(val()), val());
+    ok('nút phân số khi đang gõ chữ: phân số rỗng sau đoạn chữ, chuyển sang gõ toán', /^\\text\{Thử nghiệm \}\\dfrac\{\\placeholder\{\}\}\{\\placeholder\{\}\}$/.test(val()) && mf.mode === 'math' && !/textbackslash/.test(val()), val());
     chu('Ta có ');
     window.mathVirtualKeyboard.executeCommand(['insert', '\\frac{#@}{#?}']); await w(150);
-    ok('bàn phím ảo khi đang gõ chữ: ra công thức', /\\frac/.test(val()) && !/textbackslash/.test(val()), val());
+    ok('bàn phím ảo khi đang gõ chữ: ra công thức', /\\d?frac/.test(val()) && !/textbackslash/.test(val()), val());
     chu('Xét ');
     const dt = new DataTransfer(); dt.setData('text/plain', '$\\sqrt{x+1}$');
     mf.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true, composed: true })); await w(150);

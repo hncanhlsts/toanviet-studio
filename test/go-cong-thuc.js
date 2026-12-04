@@ -10,8 +10,8 @@
   const T = [
     ['mũ rồi cộng tiếp (ra khỏi mũ bằng →)', ['x^2', RIGHT, '+1'], 'x^{2}+1'],
     ['mũ rồi gõ + ngay (như MathType: + vẫn trong mũ?)', ['x^2+1'], null],
-    ['phân số gõ / rồi → ra ngoài', ['1/2', RIGHT, '+x'], B + 'frac{1}{2}+x'],
-    ['Ctrl+F, Tab sang mẫu, Tab ra ngoài', [C('F'), '3', TAB, '4', TAB, '+1'], B + 'frac{3}{4}+1'],
+    ['phân số gõ / rồi → ra ngoài', ['1/2', RIGHT, '+x'], B + 'dfrac{1}{2}+x'],
+    ['Ctrl+F, Tab sang mẫu, Tab ra ngoài', [C('F'), '3', TAB, '4', TAB, '+1'], B + 'dfrac{3}{4}+1'],
     ['Ctrl+R căn rồi Tab ra ngoài', [C('R'), 'x', TAB, '+1'], B + 'sqrt{x}+1'],
     ['gõ sqrt', ['sqrt', 'x', TAB, '+1'], B + 'sqrt{x}+1'],
     ['gõ \\omega rồi phím cách', [B + 'omega '], B + 'omega'],
@@ -40,12 +40,12 @@
     ['Ctrl+Z hoàn tác trong ô soạn', ['abc', C('Z')], null],
     ['=> và <=> (⇔ như sách)', ['p=>q<=>r'], (v) => v.includes(B + 'Rightarrow') && v.includes(B + 'Leftrightarrow') && !v.includes('Long')],
     ['x2 (chữ rồi số)', ['x2+y3'], null],
-    ['hỗn số 2 1/3', ['2 1/3'], '2' + B + 'frac{1}{3}'],
+    ['hỗn số 2 1/3', ['2 1/3'], '2' + B + 'dfrac{1}{3}'],
     ['góc ABC: Ctrl+T A', [C('T'), 'a', 'ABC', TAB, '=60', C('K'), 'o'], B + 'widehat{ABC}=60^{' + B + 'circ}'],
     ['vectơ AB: Ctrl+T V', [C('T'), 'v', 'AB', TAB, '+', C('T'), 'v', 'BC'], B + 'overrightarrow{AB}+' + B + 'overrightarrow{BC}'],
-    ['Shift+Tab về ô trước', [C('F'), '1', TAB, '2', STAB, '0'], B + 'frac{10}{2}'],
+    ['Shift+Tab về ô trước', [C('F'), '1', TAB, '2', STAB, '0'], B + 'dfrac{10}{2}'],
     ['Ctrl+A rồi gõ đè', ['abc', C('A'), 'x'], 'x'],
-    ['dán mã LaTeX bằng Ctrl+V', [C('V')], B + 'frac{1}{2}+' + B + 'sqrt{3}', 'dan'],
+    ['dán mã LaTeX bằng Ctrl+V', [C('V')], B + 'dfrac{1}{2}+' + B + 'sqrt{3}', 'dan'],
     ['Esc bằng phím thật: đóng hộp, không chuyển sang mã LaTeX', ['x+1', K('Escape')], null, 'esc'],
   ];
   // so sánh không phụ thuộc khoảng trắng (trừ khoảng trắng trong \text{…}) và ngoặc nhọn của mũ / chỉ số một ký tự (x^2 = x^{2})

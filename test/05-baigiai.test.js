@@ -4,6 +4,10 @@ thu('khoảng, toạ độ dùng dấu chấm phẩy; số thập phân dấu ph
   const t = BaiGiai.fromText('Cho $A=[-4, 2)$, $x = 1.5$, $A \\cap B = \\emptyset \\iff m>1$, $AB \\parallel CD$, $\\angle ABC$.').markup;
   dung(t.includes('[-4;2)') && t.includes('1{,}5') && t.includes('\\varnothing') && t.includes('\\Leftrightarrow') && t.includes('⫽') && t.includes('\\widehat{ABC}'), t);
 });
+thu('mã LaTeX của Gemini: \\dots, \\\\cdot nhân đôi gạch chéo, \\cdot trần ngoài dấu $', () => {
+  const t = BaiGiai.fromText('$$A = \\frac{1}{3 \\cdot 4} + \\dots + \\frac{1}{2025 \\cdot 2026}$$\nTính $2 \\\\cdot 3 = 6$, $x_1, \\dots, x_n$.\nTa có 3 \\cdot 4 = 12 nên xong.').markup;
+  dung(!/\\dots/.test(t) && t.includes('\\cdots') && t.includes('\\ldots') && !/\\\\cdot/.test(t) && t.includes('$3 \\cdot 4$') && t.includes('\\frac{1}{3 \\cdot 4}'), t);
+});
 thu('bỏ câu chào của AI, dựng nhãn Câu, Lời giải', () => {
   const t = BaiGiai.fromText('Chắc chắn rồi! Dưới đây là lời giải.\n**Câu 1:** Tính $x$.\n**Lời giải:**\nTa có $x=2$.\nHy vọng giúp ích!').markup;
   bang(t, '#C Câu 1.\nTính $x$.\n#G\nTa có $x=2$.');
