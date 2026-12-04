@@ -50,6 +50,18 @@ thu('ƯCLN, BCNN; bất phương trình bậc hai và các bước HOME + phím 
   dung(P({ loai: 'bpt2', he: '1 -5 4', dau: '≥' }).startsWith('HOME 7 1 | 3 | 1 EXE'), 'bpt2: HOME 7 1, phím 3: ' + P({ loai: 'bpt2', he: '1 -5 4', dau: '≥' }));
   dung(P({ loai: 'pt2', he: '1 -5 6' }).startsWith('HOME 6 2 1 | 1 EXE') && P({ loai: 'he2', he: '2 1 5 1 -1 1' }).startsWith('HOME 6 1 1'), 'pt2: HOME 6 2 1; hệ 2 ẩn: HOME 6 1 1');
 });
+thu('thống kê, véc-tơ, bảng giá trị, đổi dạng số, Euclid: kết quả và dãy phím', () => {
+  const K = (o) => MayTinh.ketQua(o), P = (o) => MayTinh.buoc(o).map((b) => b.k.map((k) => k.l).join(' ')).join(' | ');
+  const tk = K({ loai: 'thongke', dl: '1:1 2:2 3:1 4:2 5:2 6:2 7:3 8:4 9:2 10:1' }).dong.map((x) => x.l).join(' ');
+  dung(/x̄ = 5\.95/.test(tk) && /n = 20/.test(tk) && /Med = 6\.5/.test(tk) && /Σx² = 837/.test(tk), 'thống kê: ' + tk);
+  dung(P({ loai: 'thongke', dl: '25:4 30:8' }).startsWith('HOME 2 1 | TOOLS AC'), 'thống kê: HOME 2 1');
+  const v = (o) => K(o).dong.map((x) => x.l).join(' | ');
+  dung(/\(7; -16\)/.test(v({ loai: 'vec', phep: 'tong', va: '-2 1', vb: '1 3', vc: '3 -2', hs: '1 -3 4' })), 'véc-tơ tổng: ' + v({ loai: 'vec', phep: 'tong', va: '-2 1', vb: '1 3', vc: '3 -2', hs: '1 -3 4' }));
+  dung(/81\.86989765/.test(v({ loai: 'vec', phep: 'goc', va: '-2 1', vb: '1 3' })), 'góc giữa hai véc-tơ');
+  dung(/5\/4/.test(v({ loai: 'bang', bt: 'x^2+1', ta: '-1', tb: '1', bc: '0.5' })), 'bảng giá trị x²+1');
+  dung(/3 5\/8/.test(v({ loai: 'doi', dang: 'hon', so: '29/8' })) && /59\/7/.test(v({ loai: 'doi', dang: 'nhap', so: '8 3/7' })) && /4\/11/.test(v({ loai: 'doi', dang: 'tuanhoan', so: '0,(36)' })) && /37\/30/.test(v({ loai: 'doi', dang: 'tuanhoan', so: '1,2(3)' })), 'đổi dạng số');
+  dung(/ƯCLN = 65/.test(v({ loai: 'euclid', a: '193019541975', b: '78910' })), 'Euclid: ' + v({ loai: 'euclid', a: '193019541975', b: '78910' }));
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);
