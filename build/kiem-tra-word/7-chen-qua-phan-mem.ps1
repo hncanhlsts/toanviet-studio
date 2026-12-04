@@ -13,6 +13,8 @@ Set-Content $ev -Encoding UTF8 -Value @'
   __clear(); await w(100);
   const id = __add('formula', null, { latex: 'x^2+1', x: 60, y: 60, size: 16 }); await w(300);
   const r = await window.api.office({ action: 'insert', app: 'word', target: id, data: 'e30=', source: '' });
+  const r2 = await window.api.office({ action: 'inserteq', app: 'word', mathml: MmlFix.convert('\\dfrac{a}{b}\\text{ trong đó }(a,b\\in\\mathbb{Z},b\\ne0)\\le\\ge\\pm'), source: '', quick: false });
+  console.log('KQ2: ' + JSON.stringify(r2));
   console.log('KQ: ' + JSON.stringify(r));
 })();
 '@
@@ -27,8 +29,9 @@ foreach ($loi in @('', '1')) {
   if (-not $pa.WaitForExit(120000)) { $pa.Kill() }
   $env:TVS_USERDATA = $null; $env:TVS_NO_DEMO = $null; $env:TVS_TEST_PS_FILE_FAIL = $null
   $kq = (Get-Content $o -Encoding UTF8 | Where-Object { $_ -match 'KQ: ' } | Select-Object -Last 1) -replace '.*KQ: ', ''
-  $n1 = InWord $f1 { param($d) $d.InlineShapes.Count }; $n2 = InWord $f2 { param($d) $d.InlineShapes.Count }
+  $kq2 = (Get-Content $o -Encoding UTF8 | Where-Object { $_ -match 'KQ2: ' } | Select-Object -Last 1) -replace '.*KQ2: ', ''
+  $n1 = InWord $f1 { param($d) $d.InlineShapes.Count + $d.OMaths.Count }; $n2 = InWord $f2 { param($d) $d.InlineShapes.Count }
   $ten = if ($loi) { 'giả lập máy cấm chạy tệp .ps1 (dùng cách dự phòng)' } else { 'bình thường' }
-  Check "$ten`: công thức vào đúng Word đã mở ToanViet" ($kq -like '*"ok":true*' -and "$n1" -eq '1' -and "$n2" -eq '0') "kết quả $kq, Word 1 = $n1, Word 2 = $n2"
+  Check "$ten`: công thức vào đúng Word đã mở ToanViet" ($kq -like '*"ok":true*' -and $kq2 -like '*"ok":true*' -and "$n1" -eq '2' -and "$n2" -eq '0') "kết quả $kq | công thức có ≠ $kq2, Word 1 = $n1, Word 2 = $n2"
   CloseWord $f1; CloseWord $f2; StopWord $p1; StopWord $p2
 }

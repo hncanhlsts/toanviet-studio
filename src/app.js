@@ -1653,7 +1653,7 @@
     copytex: () => { const l = fxLatex(); if (l === null) return msg('Hãy chọn một công thức', true); if (api) api.copyText(multiline(l).replace(/\\dongdang(?![a-zA-Z])/g, '\\backsim')); msg('Đã chép mã LaTeX'); },
     copymml: () => {
       const l = fxLatex(); if (l === null) return msg('Hãy chọn một công thức', true);
-      const mml = '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">' + MathLive.convertLatexToMathMl(multiline(l).replace(/\\dongdang(?![a-zA-Z])/g, '\\backsim')) + '</math>';
+      const mml = '<math xmlns="http://www.w3.org/1998/Math/MathML" display="block">' + MmlFix.clean(MathLive.convertLatexToMathMl(multiline(l).replace(/\\dongdang(?![a-zA-Z])/g, '\\backsim'))) + '</math>';
       if (api) api.copyText(mml);
       msg('Đã chép MathML — trong Word, dán bằng "Chỉ giữ văn bản" (Keep Text Only) để thành công thức');
     },

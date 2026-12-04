@@ -38,6 +38,14 @@ nhom('LaTeX → MathML cho Word (mmlfix.js)');
   dung(m.includes('<mo>' + ch + '</mo>'), 'thiếu dấu: ' + m);
   dung(m.replace(/<[^>]+>/g, '').replace(/&#\d+;/g, '').replace(ch, '').includes(base), 'mất phần thân: ' + m);
 }));
+thu('MathML không còn thực thể có tên (&ne; … làm Word báo "undeclared entity" và không chèn được)', () => {
+  const tex = '\\dfrac{a}{b}\\text{ trong đó }(a,b\\in\\mathbb{Z},b\\ne0)\\le\\ge\\pm\\times\\div\\infty\\approx\\Rightarrow\\notin\\subset\\cup\\cap\\angle\\perp\\parallel\\neq\\leq\\geq\\cdot\\to\\forall\\exists\\emptyset\\Delta\\alpha';
+  const m = MmlFix.convert(tex);
+  const con = (m.match(/&([A-Za-z][A-Za-z0-9]*);/g) || []).filter((x) => !/^&(amp|lt|gt|quot|apos);$/.test(x));
+  dung(con.length === 0, 'còn thực thể: ' + con.join(' '));
+  dung(m.includes('≠'), 'mất dấu ≠: ' + m);
+  dung(new DOMParser().parseFromString(m, 'application/xml').querySelector('parsererror') === null, 'XML không hợp lệ');
+});
 thu('lồng nhau và lẫn công thức khác', () => {
   const m = MmlFix.convert('\\widehat{xOy}+\\frac{\\overline{AB}}{2}=\\overrightarrow{AB}\\cdot\\vec{u}');
   dung(!/undefined|QQ\d+QQ/.test(m), m);

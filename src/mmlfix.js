@@ -3,6 +3,18 @@
 // \overline ra rỗng. Các lệnh này được tự dựng MathML rồi ghép vào kết quả của MathLive.
 (function (root) {
   'use strict';
+  // MathLive xuất vài ký hiệu dưới dạng thực thể HTML có tên (&ne; …). Bộ chuyển MathML → Equation của Word đọc theo XML
+  // nên báo 'Reference to undeclared entity' và không chèn được. Đổi mọi thực thể có tên thành ký tự thật (giữ &amp; &lt; &gt;).
+  let decoder = null;
+  function clean(mml) {
+    return String(mml).replace(/&([A-Za-z][A-Za-z0-9]*);/g, (m, n) => {
+      if (/^(amp|lt|gt|quot|apos)$/.test(n) || typeof document === 'undefined') return m;
+      decoder = decoder || document.createElement('textarea');
+      decoder.innerHTML = m;
+      const c = decoder.value;
+      return c === m ? m : c.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    });
+  }
   // lệnh -> [thẻ MathML, kí tự dấu]
   const ACC = {
     widehat: ['mover', '^'], hat: ['mover', '^'], overarc: ['mover', '⏜'], wideparen: ['mover', '⏜'], widetilde: ['mover', '~'],
@@ -50,9 +62,9 @@
     }
     let mml = root.MathLive.convertLatexToMathMl(out);
     mml = mml.replace(/<mtext[^>]*>QQ(\d+)QQ<\/mtext>/g, (m, n) => parts[+n]);
-    return mml.replace(/<mo>undefined<\/mo>/g, '<mo>^</mo>');
+    return clean(mml.replace(/<mo>undefined<\/mo>/g, '<mo>^</mo>'));
   }
   // LaTeX (đã đổi \dongdang thành \backsim) -> phần tử <math>
   const convert = (latex) => '<math xmlns="http://www.w3.org/1998/Math/MathML">' + inner(String(latex || '')) + '</math>';
-  root.MmlFix = { convert, inner };
+  root.MmlFix = { convert, inner, clean };
 })(typeof window !== 'undefined' ? window : globalThis);
