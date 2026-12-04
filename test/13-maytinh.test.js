@@ -62,6 +62,15 @@ thu('thống kê, véc-tơ, bảng giá trị, đổi dạng số, Euclid: kết
   dung(/3 5\/8/.test(v({ loai: 'doi', dang: 'hon', so: '29/8' })) && /59\/7/.test(v({ loai: 'doi', dang: 'nhap', so: '8 3/7' })) && /4\/11/.test(v({ loai: 'doi', dang: 'tuanhoan', so: '0,(36)' })) && /37\/30/.test(v({ loai: 'doi', dang: 'tuanhoan', so: '1,2(3)' })), 'đổi dạng số');
   dung(/ƯCLN = 65/.test(v({ loai: 'euclid', a: '193019541975', b: '78910' })), 'Euclid: ' + v({ loai: 'euclid', a: '193019541975', b: '78910' }));
 });
+thu('thừa số nguyên tố, chia có dư, tỉ lệ thức, ma trận', () => {
+  const v = (o) => MayTinh.ketQua(o).dong.map((x) => x.l).join(' | ');
+  dung(/2 × 3 × 13²/.test(v({ loai: 'nto', n: '1014' })), 'phân tích 1014: ' + v({ loai: 'nto', n: '1014' }));
+  dung(/Thương = 3/.test(v({ loai: 'chiadu', a: '17', b: '5' })) && /Số dư = 2/.test(v({ loai: 'chiadu', a: '17', b: '5' })), '17 ÷R 5');
+  dung(/X = 9\/2/.test(v({ loai: 'tyle', kieu: 'xd', tl: '3 8 12' })) && /X = 20/.test(v({ loai: 'tyle', kieu: 'cx', tl: '1 2 10' })), 'tỉ lệ thức');
+  const m = (p, a, b) => v({ loai: 'matran', mphep: p, ma: a, mb: b });
+  dung(/\[3  0\] \[1  1\]/.test(m('tich', '2 1;1 1', '2 -1;-1 2')) && /\| 1$/.test(m('det', '2 1;1 1')) && /\[1  -1\] \[-1  2\]/.test(m('nghich', '2 1;1 1')), 'ma trận: tích, định thức, nghịch đảo');
+  dung(/Math ERROR/.test(m('nghich', '1 2;2 4')) && /Dimension ERROR/.test(m('tich', '1 2 3;4 5 6', '1 2;3 4')), 'ma trận: lỗi');
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);

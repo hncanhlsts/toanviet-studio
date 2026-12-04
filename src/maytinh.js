@@ -296,11 +296,11 @@
     return out;
   }
   // Các bước bấm bằng lời cho từng dạng bài; mỗi bước: {k: [phím], ghi: lời}
-  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính' };
+  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)' };
   const MENU = { pt2: ['Polynomial', 'bậc 2', 'Chọn Polynomial', 'Chọn ax²+bx+c'], pt3: ['Polynomial', 'bậc 3', 'Chọn Polynomial', 'Chọn ax³+bx²+cx+d'], he2: ['Simul Equation', '2 ẩn', 'Chọn Simul Equation', 'Chọn 2 Unknowns'], he3: ['Simul Equation', '3 ẩn', 'Chọn Simul Equation', 'Chọn 3 Unknowns'], solver: ['Solver', '', 'Chọn Solver'] };
   // ---------- Thống kê, vectơ, bảng giá trị, đổi dạng số, Euclid trên bảng tính ----------
   // Nguồn: Hướng dẫn sử dụng fx-880BTG PLUS (Casio, 4/2026) và mục "Học tập theo lớp" của hdsd880plus.bitexedu.com.
-  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid'];
+  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran'];
   const kp = (l, t, extra) => Object.assign({ l, t: t || 'ctl' }, extra || {});
   const so = (n) => String(n).split('').map((ch) => kk(ch)).filter((k) => k && k.l);
   const nhapSo = (v) => { const ks = []; for (const ch of String(v)) { if (ch === '-') ks.push(Object.assign(kk('neg'), { vang: '(−)', sh: false })); else if (/[0-9.]/.test(ch)) ks.push(kk(ch)); else if (ch === ',') ks.push(kk('.')); } return ks; };
@@ -390,6 +390,37 @@
     while (col.length < 12 && col[col.length - 1] !== 0) col.push(col[col.length - 2] % col[col.length - 1]);
     return col;
   }
+  // ---------- Ma trận (ứng dụng Matrix, tối đa 4×4), số hữu tỉ chính xác ----------
+  const parseMat = (s) => String(s || '').split(/[;|]/).map((r) => r.trim()).filter(Boolean).map((r) => r.split(/\s+/).map((x) => { const v = x.split('/'); return Q(BigInt(Math.round(Number(v[0]))), v[1] ? BigInt(Math.round(Number(v[1]))) : 1n); }));
+  const qs = (v) => (v.d === 1n ? String(v.n) : v.n + '/' + v.d);
+  const qa = (p, q) => Q(p.n * q.d + q.n * p.d, p.d * q.d), qm = (p, q) => Q(p.n * q.n, p.d * q.d), qn = (p) => Q(-p.n, p.d), qv = (p, q) => Q(p.n * q.d, p.d * q.n);
+  const fmtMat = (M) => M.map((r) => '[' + r.map(qs).join('  ') + ']').join(' ');
+  function matDet(M) {
+    const n = M.length; if (n === 1) return M[0][0];
+    let t = Q(0); for (let j = 0; j < n; j++) { const sub = M.slice(1).map((r) => r.filter((_, k) => k !== j)), c = qm(M[0][j], matDet(sub)); t = j % 2 ? qa(t, qn(c)) : qa(t, c); }
+    return t;
+  }
+  function matInv(M) {
+    const n = M.length, d = matDet(M); if (d.n === 0n) return null;
+    const C = M.map((r, i) => r.map((_, j) => { const sub = M.filter((_, a) => a !== i).map((rr) => rr.filter((_, k) => k !== j)), c = n === 1 ? Q(1) : matDet(sub); return (i + j) % 2 ? qn(c) : c; }));
+    return M.map((r, i) => r.map((_, j) => qv(C[j][i], d)));
+  }
+  const matMul = (A, B) => A.map((r) => B[0].map((_, j) => r.reduce((t, x, k) => qa(t, qm(x, B[k][j])), Q(0))));
+  function matKq(o) {
+    const A = parseMat(o.ma || '2 1;1 1'), B = parseMat(o.mb || '2 -1;-1 2'), p = o.mphep || 'tich', loi = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    const okk = (M) => M.length >= 1 && M.length <= 4 && M.every((r) => r.length === M[0].length && r.length <= 4);
+    if (!okk(A) || (['tich', 'tong', 'hieu'].includes(p) && !okk(B))) return loi('Dimension ERROR');
+    const dd = [{ l: 'MatA = ' + fmtMat(A), r: false }].concat(['tich', 'tong', 'hieu'].includes(p) ? [{ l: 'MatB = ' + fmtMat(B), r: false }] : []);
+    const sq = A.length === A[0].length;
+    if (p === 'tich') { if (A[0].length !== B.length) return loi('Dimension ERROR'); return { dong: dd.concat([{ l: 'MatA×MatB', r: false }, { l: fmtMat(matMul(A, B)), r: true }]) }; }
+    if (p === 'tong' || p === 'hieu') { if (A.length !== B.length || A[0].length !== B[0].length) return loi('Dimension ERROR'); return { dong: dd.concat([{ l: p === 'tong' ? 'MatA+MatB' : 'MatA−MatB', r: false }, { l: fmtMat(A.map((r, i) => r.map((x, j) => (p === 'tong' ? qa(x, B[i][j]) : qa(x, qn(B[i][j])))))), r: true }]) }; }
+    if (p === 'chuyenvi') return { dong: dd.concat([{ l: 'Trn(MatA)', r: false }, { l: fmtMat(A[0].map((_, j) => A.map((r) => r[j]))), r: true }]) };
+    if (!sq) return loi('Dimension ERROR');
+    if (p === 'det') return { dong: dd.concat([{ l: 'Det(MatA)', r: false }, { l: qs(matDet(A)), r: true }]) };
+    if (p === 'binhphuong') return { dong: dd.concat([{ l: 'MatA²', r: false }, { l: fmtMat(matMul(A, A)), r: true }]) };
+    const iv = matInv(A); if (!iv) return loi('Math ERROR');
+    return { dong: dd.concat([{ l: 'MatA⁻¹', r: false }, { l: fmtMat(iv), r: true }]) };
+  }
   function ketQua2(o) {
     const kind = o.loai;
     if (kind === 'thongke') {
@@ -407,6 +438,29 @@
       const g = col.length > 1 ? col[col.length - 2] : a;
       return { dong: col.map((v, i) => ({ l: 'A' + (i + 1) + ' = ' + v, r: false })).concat([{ l: 'ƯCLN = ' + g, r: true }]) };
     }
+    if (kind === 'nto') {
+      const n = Math.round(Number(o.n === undefined || o.n === '' ? 1014 : o.n));
+      if (!(n >= 2) || n > 9999999999) return { loi: 'Math ERROR', dong: [{ l: 'Math ERROR (số nguyên dương từ 2 đến 10 chữ số)', r: true }] };
+      const f = []; let m = n;
+      for (let p = 2; p * p <= m; p += (p === 2 ? 1 : 2)) { let e = 0; while (m % p === 0) { m /= p; e++; } if (e) f.push([p, e]); }
+      if (m > 1) f.push([m, 1]);
+      const sup = (e) => String(e).split('').map((c) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(c)]).join('');
+      const khong = f.some(([p]) => p >= 1018081);
+      return { dong: [{ l: String(n), r: false }, { l: n + ' = ' + f.map(([p, e]) => p + (e > 1 ? sup(e) : '')).join(' × ') + (khong ? ' (có thừa số lớn, máy có thể không phân tích hết)' : ''), r: true }] };
+    }
+    if (kind === 'chiadu') {
+      const a = Math.round(Number(o.a === undefined || o.a === '' ? 17 : o.a)), b = Math.round(Number(o.b === undefined || o.b === '' ? 5 : o.b));
+      if (!(a >= 0) || !(b >= 1)) return { loi: 'Math ERROR', dong: [{ l: 'Math ERROR', r: true }] };
+      return { dong: [{ l: a + ' ÷R ' + b, r: false }, { l: 'Thương = ' + Math.floor(a / b) + ' (biến E)', r: true }, { l: 'Số dư = ' + (a % b) + ' (biến F)', r: true }] };
+    }
+    if (kind === 'tyle') {
+      const t = String(o.tl || '3 8 12').split(/[\s;]+/).filter(Boolean).map((x) => Number(x.replace(',', '.')));
+      if (t.length < 3 || t.some((x) => !Number.isFinite(x)) || t.some((x) => x === 0)) return { loi: 'Math ERROR', dong: [{ l: 'Math ERROR', r: true }] };
+      const kieu = o.kieu === 'cx' ? 'cx' : 'xd', [A, B, V] = t;
+      const X = kieu === 'xd' ? fromFloat(A * V / B) : fromFloat(B * V / A);
+      return { dong: [{ l: kieu === 'xd' ? A + ' : ' + B + ' = X : ' + V : A + ' : ' + B + ' = ' + V + ' : X', r: false }, { l: 'X = ' + show(X), r: true }], dec: dec(kieu === 'xd' ? A * V / B : B * V / A) };
+    }
+    if (kind === 'matran') return matKq(o);
     // bảng giá trị
     const nz = (v, d) => (v === undefined || v === '' || !Number.isFinite(Number(v)) ? d : Number(v));
     const A = nz(o.ta, -1), Bb = nz(o.tb, 1), S = nz(o.bc, 0.5) > 0 ? nz(o.bc, 0.5) : 0.5;
@@ -491,6 +545,33 @@
         B.push({ k: [kk('SHIFT'), kp('FORMAT'), kk('4')], ghi: 'Đổi sang hỗn số: bấm SHIFT FORMAT rồi số 4' });
         B.push({ k: [kp('FORMAT')], ghi: 'Bấm FORMAT để đổi sang số thập phân (bấm lại để về dạng ban đầu)' });
       }
+    } else if (kind === 'nto') {
+      const n = String(o.n === undefined || o.n === '' ? 1014 : o.n);
+      B.push({ k: so(n).concat([kk('EXE')]), ghi: 'Nhập số nguyên dương (tối đa 10 chữ số) rồi bấm EXE' });
+      B.push({ k: [kp('FORMAT')], ghi: 'Bấm FORMAT (hoặc OPTN) rồi chọn Prime Factor để phân tích ra thừa số nguyên tố. Quay lại bằng EXE. Thừa số từ 1 018 081 trở lên máy đặt trong ngoặc, không phân tích tiếp', chua: true });
+    } else if (kind === 'chiadu') {
+      const a = String(o.a === undefined || o.a === '' ? 17 : o.a), b = String(o.b === undefined || o.b === '' ? 5 : o.b);
+      B.push({ k: so(a).concat([kp('CATALOG'), kk('4'), kk('1')], so(b), [kk('EXE')]), ghi: 'Nhập số bị chia, chọn ÷R (CATALOG, nhóm Func Analysis, mục Remainder), nhập số chia rồi EXE. Máy hiển thị thương và số dư; thương lưu ở biến E, số dư ở biến F', chua: true });
+    } else if (kind === 'tyle') {
+      const t = String(o.tl || '3 8 12').split(/[\s;]+/).filter(Boolean), kieu = o.kieu === 'cx' ? 'cx' : 'xd';
+      B.push({ k: [kk('HOME'), kp('RATIO')], ghi: 'Bấm HOME, chọn ứng dụng Ratio (dùng phím mũi tên rồi OK nếu máy không có phím số cho ứng dụng này)', chua: true });
+      B.push({ k: [kk('OK')], ghi: 'Chọn ' + (kieu === 'xd' ? 'A:B=X:D' : 'A:B=C:X') + ' rồi bấm OK' });
+      const ks = []; t.slice(0, 3).forEach((v) => { nhapNeg(v).forEach((k) => ks.push(k)); ks.push(kk('EXE')); });
+      B.push({ k: ks, ghi: 'Nhập các hệ số ' + (kieu === 'xd' ? 'A, B, D' : 'A, B, C') + ', mỗi số kết thúc bằng EXE (hệ số bằng 0 gây Math ERROR)' });
+      B.push({ k: [kk('EXE')], ghi: 'Bấm EXE để xem giá trị X' });
+    } else if (kind === 'matran') {
+      const A = parseMat(o.ma || '2 1;1 1'), M2 = parseMat(o.mb || '2 -1;-1 2'), p = o.mphep || 'tich', hai = ['tich', 'tong', 'hieu'].includes(p);
+      const nhapM = (M) => { const ks = []; M.forEach((r) => r.forEach((x) => { nhapNeg(qs(x)).forEach((k) => ks.push(k)); ks.push(kk('EXE')); })); return ks; };
+      B.push({ k: [kk('HOME'), kp('MATRIX')], ghi: 'Bấm HOME, chọn ứng dụng Matrix (tối đa 4 hàng 4 cột)', chua: true });
+      const luu = (nhan, M, idx) => { const ks = [kp('TOOLS'), kk('1')]; for (let j = 0; j < idx; j++) ks.push(kk('DOWN')); ks.push(kk('OK'), kk('OK')); return ks.concat(nhapM(M), [kk('AC')]); };
+      B.push({ k: luu('A', A, 0), ghi: 'Lưu MatA (' + A.length + '×' + A[0].length + '): mở danh sách biến ma trận, chọn MatA, OK, giữ đúng số hàng và cột, nhập các phần tử theo từng hàng (mỗi phần tử kết thúc bằng EXE), rồi AC để về màn hình tính', chua: true });
+      if (hai) B.push({ k: luu('B', M2, 1), ghi: 'Lưu MatB tương tự (chọn MatB ở dòng thứ hai của danh sách)', chua: true });
+      const matA = [kp('CATALOG'), kk('1'), kk('2')], matB = [kp('CATALOG'), kk('1'), kk('3')];
+      let ks = [];
+      if (p === 'tich') ks = matA.concat([kk('*')], matB); else if (p === 'tong') ks = matA.concat([kk('+')], matB); else if (p === 'hieu') ks = matA.concat([kk('-')], matB);
+      else if (p === 'binhphuong') ks = matA.concat([kk('x²')]); else if (p === 'nghich') ks = matA.concat([kp('x⁻¹','fn')]); else if (p === 'det') ks = [kp('CATALOG'), kk('1'), kk('1'), kk('1')].concat(matA); else ks = [kp('CATALOG'), kk('1'), kk('1'), kk('2')].concat(matA);
+      ks.push(kk('EXE'));
+      B.push({ k: ks, ghi: 'Nhập phép tính (MatA, MatB lấy trong CATALOG nhóm Matrix; định thức, chuyển vị, nghịch đảo nằm ở nhóm Matrix Calc) rồi EXE; kết quả hiện ở màn hình MatAns', chua: true });
     } else {
       const a = String(o.a || 193019541975), b = String(o.b || 78910);
       B.push({ k: [kk('HOME'), kk('4')], ghi: 'Bấm HOME, rồi phím số 4 để vào ứng dụng Spreadsheet (bảng tính)' });
@@ -640,13 +721,23 @@
     bamBang: ['Bấm máy: bảng giá trị hàm số', { ve: 'bam', loai: 'bang', bt: 'x^2+1', ta: '-1', tb: '1', bc: '0.5', fs: 13, w: 560, h: 420 }],
     bamDoi: ['Bấm máy: phân số → hỗn số, thập phân', { ve: 'bam', loai: 'doi', dang: 'hon', so: '29/8', fs: 13, w: 520, h: 330 }],
     bamEuclid: ['Bấm máy: ƯCLN bằng thuật toán Euclid (bảng tính)', { ve: 'bam', loai: 'euclid', a: '193019541975', b: '78910', fs: 13, w: 560, h: 430 }],
+    bamNTo: ['Bấm máy: phân tích ra thừa số nguyên tố', { ve: 'bam', loai: 'nto', n: '1014', fs: 13, w: 520, h: 300 }],
+    bamChiaDu: ['Bấm máy: phép chia có dư ÷R', { ve: 'bam', loai: 'chiadu', a: '17', b: '5', fs: 13, w: 520, h: 280 }],
+    bamTyLe: ['Bấm máy: giải tỉ lệ thức A:B = X:D', { ve: 'bam', loai: 'tyle', kieu: 'xd', tl: '3 8 12', fs: 13, w: 520, h: 330 }],
+    bamMatTran: ['Bấm máy: nhân hai ma trận', { ve: 'bam', loai: 'matran', mphep: 'tich', ma: '2 1;1 1', mb: '2 -1;-1 2', fs: 13, w: 560, h: 420 }],
     bamHe2: ['Bấm máy: giải hệ hai phương trình', { ve: 'bam', loai: 'he2', he: '2 1 5 1 -1 1', fs: 13, w: 520, h: 330 }],
   }]];
   const KINDS = {}, MON = {};
   G.forEach((g) => { for (const k in g[2]) { KINDS[k] = g[2][k]; MON[k] = g[1]; } });
   const FIELDS = {
     bam: [
-      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)' }],
+      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận' }],
+      ['n', 'Số cần phân tích (tối đa 10 chữ số)', 'text'],
+      ['tl', 'Tỉ lệ thức: các hệ số A B D (hoặc A B C), cách nhau dấu cách', 'text'],
+      ['kieu', 'Dạng tỉ lệ thức', 'sel', { xd: 'A:B = X:D', cx: 'A:B = C:X' }],
+      ['mphep', 'Phép toán ma trận', 'sel', { tich: 'MatA × MatB', tong: 'MatA + MatB', hieu: 'MatA − MatB', det: 'Định thức MatA', nghich: 'Nghịch đảo MatA', chuyenvi: 'Chuyển vị MatA', binhphuong: 'MatA bình phương' }],
+      ['ma', 'MatA: các hàng cách nhau dấu ; (vd 2 1;1 1)', 'text'],
+      ['mb', 'MatB', 'text'],
       ['dl', 'Dữ liệu thống kê: các giá trị cách nhau dấu cách; có tần số thì viết x:tần số (ví dụ 25:4 30:8)', 'text'],
       ['phep', 'Phép toán véc-tơ', 'sel', { tong: 'Tổ hợp k1·A + k2·B + k3·C', dot: 'Tích vô hướng A·B', cross: 'Tích có hướng A×B (3 chiều)', goc: 'Góc giữa A và B', dai: 'Độ dài |A|' }],
       ['va', 'Véc-tơ A (các tọa độ cách nhau dấu cách)', 'text'],
