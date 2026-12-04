@@ -473,8 +473,22 @@ dialog#mtdlg #mtout { text-align: right; min-height: 34px; }
 dialog#mtdlg .mtbig { font-size: 22px; font-weight: 700; color: #1c261c; }
 dialog#mtdlg #mtout small { display: block; font-size: 12px; color: #3a4a3a; }
 dialog#mtdlg .mterr { color: #a02020; }
-dialog#mtdlg .mtpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
-dialog#mtdlg .mtpad button { padding: 9px 0; border: 1px solid #111; border-radius: 8px; background: #454b55; color: #fff; font: 600 13px Segoe UI, sans-serif; cursor: pointer; }
+dialog#mtdlg .mtpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px 5px; margin: 0 0 10px; padding: 10px 8px 12px; background: #2a2d33; border-radius: 0 0 22px 22px; }
+dialog#mtdlg .mtcas { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding: 8px 12px; background: #2a2d33; border-radius: 12px 12px 0 0; }
+dialog#mtdlg .mtctl { display: flex; flex-direction: column; gap: 6px; }
+dialog#mtdlg .mtctl button { padding: 6px 12px; border: 1px solid #111; border-radius: 12px; background: #5b6270; color: #fff; font: 600 11px Segoe UI, sans-serif; cursor: pointer; }
+dialog#mtdlg .mtctl button.sh { background: #d9b45b; color: #222; }
+dialog#mtdlg .mtctl button.sh.on { background: #ffd24a; box-shadow: 0 0 0 2px #fff; }
+dialog#mtdlg .mtnav { display: grid; grid-template-columns: repeat(3, 40px); grid-template-rows: repeat(3, 28px); gap: 3px; }
+dialog#mtdlg .mtnav button { border: 1px solid #111; background: #454b55; color: #fff; border-radius: 6px; cursor: pointer; font-size: 12px; }
+dialog#mtdlg .mtnav .u { grid-area: 1 / 2; } dialog#mtdlg .mtnav .l { grid-area: 2 / 1; } dialog#mtdlg .mtnav .o { grid-area: 2 / 2; background: #1f232a; font-weight: 700; } dialog#mtdlg .mtnav .r { grid-area: 2 / 3; } dialog#mtdlg .mtnav .dn { grid-area: 3 / 2; }
+dialog#mtdlg .mtscr { display: flex; flex-direction: column; gap: 4px; margin-left: 6px; }
+dialog#mtdlg .mtscr button { width: 30px; height: 42px; border: 1px solid #111; border-radius: 15px; background: #454b55; color: #fff; cursor: pointer; font-size: 15px; }
+dialog#mtdlg #mtcat { display: flex; flex-wrap: wrap; gap: 5px; padding: 6px 8px; background: #3a3f48; } dialog#mtdlg #mtcat[hidden] { display: none; }
+dialog#mtdlg #mtcat button { padding: 5px 10px; border: 1px solid #111; border-radius: 6px; background: #6b7380; color: #fff; cursor: pointer; }
+dialog#mtdlg .mtpad button i { position: absolute; top: 1px; left: 0; right: 0; text-align: center; font: 700 10px Segoe UI, sans-serif; color: #e0b64f; font-style: normal; }
+dialog#mtdlg .mtpad.shifted button { outline: 2px solid #e0b64f; outline-offset: -2px; }
+dialog#mtdlg .mtpad button { position: relative; padding: 16px 0 7px; border: 1px solid #111; border-radius: 8px; background: #454b55; color: #fff; font: 600 13px Segoe UI, sans-serif; cursor: pointer; }
 dialog#mtdlg .mtpad button.n { background: #2b2f36; font-size: 15px; }
 dialog#mtdlg .mtpad button.c { background: #1a5fb4; }
 dialog#mtdlg .mtpad button.e { background: #1f232a; }

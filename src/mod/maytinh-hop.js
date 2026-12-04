@@ -7,26 +7,26 @@
     const { esc, msg, insert, commit } = C;
     let d = null, rad = false, ans, hist = [], showDec = false;
 
-    // phím: [nhãn, văn bản chèn vào biểu thức] hoặc [nhãn, '@lệnh']
+    // phím: [nhãn, văn bản chèn, nhãn vàng (SHIFT), văn bản chèn khi có SHIFT, lớp]; '@lệnh' là phím chức năng
     const KEYS = [
-      [['sin⁻¹', 'asin('], ['cos⁻¹', 'acos('], ['tan⁻¹', 'atan('], ['π', 'π'], ['e', 'e']],
-      [['sin', 'sin('], ['cos', 'cos('], ['tan', 'tan('], ['(', '('], [')', ')']],
-      [['x²', '^2'], ['xⁿ', '^('], ['√', '√('], ['a/b', '/'], ['n!', '!']],
-      [['ln', 'ln('], ['log', 'log('], ['Ans', 'Ans'], ['nCr', 'C('], ['nPr', 'P(']],
-      [['7', '7'], ['8', '8'], ['9', '9'], ['DEL', '@del'], ['AC', '@ac']],
-      [['4', '4'], ['5', '5'], ['6', '6'], ['×', '×'], ['÷', '÷']],
-      [['1', '1'], ['2', '2'], ['3', '3'], ['+', '+'], ['−', '−']],
-      [['0', '0'], ['.', '.'], [',', ','], ['(−)', '−'], ['=', '@exe']],
+      [['■/■', '/'], ['√■', '√('], ['x²', '^2', 'log', 'log('], ['x■', '^('], ['log■', '', 'ln', 'ln(']],
+      [['sin', 'sin(', 'sin⁻¹', 'asin('], ['cos', 'cos(', 'cos⁻¹', 'acos('], ['tan', 'tan(', 'tan⁻¹', 'atan('], ['(', '('], [')', ')']],
+      [['7', '7', 'π', 'π', 'n'], ['8', '8', 'e', 'e', 'n'], ['9', '9', '', '', 'n'], ['DEL', '@del', '', '', 'c'], ['AC', '@ac', '', '', 'c']],
+      [['4', '4', '', '', 'n'], ['5', '5', '', '', 'n'], ['6', '6', '', '', 'n'], ['×', '×'], ['÷', '÷']],
+      [['1', '1', '', '', 'n'], ['2', '2', '', '', 'n'], ['3', '3', '', '', 'n'], ['+', '+'], ['−', '−', '(−)', '−']],
+      [['0', '0', '', '', 'n'], ['.', '.', '', '', 'n'], ['×10ˣ', '×10^('], ['Ans', 'Ans'], ['EXE', '@exe', '', '', 'e']],
     ];
+    const CAT = [['n!', '!'], ['%', '%'], ['nCr', 'C('], ['nPr', 'P('], ['Abs', 'abs('], ['³√', 'cbrt('], ['eˣ', 'exp(']];
 
     function build() {
       d = document.createElement('dialog'); d.id = 'mtdlg';
       d.innerHTML = '<div class="tvhead"><b>Máy tính khoa học</b><span class="mtgoc"><label><input type="radio" name="mtgoc" value="deg" checked> Độ</label> <label><input type="radio" name="mtgoc" value="rad"> Rad</label></span><button type="button" id="mtx" title="Đóng (Esc)">✕</button></div>' +
         '<div class="mtbody"><div class="mtlcd"><div id="mthist"></div><input id="mtin" type="text" spellcheck="false" autocomplete="off" placeholder="Gõ biểu thức rồi bấm Enter, ví dụ (3/4+1/2)*√(16)"><div id="mtout"></div></div>' +
-        '<div class="mtpad">' + KEYS.map((r) => r.map((k) => '<button type="button" data-k="' + esc(k[1]) + '"' + (/^\d$|^\.$/.test(k[0]) ? ' class="n"' : k[0] === '=' ? ' class="e"' : /DEL|AC/.test(k[0]) ? ' class="c"' : '') + '>' + esc(k[0]) + '</button>').join('')).join('') + '</div>' +
+        '<div class="mtcas"><div class="mtctl"><button type="button" data-k="@shift" id="mtshift" class="sh">SHIFT</button><button type="button" data-k="@cat" class="ct">CATALOG</button><button type="button" data-k="@ac" class="ct">HOME</button></div><div class="mtnav"><button type="button" data-k="@up" class="u">▲</button><button type="button" data-k="@left" class="l">◀</button><button type="button" data-k="@exe" class="o">OK</button><button type="button" data-k="@right" class="r">▶</button><button type="button" data-k="@down" class="dn">▼</button></div><div class="mtscr"><button type="button" data-k="@up" title="Cuộn lên (phím cuộn)">⌃</button><button type="button" data-k="@down" title="Cuộn xuống (phím cuộn)">⌄</button></div></div><div id="mtcat" hidden>' + CAT.map((k) => '<button type="button" data-k="' + esc(k[1]) + '">' + esc(k[0]) + '</button>').join('') + '</div>' +
+        '<div class="mtpad">' + KEYS.map((r) => r.map((k) => '<button type="button" data-k="' + esc(k[1]) + '" data-s="' + esc(k[3] || '') + '"' + (k[4] ? ' class="' + k[4] + '"' : '') + '>' + (k[2] ? '<i>' + esc(k[2]) + '</i>' : '') + esc(k[0]) + '</button>').join('')).join('') + '</div>' +
         '<div class="mtrow"><button type="button" id="mtsd" title="Đổi giữa phân số và số thập phân (S⇔D)">S⇔D</button><button type="button" id="mtbam" class="primary" title="Chèn vào trang hình các phím cần bấm trên Casio fx-880BTG cho biểu thức này">⌨ Chèn hướng dẫn bấm máy</button><button type="button" id="mtcopy">Chép kết quả</button></div>' +
         '<details class="mtpt"><summary>Giải phương trình, hệ phương trình</summary><div class="mtrow"><select id="mtloai"><option value="pt2">Bậc 2: ax²+bx+c=0</option><option value="pt3">Bậc 3: ax³+bx²+cx+d=0</option><option value="he2">Hệ 2 ẩn: a1 b1 c1  a2 b2 c2</option><option value="he3">Hệ 3 ẩn: a1 b1 c1 d1  a2 b2 c2 d2  a3 b3 c3 d3</option></select><input id="mthe" type="text" value="1 -5 6" placeholder="các hệ số, cách nhau dấu cách"><button type="button" id="mtgiai">Giải</button></div><div id="mtptkq"></div><div class="mtrow"><button type="button" id="mtbampt">⌨ Chèn hướng dẫn bấm máy (giải phương trình)</button></div></details>' +
-        '<div class="mtnote">Máy tính tính chính xác phân số, căn, giai thừa, tổ hợp, lượng giác theo độ hoặc rad. Phím viền vàng nét đứt trong hướng dẫn bấm máy là phím chưa đối chiếu với máy thật.</div></div>';
+        '<div class="mtnote">Máy tính tính chính xác phân số, căn, giai thừa, tổ hợp, lượng giác theo độ hoặc rad. Chữ vàng trên phím: bấm SHIFT trước. CATALOG mở !, %, nCr, nPr, Abs, ³√, eˣ. Phím viền vàng nét đứt trong hướng dẫn bấm máy là phím chưa đối chiếu.</div></div>';
       document.body.appendChild(d);
       const $$ = (s) => d.querySelector(s), inp = $$('#mtin');
       const put = (t) => { const a = inp.selectionStart, b = inp.selectionEnd; inp.setRangeText(t, a, b, 'end'); inp.focus(); };
@@ -43,7 +43,24 @@
       };
       let last = null;
       const redraw = () => draw(last, '');
-      d.querySelectorAll('.mtpad button').forEach((b) => { b.onclick = () => { const k = b.dataset.k; if (k === '@exe') { exe(); last = hist.length ? hist[hist.length - 1].r : null; } else if (k === '@ac') { inp.value = ''; hist = []; ans = undefined; last = null; draw(null); inp.focus(); } else if (k === '@del') { const a = inp.selectionStart; if (a > 0) { inp.setRangeText('', a - 1, a, 'end'); } inp.focus(); } else put(k); }; });
+      let shift = false;
+      const setShift = (v) => { shift = v; $$('#mtshift').classList.toggle('on', v); d.querySelector('.mtpad').classList.toggle('shifted', v); };
+      const press = (b) => {
+        let k = b.dataset.k;
+        if (k === '@shift') { setShift(!shift); return; }
+        if (k === '@cat') { $$('#mtcat').hidden = !$$('#mtcat').hidden; return; }
+        if (shift && b.dataset.s) k = b.dataset.s;
+        setShift(false);
+        if (k === '@exe') { exe(); last = hist.length ? hist[hist.length - 1].r : null; }
+        else if (k === '@ac') { inp.value = ''; hist = []; ans = undefined; last = null; draw(null); inp.focus(); }
+        else if (k === '@del') { const a = inp.selectionStart; if (a > 0) inp.setRangeText('', a - 1, a, 'end'); inp.focus(); }
+        else if (k === '@left') { inp.focus(); inp.setSelectionRange(Math.max(0, inp.selectionStart - 1), Math.max(0, inp.selectionStart - 1)); }
+        else if (k === '@right') { inp.focus(); inp.setSelectionRange(inp.selectionEnd + 1, inp.selectionEnd + 1); }
+        else if (k === '@up') { if (hist.length) { inp.value = hist[hist.length - 1].e; inp.focus(); } }
+        else if (k === '@down') { inp.value = ''; inp.focus(); }
+        else if (k) { put(k); $$('#mtcat').hidden = true; }
+      };
+      d.querySelectorAll('.mtcas button, .mtpad button, #mtcat button').forEach((bt) => { bt.onclick = () => press(bt); });
       inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); exe(); last = hist[hist.length - 1].r; } e.stopPropagation(); });
       // gõ trực tiếp x, *, / bằng bàn phím máy tính: giữ nguyên, bộ đọc hiểu cả hai kiểu
       d.querySelectorAll('input[name=mtgoc]').forEach((r) => { r.onchange = () => { rad = r.value === 'rad'; }; });
