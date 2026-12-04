@@ -80,6 +80,14 @@ thu('đạo hàm tại một điểm, tích phân xác định, tổng Σ (sách
   dung(/19682/.test(v({ loai: 'tong', bt: '2*3^(x-1)', xa: '1', xb: '9' })), 'tổng cấp số nhân');
   dung(P({ loai: 'daoham', bt: 'x^2', xa: '1' }).startsWith('SHIFT CATALOG 1') && P({ loai: 'tichphan', bt: 'x', xa: '0', xb: '1' }).startsWith('SHIFT CATALOG 2') && P({ loai: 'tong', bt: 'x', xa: '1', xb: '3' }).startsWith('SHIFT CATALOG 3'), 'phím gọi đạo hàm, tích phân, Σ');
 });
+thu('số liệu ghép nhóm, xác suất nhân và toàn phần, dãy số trên bảng tính', () => {
+  const v = (o) => MayTinh.ketQua(o).dong.map((x) => x.l).join(' | ');
+  const g = v({ loai: 'ghepnhom', gb: '0 240 40', gf: '11 10 6 8 4 1' });
+  dung(/x̄ = 87 /.test(g) && /σ² = 3311/.test(g) && /Q₁ = 36\.363636/.test(g) && /Q₃ = 135 /.test(g) && /M₀ = 36\.66666/.test(g), 'ghép nhóm: ' + g);
+  dung(/Dữ liệu chưa khớp/.test(v({ loai: 'ghepnhom', gb: '0 240 40', gf: '1 2 3' })), 'ghép nhóm: sai số tần số');
+  dung(/= 0\.68/.test(v({ loai: 'xsdl', p: '0.8 0.85' })) && /= 0\.36/.test(v({ loai: 'xstp', p: '0.6 0.2 0.6' })), 'xác suất');
+  dung(/= 231000/.test(v({ loai: 'bangtinh', ts: 'csc', p: '10000 1000 14' })) && /= 88$/.test(v({ loai: 'bangtinh', ts: 'fib', p: '9' })) && /= 19682$/.test(v({ loai: 'bangtinh', ts: 'csn', p: '2 3 9' })), 'dãy số: tổng');
+});
 thu('hình hướng dẫn bấm máy: mọi mẫu dựng được, có phím, màn hình, SVG hợp lệ', () => {
   Object.keys(MayTinh.KINDS).forEach((k) => {
     const d = MayTinh.KINDS[k][1], o = Object.assign({ kind: k }, d), r = MayTinh.render(o, d.w, d.h);

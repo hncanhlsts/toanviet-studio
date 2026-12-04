@@ -296,11 +296,11 @@
     return out;
   }
   // Các bước bấm bằng lời cho từng dạng bài; mỗi bước: {k: [phím], ghi: lời}
-  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số' };
+  const HEADS = { tinh: 'Tính giá trị biểu thức', pt2: 'Giải phương trình bậc hai', pt3: 'Giải phương trình bậc ba', he2: 'Giải hệ hai phương trình bậc nhất hai ẩn', he3: 'Giải hệ ba phương trình bậc nhất ba ẩn', solver: 'Giải phương trình bất kì (SOLVER)', bpt2: 'Giải bất phương trình bậc hai', thongke: 'Thống kê một biến (Statistics)', vec: 'Tính toán véc-tơ (Vector)', bang: 'Lập bảng giá trị của hàm số (Table)', doi: 'Đổi dạng số: phân số, hỗn số, số thập phân tuần hoàn', euclid: 'Tìm ƯCLN bằng thuật toán Euclid trên bảng tính', nto: 'Phân tích ra thừa số nguyên tố (Prime Factor)', chiadu: 'Phép chia có dư: thương và số dư (÷R)', tyle: 'Giải tỉ lệ thức bằng ứng dụng Ratio', matran: 'Tính toán ma trận (Matrix)', daoham: 'Đạo hàm tại một điểm và tiếp tuyến', tichphan: 'Tích phân xác định', tong: 'Tổng Σ của dãy số', ghepnhom: 'Số liệu ghép nhóm (Grouped Data)', xsdl: 'Xác suất của hai biến cố độc lập (nhân)', xstp: 'Xác suất toàn phần (Total prob.)', bangtinh: 'Dãy số trên bảng tính: Fibonacci, cấp số cộng, cấp số nhân' };
   const MENU = { pt2: ['Polynomial', 'bậc 2', 'Chọn Polynomial', 'Chọn ax²+bx+c'], pt3: ['Polynomial', 'bậc 3', 'Chọn Polynomial', 'Chọn ax³+bx²+cx+d'], he2: ['Simul Equation', '2 ẩn', 'Chọn Simul Equation', 'Chọn 2 Unknowns'], he3: ['Simul Equation', '3 ẩn', 'Chọn Simul Equation', 'Chọn 3 Unknowns'], solver: ['Solver', '', 'Chọn Solver'] };
   // ---------- Thống kê, vectơ, bảng giá trị, đổi dạng số, Euclid trên bảng tính ----------
   // Nguồn: Hướng dẫn sử dụng fx-880BTG PLUS (Casio, 4/2026) và mục "Học tập theo lớp" của hdsd880plus.bitexedu.com.
-  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong'];
+  const LOAI2 = ['thongke', 'vec', 'bang', 'doi', 'euclid', 'nto', 'chiadu', 'tyle', 'matran', 'daoham', 'tichphan', 'tong', 'ghepnhom', 'xsdl', 'xstp', 'bangtinh'];
   const kp = (l, t, extra) => Object.assign({ l, t: t || 'ctl' }, extra || {});
   const so = (n) => String(n).split('').map((ch) => kk(ch)).filter((k) => k && k.l);
   const nhapSo = (v) => { const ks = []; for (const ch of String(v)) { if (ch === '-') ks.push(Object.assign(kk('neg'), { vang: '(−)', sh: false })); else if (/[0-9.]/.test(ch)) ks.push(kk(ch)); else if (ch === ',') ks.push(kk('.')); } return ks; };
@@ -454,6 +454,41 @@
     if (!Number.isFinite(t)) return er('Math ERROR');
     return { dong: [{ l: 'Σ (x từ ' + a + ' đến ' + b + ') của ' + bt.replace(/\*/g, '×'), r: false }, { l: 'Tổng = ' + hienGT(t, 1e-11, 200), r: true }] };
   }
+  // ---------- Số liệu ghép nhóm (MathExplorer ▸ Grouped Data), xác suất, bảng tính dãy số ----------
+  const nums2 = (t) => String(t || '').split(/[\s;]+/).filter(Boolean).map((x) => Number(x.replace(',', '.')));
+  function ghepNhom(o) {
+    const b = nums2(o.gb || '0 240 40'), f = nums2(o.gf || '11 10 6 8 4 1'), er = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    const [st, en, h] = b;
+    if (b.length < 3 || !(h > 0) || !(en > st) || f.some((x) => !Number.isFinite(x) || x < 0)) return er('Syntax ERROR');
+    const k = Math.round((en - st) / h);
+    if (Math.abs(k * h - (en - st)) > 1e-9 || f.length !== k) return er('Dữ liệu chưa khớp: cần ' + k + ' tần số, đang có ' + f.length);
+    const n = f.reduce((p, q) => p + q, 0); if (n <= 0) return er('Math ERROR');
+    const u = (i) => st + i * h, mid = f.map((_, i) => u(i) + h / 2);
+    const mean = f.reduce((p, q, i) => p + q * mid[i], 0) / n, vari = f.reduce((p, q, i) => p + q * mid[i] * mid[i], 0) / n - mean * mean;
+    const qt = (p) => { const t = n * p; let c = 0; for (let i = 0; i < k; i++) { if (c + f[i] >= t && f[i] > 0) return u(i) + (t - c) / f[i] * h; c += f[i]; } return en; };
+    let m = 0; f.forEach((x, i) => { if (x > f[m]) m = i; });
+    const fp = m > 0 ? f[m - 1] : 0, fn = m < k - 1 ? f[m + 1] : 0, mot = u(m) + (f[m] - fp) / ((f[m] - fp) + (f[m] - fn)) * h;
+    const q1 = qt(0.25), q3 = qt(0.75), r = (v) => dec(Math.round(v * 1e9) / 1e9);
+    return { dong: [{ l: 'n = ' + n + ', ' + k + ' nhóm, độ rộng ' + h, r: false }, { l: 'Số trung bình x̄ = ' + r(mean), r: true }, { l: 'Phương sai σ² = ' + r(vari), r: true }, { l: 'Độ lệch chuẩn σ = ' + r(Math.sqrt(Math.max(vari, 0))), r: true }, { l: 'Q₁ = ' + r(q1), r: true }, { l: 'Trung vị Q₂ = ' + r(qt(0.5)), r: true }, { l: 'Q₃ = ' + r(q3), r: true }, { l: 'Khoảng tứ phân vị ΔQ = ' + r(q3 - q1), r: true }, { l: 'Mốt M₀ = ' + r(mot), r: true }] };
+  }
+  function xsKq(o) {
+    const er = (m) => ({ loi: m, dong: [{ l: m, r: true }] }), p = nums2(o.p), ok = (v) => Number.isFinite(v) && v >= 0 && v <= 1;
+    if (o.loai === 'xsdl') {
+      const [a, b] = p.length >= 2 ? p : [0.8, 0.85]; if (!ok(a) || !ok(b)) return er('Math ERROR');
+      return { dong: [{ l: 'P(A) = ' + a + ', P(B) = ' + b, r: false }, { l: 'P(A∩B) = P(A)·P(B) = ' + dec(Math.round(a * b * 1e12) / 1e12), r: true }] };
+    }
+    const [pa, pba, pbn] = p.length >= 3 ? p : [0.6, 0.2, 0.6]; if (!ok(pa) || !ok(pba) || !ok(pbn)) return er('Math ERROR');
+    return { dong: [{ l: 'P(A) = ' + pa + ', P(B|A) = ' + pba + ', P(B|Ā) = ' + pbn, r: false }, { l: 'P(B) = P(A)·P(B|A) + P(Ā)·P(B|Ā) = ' + dec(Math.round((pa * pba + (1 - pa) * pbn) * 1e12) / 1e12), r: true }] };
+  }
+  const BT = { fib: ['Dãy Fibonacci F₁ = F₂ = 1, Fₙ = Fₙ₋₁ + Fₙ₋₂', '9'], csc: ['Cấp số cộng u₁, d, n', '10000 1000 14'], csn: ['Cấp số nhân u₁, q, n', '2 3 9'] };
+  function bangTinh(o) {
+    const ts = BT[o.ts] ? o.ts : 'fib', p = nums2(o.p || BT[ts][1]), er = (m) => ({ loi: m, dong: [{ l: m, r: true }] });
+    const col = [];
+    if (ts === 'fib') { const n = Math.round(p[0]); if (!(n >= 1 && n <= 40)) return er('Math ERROR'); for (let i = 0; i < n; i++) col.push(i < 2 ? 1 : col[i - 1] + col[i - 2]); }
+    else { const [u1, d, n0] = p, n = Math.round(n0); if (![u1, d, n].every(Number.isFinite) || !(n >= 1 && n <= 40)) return er('Math ERROR'); for (let i = 0; i < n; i++) col.push(i ? (ts === 'csc' ? col[i - 1] + d : col[i - 1] * d) : u1); }
+    const sum = col.reduce((a, b) => a + b, 0), show8 = col.slice(0, 8);
+    return { dong: [{ l: BT[ts][0], r: false }, { l: 'A1…A' + col.length + ' = ' + show8.join('; ') + (col.length > 8 ? '; …; ' + col[col.length - 1] : ''), r: false }, { l: 'Tổng A1…A' + col.length + ' = ' + sum, r: true }] };
+  }
   function ketQua2(o) {
     const kind = o.loai;
     if (kind === 'thongke') {
@@ -472,6 +507,9 @@
       return { dong: col.map((v, i) => ({ l: 'A' + (i + 1) + ' = ' + v, r: false })).concat([{ l: 'ƯCLN = ' + g, r: true }]) };
     }
     if (kind === 'daoham' || kind === 'tichphan' || kind === 'tong') return giaiTichKq(o);
+    if (kind === 'ghepnhom') return ghepNhom(o);
+    if (kind === 'xsdl' || kind === 'xstp') return xsKq(o);
+    if (kind === 'bangtinh') return bangTinh(o);
     if (kind === 'nto') {
       const n = Math.round(Number(o.n === undefined || o.n === '' ? 1014 : o.n));
       if (!(n >= 2) || n > 9999999999) return { loi: 'Math ERROR', dong: [{ l: 'Math ERROR (số nguyên dương từ 2 đến 10 chữ số)', r: true }] };
@@ -594,6 +632,33 @@
         B.push({ k: [kk('SHIFT'), kk('CATALOG'), kk('3')], ghi: 'Gọi tổng Σ của dãy số có công thức tổng quát: SHIFT CATALOG 3' });
         B.push({ k: nhapNeg(a).concat([kk('RIGHT')], nhapNeg(b), [kk('RIGHT')], ex, [kk('EXE')]), ghi: 'Nhập n bắt đầu = ' + a + ', n kết thúc = ' + b + ', ▶, công thức số hạng tổng quát (phím x là biến), rồi bấm EXE', chua: true });
       }
+    } else if (kind === 'ghepnhom') {
+      const b = nums2(o.gb || '0 240 40'), f = nums2(o.gf || '11 10 6 8 4 1');
+      B.push({ k: [kk('HOME'), kp('÷'), kk('2')], ghi: 'Bấm HOME, rồi ÷ để vào MathExplorer, chọn số 2 là Grouped Data (dữ liệu ghép nhóm)' });
+      const kb = []; b.slice(0, 3).forEach((v) => { nhapNeg(v).forEach((k) => kb.push(k)); kb.push(kk('EXE')); });
+      B.push({ k: kb, ghi: 'Nhập Start = ' + b[0] + ' (đầu nhóm thứ nhất), End = ' + b[1] + ' (cuối nhóm cuối), Step = ' + b[2] + ' (độ rộng mỗi nhóm), mỗi giá trị kết thúc bằng EXE', chua: true });
+      const kf = []; f.forEach((v) => { nhapNeg(v).forEach((k) => kf.push(k)); kf.push(kk('EXE')); });
+      B.push({ k: kf, ghi: 'Nhập tần số của từng nhóm vào cột Freq, mỗi tần số kết thúc bằng EXE', chua: true });
+      B.push({ k: [kk('OK')], ghi: 'Bấm OK để mở danh sách các đại lượng', chua: true });
+      [['1', 'số trung bình'], ['2', 'phương sai'], ['3', 'độ lệch chuẩn'], ['4', 'tứ phân vị thứ nhất Q₁'], ['5', 'trung vị'], ['6', 'tứ phân vị thứ ba Q₃'], ['8', 'mốt']].forEach(([d, t]) => B.push({ k: [kk(d), kk('BACK')], ghi: 'Bấm ' + d + ' để xem ' + t + '; bấm BACK để quay về danh sách đại lượng' }));
+    } else if (kind === 'xsdl' || kind === 'xstp') {
+      const p = nums2(o.p || (kind === 'xsdl' ? '0.8 0.85' : '0.6 0.2 0.6'));
+      B.push({ k: [kk('HOME'), kp('÷'), kk('1'), kk(kind === 'xsdl' ? '1' : '2')], ghi: 'Bấm HOME, ÷ để vào MathExplorer, rồi 1 và ' + (kind === 'xsdl' ? '1 chọn Mult. Indep Evts (nhân hai biến cố độc lập)' : '2 chọn Total prob. (xác suất toàn phần)') });
+      const ks = []; p.slice(0, kind === 'xsdl' ? 2 : 3).forEach((v) => { nhapNeg(v).forEach((k) => ks.push(k)); ks.push(kk('EXE')); });
+      B.push({ k: ks, ghi: kind === 'xsdl' ? 'Nhập P(A) và P(B), mỗi giá trị kết thúc bằng EXE' : 'Nhập P(A), P(B|A), P(B|Ā), mỗi giá trị kết thúc bằng EXE', chua: true });
+      B.push({ k: [kk('OK')], ghi: 'Bấm OK (hoặc EXE) để xem kết quả', chua: true });
+    } else if (kind === 'bangtinh') {
+      const ts = BT[o.ts] ? o.ts : 'fib', p = nums2(o.p || BT[ts][1]), n = Math.round(ts === 'fib' ? p[0] : p[2]);
+      B.push({ k: [kk('HOME'), kk('4')], ghi: 'Bấm HOME, rồi phím số 4 để vào ứng dụng Spreadsheet (bảng tính)' });
+      B.push({ k: [kp('TOOLS'), kk('7')], ghi: 'Xóa dữ liệu bảng tính cũ: TOOLS 7 (Delete All), rồi xác nhận', chua: true });
+      if (ts === 'fib') {
+        B.push({ k: [kk('1'), kk('EXE'), kk('1'), kk('EXE')], ghi: 'Nhập F₁ = 1 vào ô A1 và F₂ = 1 vào ô A2, mỗi số kết thúc bằng EXE' });
+        B.push({ k: [kp('TOOLS'), kk('1'), kp('A1'), kk('+'), kp('A2'), kk('LEFT')], ghi: 'Ô A3 bấm TOOLS 1 (Fill Formula), nhập công thức =A1+A2 (A1, A2 là hai ô ngay phía trên; ký hiệu ô lấy trong menu CATALOG), rồi dùng ◀ chọn miền áp dụng công thức xuống tới A' + n, chua: true });
+      } else {
+        B.push({ k: nhapNeg(p[0]).concat([kk('EXE')]), ghi: 'Nhập số hạng đầu u₁ = ' + p[0] + ' vào ô A1, bấm EXE' });
+        B.push({ k: [kp('TOOLS'), kk('1'), kp('A1'), kk(ts === 'csc' ? '+' : '*')].concat(nhapNeg(p[1]), [kk('LEFT')]), ghi: 'Ô A2 bấm TOOLS 1, nhập công thức =A1' + (ts === 'csc' ? '+' : '×') + p[1] + ' (số hạng sau = số hạng trước ' + (ts === 'csc' ? 'cộng công sai ' : 'nhân công bội ') + p[1] + '), rồi chọn miền áp dụng xuống tới A' + n, chua: true });
+      }
+      B.push({ k: [kk('HOME'), kp('CATALOG'), kk('8')], ghi: 'Ô A' + (n + 1) + ' (ngay dưới số hạng cuối): nhập công thức tổng bằng hàm Sum (HOME/CATALOG, mục 8) chọn khối ô từ A1 đến A' + n + ', rồi bấm EXE để có tổng', chua: true });
     } else if (kind === 'nto') {
       const n = String(o.n === undefined || o.n === '' ? 1014 : o.n);
       B.push({ k: so(n).concat([kk('EXE')]), ghi: 'Nhập số nguyên dương (tối đa 10 chữ số) rồi bấm EXE' });
@@ -777,13 +842,22 @@
     bamDaoHam: ['Bấm máy: đạo hàm tại một điểm, tiếp tuyến', { ve: 'bam', loai: 'daoham', bt: 'x^3-3x^2+4', xa: '1', fs: 13, w: 560, h: 420 }],
     bamTichPhan: ['Bấm máy: tích phân xác định', { ve: 'bam', loai: 'tichphan', bt: 'x^2+1', xa: '0', xb: '2', fs: 13, w: 560, h: 340 }],
     bamTong: ['Bấm máy: tổng Σ của dãy số', { ve: 'bam', loai: 'tong', bt: '2*3^(x-1)', xa: '1', xb: '9', fs: 13, w: 560, h: 320 }],
+    bamGhepNhom: ['Bấm máy: số liệu ghép nhóm', { ve: 'bam', loai: 'ghepnhom', gb: '0 240 40', gf: '11 10 6 8 4 1', fs: 13, w: 560, h: 440 }],
+    bamXSDL: ['Bấm máy: nhân xác suất hai biến cố độc lập', { ve: 'bam', loai: 'xsdl', p: '0.8 0.85', fs: 13, w: 520, h: 280 }],
+    bamXSTP: ['Bấm máy: xác suất toàn phần', { ve: 'bam', loai: 'xstp', p: '0.6 0.2 0.6', fs: 13, w: 520, h: 280 }],
+    bamFib: ['Bấm máy: tổng dãy Fibonacci trên bảng tính', { ve: 'bam', loai: 'bangtinh', ts: 'fib', p: '9', fs: 13, w: 560, h: 380 }],
+    bamCSC: ['Bấm máy: tổng cấp số cộng trên bảng tính', { ve: 'bam', loai: 'bangtinh', ts: 'csc', p: '10000 1000 14', fs: 13, w: 560, h: 380 }],
     bamHe2: ['Bấm máy: giải hệ hai phương trình', { ve: 'bam', loai: 'he2', he: '2 1 5 1 -1 1', fs: 13, w: 520, h: 330 }],
   }]];
   const KINDS = {}, MON = {};
   G.forEach((g) => { for (const k in g[2]) { KINDS[k] = g[2][k]; MON[k] = g[1]; } });
   const FIELDS = {
     bam: [
-      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ' }],
+      ['loai', 'Dạng bài', 'sel', { tinh: 'Tính biểu thức', pt2: 'Phương trình bậc 2', pt3: 'Phương trình bậc 3', he2: 'Hệ 2 phương trình 2 ẩn', he3: 'Hệ 3 phương trình 3 ẩn', bpt2: 'Bất phương trình bậc 2', thongke: 'Thống kê một biến', vec: 'Véc-tơ', bang: 'Bảng giá trị hàm số (Table)', doi: 'Đổi phân số, hỗn số, thập phân tuần hoàn', euclid: 'ƯCLN bằng Euclid (bảng tính)', nto: 'Phân tích thừa số nguyên tố', chiadu: 'Chia có dư ÷R', tyle: 'Tỉ lệ thức (Ratio)', matran: 'Ma trận', daoham: 'Đạo hàm tại một điểm', tichphan: 'Tích phân xác định', tong: 'Tổng Σ', ghepnhom: 'Số liệu ghép nhóm', xsdl: 'Xác suất nhân (độc lập)', xstp: 'Xác suất toàn phần', bangtinh: 'Dãy số trên bảng tính' }],
+      ['gb', 'Ghép nhóm: Start End Step (vd 0 240 40)', 'text'],
+      ['gf', 'Ghép nhóm: các tần số, cách nhau dấu cách', 'text'],
+      ['p', 'Xác suất (P(A) P(B)) hoặc (P(A) P(B|A) P(B|Ā)) hoặc tham số dãy số', 'text'],
+      ['ts', 'Dãy số', 'sel', { fib: 'Fibonacci (tham số: số số hạng)', csc: 'Cấp số cộng (u1 d n)', csn: 'Cấp số nhân (u1 q n)' }],
       ['xa', 'Điểm x₀ (đạo hàm) hoặc cận dưới / n bắt đầu', 'text'],
       ['xb', 'Cận trên / n kết thúc', 'text'],
       ['n', 'Số cần phân tích (tối đa 10 chữ số)', 'text'],
