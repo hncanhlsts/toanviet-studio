@@ -165,3 +165,58 @@ thu('sơ đồ quan hệ: đọc CREATE TABLE, khoá chính, khoá ngoài', () =
   const t2 = TinHoc.parseSchema('CREATE TABLE A (x INT, y VARCHAR(20), FOREIGN KEY (y) REFERENCES B(z));');
   bang(t2[0].fk[0].from + '>' + t2[0].fk[0].to + '.' + t2[0].fk[0].col, 'y>B.z');
 });
+
+nhom('Tin học: trí tuệ nhân tạo, khoa học dữ liệu, robot (tinhoc-ai.js, tinhoc-dl.js)');
+thu('nơ-ron nhân tạo: tổng có trọng số, hàm kích hoạt, mô phỏng cổng AND', () => {
+  const r = TinHoc.tinhNoron({ xv: '1; 0; 1', ts: '0,6; −0,4; 0,3', b: '−0,5', ham: 'buoc' });
+  dung(Math.abs(r.z - 0.4) < 1e-9 && r.y === 1, JSON.stringify(r));
+  bang(TinHoc.tinhNoron({ xv: '1 1', ts: '1 1', b: '-1,5' }).y, 1);
+  bang(TinHoc.tinhNoron({ xv: '1 0', ts: '1 1', b: '-1,5' }).y, 0);
+  dung(Math.abs(TinHoc.tinhNoron({ xv: '0', ts: '1', b: '0', ham: 'sigmoid' }).y - 0.5) < 1e-9, 'sigmoid(0) = 0,5');
+  bang(TinHoc.tinhNoron({ xv: '2', ts: '-1', b: '0', ham: 'relu' }).y, 0);
+});
+thu('k-NN, k-means, hồi quy tuyến tính', () => {
+  const k = TinHoc.tinhKNN(TinHoc.KINDS.aiKNN[1]);
+  bang(k.kq, 'A');
+  bang(k.dem.A + '-' + k.dem.B, '2-1');
+  bang(TinHoc.tinhKNN(Object.assign({}, TinHoc.KINDS.aiKNN[1], { moi: '6 6' })).kq, 'B');
+  const S = TinHoc.kmeansBuoc(TinHoc.KINDS.aiKMeans[1]);
+  dung(/phân cụm xong/.test(S[S.length - 1].msg), S[S.length - 1].msg);
+  bang(S[S.length - 1].C.length, 2);
+  const h = TinHoc.tinhHoiQuy({ diem: '1 2\n2 4\n3 6' });
+  dung(Math.abs(h.a - 2) < 1e-9 && Math.abs(h.b) < 1e-9 && Math.abs(h.r2 - 1) < 1e-9, JSON.stringify(h));
+});
+thu('cây quyết định, ma trận nhầm lẫn, hội thoại AI', () => {
+  const c = TinHoc.docCay(TinHoc.KINDS.aiCay[1].cay);
+  bang(c.text, 'Trời có mưa?');
+  bang(c.con.length, 2);
+  bang(c.con[1].nhan + '|' + c.con[1].con.map((x) => x.nhan + ':' + x.text).join(','), 'Không|Có:Đi bơi,Không:Đi dạo công viên');
+  const m = TinHoc.tinhNhamLan({ tp: 45, fn: 5, fp: 10, tn: 140 });
+  dung(Math.abs(m.acc - 0.925) < 1e-9 && Math.abs(m.rec - 0.9) < 1e-9 && Math.abs(m.pre - 45 / 55) < 1e-9, JSON.stringify(m));
+  const t = TinHoc.docHoiThoai(TinHoc.KINDS.aiHoiThoai[1].noidung);
+  bang(t.map((x) => (x.ai ? 'AI' : 'ND')).join(','), 'ND,AI,ND,AI');
+});
+thu('khoa học dữ liệu: thống kê mô tả, giá trị thiếu, ngoại lai, groupby, tương quan', () => {
+  const B = TinHoc.docBang(TinHoc.KINDS.dlMoTa[1].data);
+  bang(B.cot.length, 6);
+  dung(B.kieuSo[2] && !B.kieuSo[1], 'nhận đúng cột số');
+  bang(TinHoc.moTa(B.soCot(B.tim('Cân nặng (kg)'))).thieu, 1);
+  const g = TinHoc.moTa(B.soCot(B.tim('Giờ dùng mạng/ngày')));
+  dung(Math.abs(g.tb - 3.85) < 1e-9 && g.q1 === 2 && g.q3 === 4.5 && g.ngoai.join() === '12', JSON.stringify(g));
+  const n = TinHoc.nhomDL(TinHoc.KINDS.dlNhom[1]);
+  bang(n.kq.map(([k, v]) => k + '=' + v.toFixed(1)).join(','), '10A1=7.8,10A2=7.3');
+  dung(Math.abs(TinHoc.tuongQuan([1, 2, 3], [2, 4, 6]) - 1) < 1e-9, 'r = 1');
+  const r = TinHoc.render(Object.assign({}, TinHoc.KINDS.dlCot[1], { coty: 'Không có cột này' }), 400, 300);
+  dung(r.errors.length > 0, 'báo lỗi khi tên cột sai');
+});
+thu('robot: đi tới đích, dừng trước vật cản, vòng lặp', () => {
+  const G = TinHoc.robotBuoc(TinHoc.KINDS.robotSan[1]), s = G.S[G.S.length - 1];
+  dung(s.toi && s.x === 8 && s.y === 6 && s.path.length === 13, s.msg);
+  const V = TinHoc.robotBuoc({ luoi: '5 5', batdau: '1 1 đông', vatcan: '3 1', lenh: 'tiến 4' }), v = V.S[V.S.length - 1];
+  dung(v.loi && v.x === 2 && /vật cản/.test(v.msg), v.msg);
+  const L = TinHoc.robotBuoc(TinHoc.KINDS.robotLap[1]), l = L.S[L.S.length - 1];
+  dung(l.x === 2 && l.y === 2 && l.d === 0 && l.path.length === 13, JSON.stringify([l.x, l.y, l.d, l.path.length]));
+  const o = Object.assign({}, TinHoc.KINDS.robotSan[1]);
+  TinHoc.nut(o)[3][2]();
+  bang(o.st, G.S.length - 1);
+});

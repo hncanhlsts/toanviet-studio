@@ -952,6 +952,8 @@
     return true;
   };
   const buoc = (o, v) => { o.st = clamp(v, 0, algoSteps(o).length - 1); };
+  // các hàm vẽ dùng chung cho phần Trí tuệ nhân tạo (src/tinhoc-ai.js)
+  T._ve = { r1, esc, tx, rc, ln, pl, ci, muiTen, khung, tw, clamp, FONT, MONO, INK, RED, BLUE };
 
   T.dangKy({
     ve: { hedem: renderHeDem, chantri: renderChanTri, logic: renderLogic, bangtinh: renderBangTinh, thuattoan: renderThuatToan, quanhe: renderQuanHe, mang: renderMang },
