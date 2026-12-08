@@ -761,7 +761,7 @@
       for (const [n] of pos) for (const ch of [n.l, n.r]) if (ch) { const a = Pm.get(n), b = Pm.get(ch); P.push(ln(a[0], a[1], b[0], b[1], INK, 2)); }
       for (const [n] of pos) { const p = Pm.get(n); P.push(ci(p[0], p[1], 22, n.v === s.found ? AC.found : hi.has(n.v) ? AC.cmp : '#e3f2fd', INK, 2)); P.push(tx(p[0], p[1], n.v, { fs: 18, a: 'middle', b: true, font: MONO })); }
     } else if (s.G) {
-      const G = s.G, vis = new Set(s.vis || []), tr = new Set((s.tree || []).map((e) => e.join('|'))), gx = (v) => G.pos[v][0] * 0.95 + 20, gy = (v) => G.pos[v][1] * 0.95 + 30;
+      const G = s.G, vis = new Set(s.vis || []), tr = new Set((s.tree || []).map((e) => e.join('|'))), gx = (v) => G.pos[v][0] * 0.95 + 20, gy = (v) => G.pos[v][1] * 0.95 + (s.dist ? 44 : 30); // có số d trên đỉnh: hạ đồ thị xuống, khỏi chạm tiêu đề
       for (const e of G.E) {
         const on = tr.has(e.a + '|' + e.b) || tr.has(e.b + '|' + e.a), cl = on ? '#e53935' : INK;
         P.push(ln(gx(e.a), gy(e.a), gx(e.b), gy(e.b), cl, on ? 4 : 2));

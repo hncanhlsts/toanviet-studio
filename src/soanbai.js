@@ -191,6 +191,15 @@
   }
 
   // ---------------- HÀM VẼ (RENDER SVG & HTML) ----------------
+  // bề rộng thật của dòng chữ (đo bằng canvas; ngoài trình duyệt thì ước lượng)
+  let cv = null;
+  function doRong(s, fs, dam) {
+    try {
+      if (!cv && typeof document !== 'undefined') cv = document.createElement('canvas').getContext('2d');
+      if (cv) { cv.font = (dam ? '700 ' : '600 ') + fs + 'px "Segoe UI", Roboto, sans-serif'; return cv.measureText(s).width; }
+    } catch (e) { /* bỏ qua */ }
+    return String(s).length * fs * 0.6;
+  }
   function render(o, w, h, opt) {
     const W = Math.max(40, w || o.w || 140);
     const H = Math.max(28, h || o.h || 42);
@@ -221,8 +230,12 @@
       const tx = iconCX - 12 * scaleIcon;
       const ty = iconCY - 12 * scaleIcon;
       svg += `<g transform="translate(${tx}, ${ty}) scale(${scaleIcon})">${drawIcon(th.main)}</g>`;
-      const fontSize = Math.max(12, Math.min(18, Math.round(H * 0.42)));
+      let fontSize = Math.max(12, Math.min(18, Math.round(H * 0.42)));
       const textX = iconCX + iconRadius + 8;
+      // chữ dài hơn chỗ trống trong thẻ (vd "Hoạt động nhóm"): thu nhỏ cỡ chữ cho vừa, không tràn ra ngoài viền
+      const conCho = W - textX - Math.max(10, r * 0.6);
+      const rong = doRong(textStr, fontSize, isBold);
+      if (rong > conCho && rong > 0) fontSize = Math.max(9, Math.floor(fontSize * conCho / rong * 10) / 10);
       const textY = H / 2 + fontSize * 0.36;
       svg += `<text x="${textX}" y="${textY}" font-family="Segoe UI, -apple-system, Roboto, sans-serif" font-size="${fontSize}" font-weight="${isBold ? '700' : '600'}" fill="${th.text}">${textStr}</text>`;
     }

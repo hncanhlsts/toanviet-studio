@@ -979,7 +979,14 @@
     let y = pad + 4;
     const tieude = o.tieude === undefined ? (HEADS[o.loai || 'tinh'] || '') : o.tieude;
     try {
-      if (tieude) { out.push(`<text x="${pad}" y="${y + fs}" font-family="${FONT}" font-size="${fs * 1.15}" font-weight="700" fill="#1a3b66">${esc(tieude)} — Casio fx-880BTG</text>`); y += fs * 2.2; }
+      if (tieude) {
+        // tiêu đề dài: xuống dòng theo bề rộng khung (chữ đậm ~0,6 em mỗi kí tự)
+        const tl = []; let cur = '';
+        (tieude + ' — Casio fx-880BTG').split(' ').forEach((wd) => { if (cur && (cur + ' ' + wd).length > (w - 2 * pad) / (fs * 1.15 * 0.6)) { tl.push(cur); cur = wd; } else cur += (cur ? ' ' : '') + wd; });
+        if (cur) tl.push(cur);
+        tl.forEach((ln, j) => out.push(`<text x="${pad}" y="${y + fs + j * fs * 1.45}" font-family="${FONT}" font-size="${fs * 1.15}" font-weight="700" fill="#1a3b66">${esc(ln)}</text>`));
+        y += fs * 2.2 + (tl.length - 1) * fs * 1.45;
+      }
       const B = buoc(o);
       B.forEach((b, i) => {
         // số thứ tự và lời
@@ -1000,7 +1007,16 @@
       });
       // màn hình
       const kq = ketQua(o);
-      const lh = fs * 1.5, boxH = Math.max(2, kq.dong.length) * lh + fs * 1.4;
+      // dòng màn hình dài hơn bề rộng màn hình: xuống dòng (Consolas ~0,55 em mỗi kí tự)
+      const toiDa = Math.max(12, Math.floor((w - 2 * pad - 20) / (fs * 1.25 * 0.55)));
+      kq.dong = [].concat(...kq.dong.map((d) => {
+        if (d.l.length <= toiDa) return [d];
+        const ra = []; let cur = '';
+        d.l.split(' ').forEach((wd) => { if (cur && (cur + ' ' + wd).length > toiDa) { ra.push(cur); cur = wd; } else cur += (cur ? ' ' : '') + wd; });
+        if (cur) ra.push(cur);
+        return ra.map((l) => Object.assign({}, d, { l }));
+      }));
+      const lh = fs * 1.5, boxH = Math.max(2, kq.dong.length) * lh + fs * 1.4 + (kq.dec ? fs * 1.1 : 0); // dòng "≈ …" riêng ở đáy
       out.push(`<rect x="${pad}" y="${y}" width="${w - 2 * pad}" height="${boxH}" rx="8" fill="#d8e4cf" stroke="#2b2f36" stroke-width="2"/>`);
       out.push(`<text x="${pad + 8}" y="${y + fs * 0.95}" font-family="Consolas, monospace" font-size="${fs * 0.7}" fill="#3a4a3a">${o.goc === 'rad' ? 'RAD' : 'DEG'}  MathI</text>`);
       kq.dong.forEach((d, i) => out.push(`<text x="${d.r ? w - pad - 10 : pad + 10}" y="${y + fs * 1.5 + (i + 0.55) * lh}" text-anchor="${d.r ? 'end' : 'start'}" font-family="Consolas, monospace" font-size="${fs * 1.25}" fill="${kq.loi ? '#a02020' : '#1c261c'}">${esc(d.l)}</text>`));

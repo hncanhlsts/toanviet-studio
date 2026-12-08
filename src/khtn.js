@@ -244,7 +244,7 @@
     if (!parts.length) { if (!errs.length) errs.push('chưa có linh kiện nào'); return; }
     const all = [].concat(...parts.map((p) => [p.a, p.b]));
     const xs = all.map((p) => p[0]), ys = all.map((p) => p[1]);
-    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys), mg = 34;
+    const minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys), mg = 44; // lề đủ cho nhãn linh kiện (cách nét tới ~40)
     const u = Math.min((w - 2 * mg) / Math.max(1, maxx - minx), (h - 2 * mg) / Math.max(1, maxy - miny));
     const ox = (w - (maxx - minx) * u) / 2, oy = (h - (maxy - miny) * u) / 2;
     const X = (p) => [ox + (p[0] - minx) * u, h - oy - (p[1] - miny) * u]; // trục y hướng lên
@@ -296,7 +296,14 @@
     out.push(L(X(-d), cy, X(-d), Y(hv), '#1f4f8f', 2) + arrowHead(X(-d), cy, X(-d), Y(hv), '#1f4f8f', 9));
     labels.push({ x: X(-d), y: cy + 13, tex: tA, size: 14 }, { x: X(-d) - 10, y: Y(hv), tex: tB, size: 14 });
     const B = [X(-d), Y(hv)], I = [cx, Y(hv)], ray = '#c0504d';
-    const toEdge = (p, q) => { const dx = q[0] - p[0], dy = q[1] - p[1]; const t = dx > 0 ? (w - 6 - p[0]) / dx : 9; return [p[0] + dx * t, p[1] + dy * t]; };
+    // kéo tia tới mép phải, nhưng dừng ở mép trên / dưới vùng hình nếu tia dốc ra khỏi khung trước
+    const yLo = 3, yHi = h - bot + 6;
+    const toEdge = (p, q) => {
+      const dx = q[0] - p[0], dy = q[1] - p[1];
+      let t = dx > 0 ? (w - 6 - p[0]) / dx : 9;
+      if (dy < 0) t = Math.min(t, (yLo - p[1]) / dy); else if (dy > 0) t = Math.min(t, (yHi - p[1]) / dy);
+      return [p[0] + dx * t, p[1] + dy * t];
+    };
     const tia = (p, q) => L(p[0], p[1], q[0], q[1], ray, 1.3) + arrowHead(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, ray, 7);
     // tia 1: song song trục chính → ló qua F' (hội tụ) / có đường kéo dài qua F (phân kì)
     out.push(tia(B, I));

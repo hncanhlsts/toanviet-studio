@@ -240,10 +240,22 @@
     const lam = Math.max(8, Math.min(o.w - b.w, o.h - b.h));
     const thu = (k) => { if (o[k] - (k === 'w' ? b.w : b.h) - lam <= 2) return; o[k] = Math.round((k === 'w' ? b.w : b.h) + lam); renderObj(o); let n = 0, c; while ((c = net()) && (c.w < b.w - 0.5 || c.h < b.h - 0.5) && n++ < 60) { o[k] += 4; renderObj(o); } };
     thu('h'); thu('w');
-    if (o.w >= goc.w && o.h >= goc.h) { Object.assign(o, goc); renderObj(o); return false; }
+    let doi = !(o.w >= goc.w && o.h >= goc.h);
+    if (!doi) { Object.assign(o, goc); renderObj(o); }
+    // chữ ghi cạnh dài (vd "cạnh đối" bên trái cạnh thẳng đứng) có thể lòi ra ngoài khung: nới khung đều hai bên tới khi gọn
+    for (let n = 0; n < 12; n++) {
+      const c = net(); if (!c) break;
+      const ra = Math.max(0, o.x - c.x, c.x + c.w - (o.x + o.w)), rd = Math.max(0, o.y - c.y, c.y + c.h - (o.y + o.h));
+      if (ra <= 1 && rd <= 1) break;
+      if (ra > 1) o.w += Math.ceil(ra) * 2 + 4;
+      if (rd > 1) o.h += Math.ceil(rd) * 2 + 4;
+      renderObj(o); doi = true;
+    }
+    if (!doi) return false;
     // dời khung để nét vẽ đứng yên trên trang
     const c = net();
-    if (c) { o.x = Math.round(o.x + b.x - c.x); o.y = Math.round(o.y + b.y - c.y); renderObj(o); }
+    // (khung đã nới rộng thì có thể lấn ra ngoài mép trái / trên của trang: giữ khung trong trang)
+    if (c) { o.x = Math.max(0, Math.round(o.x + b.x - c.x)); o.y = Math.max(0, Math.round(o.y + b.y - c.y)); renderObj(o); }
     return true;
   }
   function renderObj(o) {

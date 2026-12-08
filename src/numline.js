@@ -232,6 +232,7 @@
     const x0 = lw + 10, x1 = w - 8, xe = x1 - 12;
     const X = (v) => (v === -Infinity ? x0 : v === Infinity ? xe : x0 + (v - lo) / (hi - lo) * (xe - x0));
     const rowH = h / nr;
+    const lechPS = nr > 1 && /\d\s*\/\s*\d/.test(String(o.sets || '').split('\n').filter((t) => t.trim()).pop() || '') ? 8 : 0;
     let hid = 0;
     const hatch = (xa, xb, y, c) => {
       xa = Math.max(xa, x0); xb = Math.min(xb, xe);
@@ -273,7 +274,8 @@
     };
 
     for (let ri = 0; ri < nr; ri++) {
-      const y = r1(rowH * ri + rowH * (ri === 0 && pts.length ? 0.6 : 0.5)), row = rows[ri];
+      // hàng cuối có đầu mút phân số (nhãn 3/4 cao gấp đôi dưới trục): dời các trục lên 8 để nhãn không lòi khỏi khung
+      const y = r1(rowH * ri + rowH * (ri === 0 && pts.length ? 0.6 : 0.5) - lechPS), row = rows[ri];
       svg.push(`<line x1="${x0}" y1="${y}" x2="${x1 - 2}" y2="${y}" stroke="${col}" stroke-width="1.4"/><path d="M${x1},${y}L${x1 - 11},${y - 4.5}L${x1 - 8},${y}L${x1 - 11},${y + 4.5}Z" fill="${col}"/>`);
       if (o.xname) labels.push({ x: x1 - 4, y: y + 16, tex: o.xname, size: 15, color: col });
       const done = [];
@@ -447,7 +449,8 @@
   }
 
   // ---------- Mẫu ----------
-  const rowsH = (sets, extra) => Math.max(1, String(sets).split('\n').filter((t) => t.trim()).length) * 62 + (extra || 8);
+  // đầu mút hàng cuối là phân số (3/4): nhãn dưới trục cao gấp đôi, chừa thêm chỗ
+  const rowsH = (sets, extra) => { const r = String(sets).split('\n').filter((t) => t.trim()); return Math.max(1, r.length) * 62 + (extra || (/\d\s*\/\s*\d/.test(r[r.length - 1] || '') ? 20 : 8)); };
   const LINE = (sets, more) => Object.assign({ sets, points: '', ticks: false, nums: true, zero: true, rowLabels: false, colorful: false, style: 'hatch', plabel: 'ten', step: 1, sub: 1, xmin: '', xmax: '', w: 480, h: rowsH(sets) }, more);
   const KINDS = {
     tiaso: ['Tia số (lớp 1 – 5)', { sets: '', points: 'A = 30\nB = 70', ticks: true, zero: true, plabel: 'ten', step: 10, sub: 1, xmin: '0', xmax: '105', w: 560, h: 80 }],

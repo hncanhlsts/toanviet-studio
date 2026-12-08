@@ -48,7 +48,8 @@ const FONT = 'Arial, Helvetica, sans-serif';
     const hasRight = dang === 'tongti' || dang === 'tonghieu';
     const x0 = lw, right = hasRight ? Math.max(64, String(o.tong || '?').length * s * 0.56 + 34) : 16;
     const span = w - x0 - right;
-    const y1 = top + (h - top) * 0.38, y2 = top + (h - top) * 0.7;
+    // dòng dưới: chừa chỗ cho ngoặc và chữ hỏi bên dưới (y2 + 26 + 0,8 s, cộng phần chân chữ) trong khung
+    const y1 = top + (h - top) * 0.38, y2 = Math.max(y1 + 24, Math.min(top + (h - top) * 0.7, h - 26 - s * 1.1));
     const tick = (x, y, hh) => L(x, y - hh, x, y + hh, col, 1.1);
     const seg = (xa, xb, parts, y) => { let g = L(xa, y, xb, y, col, 1.3) + tick(xa, y, 6) + tick(xb, y, 6); for (let k = 1; k < parts; k++) g += tick(xa + (xb - xa) * k / parts, y, 4.5); return g; };
     const lab = (x, y, t, a) => T(x, y, t, { s, a: a || 'middle', c: col });
@@ -530,7 +531,8 @@ const FONT = 'Arial, Helvetica, sans-serif';
   // ---------- 19. Thước đo góc: tâm thước trùng đỉnh góc, vạch 0 của thang ngoài nằm trên cạnh OB ----------
   function thuocdo(o, w, h, out) {
     const deg = Math.max(0, Math.min(180, num(o.goc) || 60));
-    const r = Math.min(w / 2 - 30, h - 40), cx = w / 2, cy = h - 24;
+    // chừa chỗ cho tên điểm: cạnh ngang dài 1,12 r + tên ở bên phải; tên trên cạnh kia ở 1,2 r
+    const r = Math.min((w / 2 - 24) / 1.12, (h - 38) / 1.2), cx = w / 2, cy = h - 24;
     const B = '#2f6fb7';
     const pt = (d, k) => [cx + Math.cos(d * Math.PI / 180) * r * k, cy - Math.sin(d * Math.PI / 180) * r * k];
     out.push(P(`M${r1(cx - r)},${r1(cy)} A${r1(r)},${r1(r)} 0 0 1 ${r1(cx + r)},${r1(cy)} Z`, 'rgba(207,227,247,.55)', B, 1.4));
@@ -547,7 +549,7 @@ const FONT = 'Arial, Helvetica, sans-serif';
     const [ax, ay] = pt(deg, 1.12);
     out.push(L(cx, cy, cx + r * 1.12, cy, '#111', 2), L(cx, cy, ax, ay, '#111', 2));
     out.push(C(cx, cy, 3, '#111', 'none', 0), T(cx, cy + 18, o.dinh || 'O', { s: 16, i: true }));
-    const nm = String(o.ten || 'B A').split(/[,s]+/);
+    const nm = String(o.ten || 'B A').split(/[,\s]+/);
     if (nm[0]) out.push(T(cx + r * 1.12 + 4, cy - 6, nm[0], { s: 16, i: true, a: 'start' }));
     if (nm[1]) { const [lx, ly] = pt(deg, 1.2); out.push(T(lx, ly + 5, nm[1], { s: 16, i: true })); }
   }
