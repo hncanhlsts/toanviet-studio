@@ -115,7 +115,8 @@
     const d1 = 'z = ' + tong + ' + ' + fmt(R.b).replace(/^(−.*)$/, '($1)') + ' = ' + fmt(R.z);
     const d2 = (HAM[o.ham] || HAM.buoc) + '   ⇒   y = ' + fmt(R.y);
     P.push(tx(0, H0 + 30, d1, { fs: 16 }), tx(0, H0 + 58, d2, { fs: 16, b: true }));
-    khung(out, Math.max(OX + 50, tw(d1, 16), tw(d2, 16)) + 20, H0 + 120, w, h, ['<g transform="translate(10,96)">', ...P, '</g>']);
+    // nhãn b cao nhất ở cy − 90 (cy ≥ 100); dòng d2 thấp nhất ở H0 + 64
+    khung(out, Math.max(OX + 50, tw(d1, 16), tw(d2, 16)) + 20, H0 + 84, w, h, ['<g transform="translate(10,16)">', ...P, '</g>']);
   }
 
   // ======================= MẠNG NƠ-RON =======================

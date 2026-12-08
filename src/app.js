@@ -1550,9 +1550,22 @@
     // biểu đồ, sơ đồ theo môn (src/khtn.js, src/tinhoc.js): Toán — thống kê, xác suất; Lí, Hoá, Sinh, Tin — sơ đồ của môn
     const kk = $('#khKind'), mk = m === 'tieuhoc' ? '' : M.kyhieu ? m : 'toan';
     if (kk && (window.KhoaHoc || window.TinHoc)) {
-      const srcGroups = (m === 'tin' && window.TinHoc) ? TinHoc.GROUPS : (window.KhoaHoc ? KhoaHoc.GROUPS.filter((g) => g[1] === mk) : []);
-      kk.replaceChildren(...srcGroups.map((g) => { const og = document.createElement('optgroup'); og.label = g[0]; for (const k in g[2]) { const op = document.createElement('option'); op.value = k; op.textContent = g[2][k][0]; og.appendChild(op); } return og; }));
-      $('#khLbl').textContent = M.kyhieu ? M.ten : 'Thống kê';
+      const tin = m === 'tin' && window.TinHoc;
+      if (tin) {
+        // Tin học nhiều mẫu: chọn chủ đề trước (ô Chủ đề), ô Mẫu chỉ liệt kê mẫu của chủ đề đó
+        const tn = $('#tinNhom');
+        if (!tn.options.length) {
+          tn.replaceChildren(...TinHoc.GROUPS.map((g, i) => { const op = document.createElement('option'); op.value = i; op.textContent = g[0]; return op; }));
+          let luu = 0; try { luu = +localStorage.getItem('tvs-tin-nhom') || 0; } catch (e) { /* bỏ qua */ }
+          tn.value = luu < TinHoc.GROUPS.length ? luu : 0;
+          tn.onchange = () => { try { localStorage.setItem('tvs-tin-nhom', tn.value); } catch (e) { /* bỏ qua */ } dienMauTin(); };
+        }
+        dienMauTin();
+      } else {
+        const srcGroups = window.KhoaHoc ? KhoaHoc.GROUPS.filter((g) => g[1] === mk) : [];
+        kk.replaceChildren(...srcGroups.map((g) => { const og = document.createElement('optgroup'); og.label = g[0]; for (const k in g[2]) { const op = document.createElement('option'); op.value = k; op.textContent = g[2][k][0]; og.appendChild(op); } return og; }));
+      }
+      $('#khLbl').textContent = tin ? 'Mẫu' : M.kyhieu ? M.ten : 'Thống kê';
       $('#gMonLbl').textContent = M.kyhieu ? 'Sơ đồ, đối tượng ' + M.ten : 'Thống kê – xác suất';
     }
     const lb = $('#gHinhLbl'); if (lb) lb.textContent = M.kyhieu ? 'Ký hiệu ' + M.ten : 'Hình học và ký hiệu Lí – Hoá – Sinh';
@@ -1561,6 +1574,12 @@
     const b = $('#modeBadge'); if (b && b.value !== m) b.value = m;
     try { localStorage.setItem('tvs-mon', m); localStorage.removeItem('tvs-tieuhoc'); } catch (e) { /* bỏ qua */ }
     if (!quiet) msg(M.loi);
+  }
+  // ô Mẫu của Tin học: các mẫu thuộc chủ đề đang chọn ở ô Chủ đề
+  function dienMauTin() {
+    const g = TinHoc.GROUPS[+$('#tinNhom').value] || TinHoc.GROUPS[0];
+    $('#khKind').replaceChildren(...Object.keys(g[2]).map((k) => { const op = document.createElement('option'); op.value = k; op.textContent = g[2][k][0]; return op; }));
+    fitRibbon();
   }
   const setTieuHoc = (on, quiet) => setMon(on ? 'tieuhoc' : 'toan', quiet);
   // Giao diện cơ bản: chỉ các nút hay dùng (các nút class "nc" ẩn đi), cho thầy cô mới làm quen
@@ -1614,15 +1633,6 @@
         commit();
       }
     },
-    'ins-tin-code': () => { insert('tinhoc', 'codePython'); commit(); },
-    'ins-tin-flow': () => { insert('tinhoc', 'flowMau'); commit(); },
-    'ins-tin-scratch': () => { insert('tinhoc', 'scratchMau'); commit(); },
-    'ins-tin-hedem': () => { insert('tinhoc', 'heDemChia'); commit(); },
-    'ins-tin-logic': () => { insert('tinhoc', 'chanTri'); commit(); },
-    'ins-tin-sheet': () => { insert('tinhoc', 'bangTinh'); commit(); },
-    'ins-tin-algo': () => { insert('tinhoc', 'ttNoiBot'); commit(); },
-    'ins-tin-ai': () => { insert('tinhoc', 'aiMangNoron'); commit(); },
-    'ins-tin-dl': () => { insert('tinhoc', 'dlMoTa'); commit(); },
     'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; insert('soanbai', v); commit(); },
     'ins-sb-khainiem': () => { insert('soanbai', 'khainiem'); commit(); },
     'ins-sb-dinhly': () => { insert('soanbai', 'dinhly'); commit(); },
