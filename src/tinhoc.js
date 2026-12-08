@@ -935,6 +935,7 @@
       if (ve === 'code') renderCode(o, w, h, out, errs);
       else if (ve === 'flow') renderFlow(o, w, h, out, errs);
       else if (ve === 'scratch') renderScratch(o, w, h, out, errs);
+      else if (EXT[ve]) EXT[ve](o, w, h, out, errs);
       else errs.push(`Không rõ loại hình Tin học "${ve}"`);
     } catch (e) {
       errs.push(e.message || String(e));
@@ -999,10 +1000,28 @@
     scratch: 'Dựng các khối lệnh ghép Scratch 3 dạng vector sắc nét. Hỗ trợ cả câu lệnh tiếng Anh (when flag clicked, repeat, move...) và tiếng Việt SGK (khi bấm vào cờ xanh, lặp lại, di chuyển...).'
   };
 
-  const fieldUse = (o, key) => true;
-  const fieldLabel = (o, key, label) => label;
+  // các loại hình bổ sung (src/tinhoc2.js) đăng ký vào đây: cách vẽ, nhóm mẫu, ô thuộc tính, lời nhắc
+  const EXT = {}, USE = {}, LABEL = {}, NUT = {};
+  const fieldUse = (o, key) => (USE[o.ve] ? USE[o.ve](o, key) : true);
+  const fieldLabel = (o, key, label) => (LABEL[o.ve] ? LABEL[o.ve](o, key, label) : label);
+  // nút bấm thêm ở bảng thuộc tính (vd ◀ ▶ chạy thuật toán từng bước): [[nhãn, hàm(o)], …]
+  const nut = (o) => (NUT[o.ve] ? NUT[o.ve](o) : []);
+  function dangKy(d) {
+    Object.assign(EXT, d.ve || {});
+    Object.assign(FIELDS, d.fields || {});
+    Object.assign(HELP, d.help || {});
+    Object.assign(USE, d.use || {});
+    Object.assign(LABEL, d.label || {});
+    Object.assign(NUT, d.nut || {});
+    (d.groups || []).forEach((g) => {
+      GROUPS.push(g);
+      for (const k in g[2]) { KINDS[k] = g[2][k]; MON[k] = g[1]; }
+    });
+  }
 
   const api = {
+    dangKy,
+    nut,
     render,
     renderCode,
     renderFlow,

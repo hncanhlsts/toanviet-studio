@@ -1422,7 +1422,7 @@
       for (const k in MH.KINDS) if (o.type === 'minhhoa' || o.type === 'soanbai' || MH.MON[k] === MH.MON[o.kind]) kinds[k] = MH.KINDS[k][0];
       add(field('kind', 'Mẫu (chọn lại sẽ thay nội dung bên dưới)', 'sel', kinds));
       (MH.FIELDS[o.ve] || []).filter((f) => MH.fieldUse(o, f[0])).forEach((f) => {
-        const el = add(field(f[0], MH.fieldLabel(o, f[0], f[1]), f[2] === 'area' ? 'area' : f[2] || 'text', f[2] === 'area' ? { rows: (o.ve === 'machdien' || o.ve === 'code' || o.ve === 'flow' || o.ve === 'scratch') ? 8 : (o.ve === 'badge' ? 4 : 5) } : f[3]));
+        const el = add(field(f[0], MH.fieldLabel(o, f[0], f[1]), f[2] === 'area' ? 'area' : f[2] || 'text', f[2] === 'area' ? { rows: (o.ve === 'machdien' || o.ve === 'code' || o.ve === 'flow' || o.ve === 'scratch' || o.ve === 'bangtinh' || o.ve === 'quanhe') ? 8 : o.ve === 'thuattoan' ? 6 : (o.ve === 'badge' ? 4 : 5) } : f[3]));
         if (f[2] === 'sel') el.querySelector('select').addEventListener('change', () => buildProps());
         const ta = el.querySelector('textarea');
         if (ta && o.type === 'soanbai') {
@@ -1446,6 +1446,13 @@
       });
       if (o.type === 'soanbai' && o.kieu === 'box') {
         btn('📝 Soạn nội dung (hoặc nhấp đúp trên hình)', () => editSoanBai(o), true);
+      }
+      // nút bấm riêng của loại hình (Tin học: ◀ ▶ xem thuật toán từng bước, đổi 0 / 1 ở đầu vào mạch logic)
+      const nuts = MH.nut ? MH.nut(o) : [];
+      if (nuts.length) {
+        const r = mk('div', 'row nutrow');
+        nuts.forEach(([t, title, fn]) => { const b = mk('button', '', ''); b.textContent = t; b.title = title; b.onclick = () => { fn(); renderObj(o); commit(); buildProps(); }; r.appendChild(b); });
+        add(r);
       }
       if (MH.HELP[o.ve]) help(MH.HELP[o.ve]);
       if (o.type === 'minhhoa') add(field('color', 'Màu chữ, màu nét', 'color'));
@@ -1523,7 +1530,7 @@
     li: { ten: 'Vật lí', the: 'Đơn vị đo', kyhieu: 'Vật lí', loi: 'Môn Vật lí: ký hiệu mạch điện, quang học, cơ học; đồ thị; bảng đơn vị đo trong hộp công thức' },
     hoa: { ten: 'Hoá học', the: 'Mũi tên & Hoá học', kyhieu: 'Hoá học', loi: 'Môn Hoá học: dụng cụ thí nghiệm, vòng benzen, ô lượng tử; mũi tên phản ứng trong hộp công thức' },
     sinh: { ten: 'Sinh học', the: 'Cơ bản', kyhieu: 'Sinh học', loi: 'Môn Sinh học: ký hiệu phả hệ, nhiễm sắc thể, ADN' },
-    tin: { ten: 'Tin học', the: 'Cơ bản', kyhieu: 'Tin học', loi: 'Môn Tin học: mã nguồn, sơ đồ khối thuật toán, khối lệnh Scratch' },
+    tin: { ten: 'Tin học', the: 'Cơ bản', kyhieu: 'Tin học', loi: 'Môn Tin học: mã nguồn, sơ đồ khối, Scratch, hệ đếm, logic, bảng tính, thuật toán từng bước, CSDL, mạng máy tính' },
   };
   let monHien = 'toan', symGroups = null;
   function setMon(m, quiet) {
@@ -1610,6 +1617,10 @@
     'ins-tin-code': () => { insert('tinhoc', 'codePython'); commit(); },
     'ins-tin-flow': () => { insert('tinhoc', 'flowMau'); commit(); },
     'ins-tin-scratch': () => { insert('tinhoc', 'scratchMau'); commit(); },
+    'ins-tin-hedem': () => { insert('tinhoc', 'heDemChia'); commit(); },
+    'ins-tin-logic': () => { insert('tinhoc', 'chanTri'); commit(); },
+    'ins-tin-sheet': () => { insert('tinhoc', 'bangTinh'); commit(); },
+    'ins-tin-algo': () => { insert('tinhoc', 'ttNoiBot'); commit(); },
     'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; insert('soanbai', v); commit(); },
     'ins-sb-khainiem': () => { insert('soanbai', 'khainiem'); commit(); },
     'ins-sb-dinhly': () => { insert('soanbai', 'dinhly'); commit(); },

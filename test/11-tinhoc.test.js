@@ -91,3 +91,77 @@ thu('ký hiệu SGK Tin học: đầy đủ các nhóm thiết bị mạng, cổ
   });
   dung(allKinds.includes('pc') && allKinds.includes('router') && allKinds.includes('gate_and') && allKinds.includes('linked_node'), 'đầy đủ các ký hiệu tiêu biểu');
 });
+
+nhom('Tin học bổ sung: hệ đếm, logic, bảng tính, thuật toán, CSDL, mạng (tinhoc2.js)');
+thu('hệ đếm: chia liên tiếp, khai triển, nhóm bit, cộng trừ nhị phân', () => {
+  bang(TinHoc.heDem({ kieu: 'chia', n: '25', b: 2 }).kq, '11001');
+  bang(TinHoc.heDem({ kieu: 'chia', n: '255', b: 16 }).kq, 'FF');
+  bang(TinHoc.heDem({ kieu: 'khai', n: '1011', b: 2 }).kq, '11');
+  bang(TinHoc.heDem({ kieu: 'khai', n: '1F', b: 16 }).kq, '31');
+  bang(TinHoc.heDem({ kieu: 'nhom', n: '11010110', b: 16 }).kq, 'D6');
+  bang(TinHoc.heDem({ kieu: 'nhom', n: '11010110', b: 8 }).kq, '326');
+  bang(TinHoc.heDem({ kieu: 'cong', a2: '1011', b2: '0110' }).kq, '10001');
+  bang(TinHoc.heDem({ kieu: 'tru', a2: '1100', b2: '0101' }).kq, '111');
+  const r = TinHoc.render({ ve: 'hedem', kieu: 'khai', n: '102', b: 2 }, 300, 100);
+  dung(r.errors.length && /không phải số hệ 2/.test(r.errors[0]), 'báo lỗi chữ số sai: ' + r.errors.join(';'));
+});
+thu('bảng chân trị và mạch logic', () => {
+  const t = TinHoc.truthRows('(A ∧ B) ∨ ¬C', false);
+  bang(t.rows.length, 9);
+  bang(t.rows[0].join('|'), 'A|B|C|(A ∧ B) ∨ ¬C');
+  bang(t.rows.slice(1).map((r) => r[3]).join(''), '10101011');
+  bang(TinHoc.truthRows('A and not B', true).rows[0].length, 4);
+  bang(TinHoc.truthRows("A·B + A'", false).rows.slice(1).map((r) => r[2]).join(''), '1101');
+  bang(TinHoc.truthRows('A -> B', false).rows.slice(1).map((r) => r[2]).join(''), '1101');
+  const g = TinHoc.render({ ve: 'logic', expr: 'A xor B', vals: 'A=1, B=0' }, 400, 200);
+  dung(!g.errors.length && /XOR/.test(g.svg) && /#e53935/.test(g.svg), 'mạch XOR có dây có điện');
+  const n = TinHoc.nut({ ve: 'logic', expr: 'A ∧ B', vals: 'A=1' });
+  bang(n.map((x) => x[0]).join(','), 'A = 1,B = 0');
+  const o = { ve: 'logic', expr: 'A ∧ B', vals: 'A=1' };
+  TinHoc.nut(o)[1][2]();
+  bang(o.vals, 'A=1, B=1');
+});
+thu('bảng tính: công thức, hàm, dấu ; kiểu Excel tiếng Việt, lỗi', () => {
+  const sh = TinHoc.sheetParse('8 | 9 | =ROUND((A1+B1*2)/3;1) | =IF(C1>=8;"Giỏi";"Khá")\n6,5 | 7 | =SUM(A1:B2) | =COUNTIF(A1:B2;">7")\n=A1/0 | =C9+ | =AVERAGE(A1:A2) | =VLOOKUP(6,5;A1:B2;2;0)');
+  const v = (a) => TinHoc.shFmt(TinHoc.shValue(sh, a));
+  bang(v('C1'), '8,7');
+  bang(v('D1'), 'Giỏi');
+  bang(v('C2'), '30,5');
+  bang(v('D2'), '2');
+  bang(v('A3'), '#DIV/0!');
+  bang(v('B3'), '#VALUE!');
+  bang(v('C3'), '7,25');
+  bang(v('D3'), '7');
+  const r = TinHoc.render({ ve: 'bangtinh', data: 'a | =1+2', chon: 'B1', showF: true }, 300, 100);
+  dung(!r.errors.length && /=1\+2/.test(r.svg), 'hiện công thức');
+});
+thu('thuật toán từng bước: sắp xếp, tìm kiếm, cấu trúc dữ liệu, đồ thị', () => {
+  ['bubble', 'selection', 'insertion', 'quick'].forEach((k) => {
+    const S = TinHoc.algoSteps({ kieu: k, data: '29 10 14 37 13 5 22' });
+    bang(S[S.length - 1].arr.join(' '), '5 10 13 14 22 29 37', k);
+  });
+  const b = TinHoc.algoSteps({ kieu: 'binary', data: '29 10 14 37 13 5 22', target: '13' });
+  dung(/Tìm thấy 13 ở vị trí 2/.test(b[b.length - 1].msg), b[b.length - 1].msg);
+  const st = TinHoc.algoSteps({ kieu: 'stack', ops: 'push 5\npush 8\npop' });
+  bang(st[st.length - 1].list.join(','), '5');
+  const q = TinHoc.algoSteps({ kieu: 'queue', ops: 'enqueue 5\nenqueue 8\ndequeue' });
+  bang(q[q.length - 1].list.join(','), '8');
+  const bfs = TinHoc.algoSteps({ kieu: 'bfs', edges: 'A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3', start: 'A' });
+  dung(/A → B → C → D → E → F/.test(bfs[bfs.length - 1].msg), bfs[bfs.length - 1].msg);
+  const dj = TinHoc.algoSteps({ kieu: 'dijkstra', edges: 'A B 4\nA C 2\nB C 1\nB D 5\nC D 8\nC E 10\nD E 2\nD F 6\nE F 3', start: 'A' });
+  dung(/B = 3, C = 2, D = 8, E = 10, F = 13/.test(dj[dj.length - 1].msg), dj[dj.length - 1].msg);
+  const o = Object.assign({}, TinHoc.KINDS.ttNoiBot[1]);
+  TinHoc.nut(o)[3][2]();
+  bang(o.st, TinHoc.algoSteps(o).length - 1);
+  TinHoc.nut(o)[0][2]();
+  bang(o.st, 0);
+});
+thu('sơ đồ quan hệ: đọc CREATE TABLE, khoá chính, khoá ngoài', () => {
+  const t = TinHoc.parseSchema(TinHoc.KINDS.quanHe[1].schema);
+  bang(t.map((x) => x.t).join(','), 'Lop,HocSinh,MonHoc,Diem');
+  dung(t[1].cols.find((c) => c.n === 'MaHS').pk, 'MaHS là khoá chính');
+  bang(t[1].fk[0].to, 'Lop');
+  bang(t[3].cols.filter((c) => c.pk).length, 2);
+  const t2 = TinHoc.parseSchema('CREATE TABLE A (x INT, y VARCHAR(20), FOREIGN KEY (y) REFERENCES B(z));');
+  bang(t2[0].fk[0].from + '>' + t2[0].fk[0].to + '.' + t2[0].fk[0].col, 'y>B.z');
+});
