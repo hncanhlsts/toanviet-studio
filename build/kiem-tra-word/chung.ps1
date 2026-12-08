@@ -31,9 +31,12 @@ function InWord($file, [scriptblock]$sb, $more = @(), [int]$sec = 120) {
 function CloseWord($file) { InWord $file { param($d) $a = $d.Application; $d.Close(0); if ($a.Documents.Count -eq 0) { $a.Quit(0) } } | Out-Null }
 function OpenWord($file) { $p = Start-Process $WW -ArgumentList '/n', '/q', "`"$file`"" -PassThru; Start-Sleep 9; $p }
 function StopWord($p) { Start-Sleep 2; if ($p -and -not $p.HasExited) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } }
-# gọi đúng mã cầu nối Office của phần mềm
+# gọi đúng mã cầu nối Office của phần mềm, bằng Windows PowerShell 5.1 như phần mềm (main.js gọi powershell.exe).
+# Mở phép thử từ PowerShell 7 mà không ép 5.1 thì cầu nối chạy trên .NET mới — không có Marshal.GetActiveObject,
+# nên không thấy được phiên Word ngầm và báo ERR:NOAPP sai.
+$PS51 = @{}; if ($PSVersionTable.PSEdition -eq 'Core') { $PS51 = @{ PSVersion = '5.1' } }
 function Bridge([hashtable]$envs, [int]$sec = 300) {
-  $j = Start-Job { param($dir, $envs) foreach ($k in $envs.Keys) { Set-Item ('env:' + $k) $envs[$k] }; & (Join-Path $dir 'bridge.ps1') } -ArgumentList $dir, $envs
+  $j = Start-Job @PS51 { param($dir, $envs) foreach ($k in $envs.Keys) { Set-Item ('env:' + $k) $envs[$k] }; & (Join-Path $dir 'bridge.ps1') } -ArgumentList $dir, $envs
   if (Wait-Job $j -Timeout $sec) { (Receive-Job $j) -join ' ' } else { "(cầu nối không trả lời sau $sec giây)"; Stop-Job $j }
   Remove-Job $j -Force
 }
