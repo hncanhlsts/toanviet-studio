@@ -1582,7 +1582,7 @@
     }
     const lb = $('#gHinhLbl'); if (lb) lb.textContent = M.kyhieu ? 'Ký hiệu ' + M.ten : 'Hình học và ký hiệu Lí – Hoá – Sinh';
     fitRibbon(); // danh sách mới làm đổi bề rộng các nhóm: thu gọn lại thanh công cụ
-    const ld = document.querySelector('.g-dai > span'); if (ld) ld.textContent = m === 'li' ? 'Đồ thị' : 'Đại số & Giải tích';
+    const ld = document.querySelector('.g-dai > span'); if (ld) { ld.textContent = m === 'li' ? 'Đồ thị' : 'Đại số & Giải tích'; ld.dataset.ngan = m === 'li' ? 'Đồ thị' : 'Đại số'; }
     const b = $('#modeBadge'); if (b && b.value !== m) b.value = m;
     try { localStorage.setItem('tvs-mon', m); localStorage.removeItem('tvs-tieuhoc'); } catch (e) { /* bỏ qua */ }
     if (!quiet) msg(M.loi);
@@ -1791,12 +1791,13 @@
     const ORDER = ['Sắp xếp', 'Xuất sang Word / in ấn', 'Word / PowerPoint', 'Tệp', 'Hình vẽ', 'Sơ đồ', 'Soạn bài (SGK)', 'Đại số & Giải tích', 'Soạn thảo', 'Biểu đồ, sơ đồ theo môn', 'Hình học và ký hiệu Lí – Hoá – Sinh', 'Tiểu học (lớp 1–5)'];
     const seq = ORDER.map((t) => grps.find((g) => lbl(g) === t)).filter(Boolean);
     const wraps = () => { const vis = grps.filter((g) => g.offsetParent !== null); return vis.length > 1 && vis.some((g) => g.offsetTop > vis[0].offsetTop + 4); };
-    rb.classList.remove('gon', 'hep', 'cuon'); grps.forEach((g) => g.classList.remove('ic'));
+    rb.classList.remove('gon', 'hep', 'chat', 'cuon'); grps.forEach((g) => g.classList.remove('ic'));
     if (!wraps()) return;
     rb.classList.add('gon');
     for (const g of seq) { if (!wraps()) break; g.classList.add('ic'); }
     // cửa sổ rất hẹp: thu hẹp các ô chọn hình; vẫn chưa đủ thì giữ một hàng, cuộn ngang
     if (wraps()) rb.classList.add('hep');
+    if (wraps()) rb.classList.add('chat'); // laptop: bỏ nhãn trước ô chọn, tên nhóm ngắn (styles.css)
     if (wraps()) rb.classList.add('cuon');
   }
   let fitT = 0;

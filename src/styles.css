@@ -421,6 +421,17 @@ body.capturing dialog::backdrop { display: none !important; background: transpar
 #ribbon.gon .stack select { width: 160px; max-width: 160px; }
 #ribbon.hep .stack select { width: 120px; max-width: 120px; }
 #ribbon.hep .stack label, #ribbon.hep .stack > div > span { font-size: 11px; }
+/* màn hình laptop (1280 – 1366): bỏ nhãn trước ô chọn (nội dung ô chọn đã nói rõ, nhãn thành chú thích khi rê chuột),
+   một nút Kịch bản dạng biểu tượng, nút Soạn bài nhỏ, tên nhóm rút gọn — để khỏi phải cuộn ngang */
+#ribbon.chat .stack label { display: none; }
+#ribbon.chat .stack select { width: 118px; max-width: 118px; }
+#ribbon.chat .grp { padding: 0 2px; }
+#ribbon.chat .r-hinh + .r-hinh [data-cmd="ins-kichban"] { display: none; }
+#ribbon.chat .stack [data-cmd="ins-kichban"] { font-size: 0 !important; padding: 0 6px !important; }
+#ribbon.chat .stack [data-cmd="ins-kichban"]::before { content: '✎'; font-size: 13px; }
+#ribbon.chat .g-soanbai .btns button { min-width: 0; padding: 1px 4px; font-size: 11px; }
+#ribbon.chat .grp > span[data-ngan] { font-size: 0; }
+#ribbon.chat .grp > span[data-ngan]::after { content: attr(data-ngan); font-size: 11px; }
 #ribbon.cuon { flex-wrap: nowrap; overflow-x: auto; }
 #ribbon.cuon > .grp { flex-shrink: 0; }
 #ribbon .grp.ic .btns { display: grid; grid-auto-flow: column; grid-template-rows: 25px 25px; gap: 0 1px; }
