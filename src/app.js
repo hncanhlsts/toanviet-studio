@@ -512,6 +512,24 @@
     e.preventDefault(); e.stopPropagation();
     fIns(t, true);
   }, true);
+  // Bấm chuột vào ô trống ▢ trong dấu mũ góc / cung (\widehat, \overarc): MathLive đặt con trỏ ra SAU dấu mũ chứ không vào ô,
+  // nên chữ gõ rơi ra ngoài (và bấm nút góc lần nữa ra hai dấu mũ cạnh nhau). Sau cú bấm, nếu điểm bấm nằm trong một ô ▢
+  // chưa được chọn thì nhảy lần lượt qua các ô trống tới đúng ô đó.
+  const oTrong = () => [...mf.shadowRoot.querySelectorAll('span')].filter((s) => !s.children.length && s.textContent === '▢');
+  mf.addEventListener('click', async (e) => {
+    const hit = (el) => { const r = el.getBoundingClientRect(); return e.clientX >= r.left - 3 && e.clientX <= r.right + 3 && e.clientY >= r.top - 3 && e.clientY <= r.bottom + 3; };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0)));
+    await frame();
+    if (!oTrong().some(hit)) return;
+    if (oTrong().some((b) => b.classList.contains('ML__selected') && hit(b))) return; // MathLive đã chọn đúng ô
+    // vị trí các ô trống trong công thức (mỗi ô là một phần tử \placeholder chiếm một vị trí), chọn lần lượt tới khi đúng ô vừa bấm
+    const cho = [];
+    for (let k = 0; k < mf.lastOffset; k++) { try { if (/^\\placeholder/.test(mf.getValue(k, k + 1, 'latex'))) cho.push(k); } catch (err) { /* bỏ qua */ } }
+    for (const k of cho) {
+      mf.selection = { ranges: [[k, k + 1]] }; await frame();
+      if (oTrong().some((b) => b.classList.contains('ML__selected') && hit(b))) return;
+    }
+  });
   mf.addEventListener('mode-change', () => setTimeout(syncTM, 0));
   mf.addEventListener('selection-change', syncTM);
   // Bắt phím ở tầng cửa sổ (pha bắt sự kiện), trước khi MathLive nhận: MathLive xử lý phím thật trước mọi bộ xử lý gắn trên
