@@ -615,14 +615,30 @@
     '\\vec{#?}': 'Vectơ (nét ngắn)',
     '\\overline{#?}': 'Đoạn thẳng / Gạch trên',
   };
+  // Thẻ "Hay dùng" (ti = -1): nút nào thầy bấm nhiều nhất tự lên đây; bấm chuột phải vào một nút để ghim / bỏ ghim (nút ghim luôn ở đầu)
+  const HD_KEY = 'tvs-hay-dung', HD_MAX = 40;
+  const hdDoc = () => { try { const d = JSON.parse(localStorage.getItem(HD_KEY) || '{}'); return { dem: d.dem || {}, ghim: d.ghim || {} }; } catch (e) { return { dem: {}, ghim: {} }; } };
+  const hdLuu = (d) => { try { localStorage.setItem(HD_KEY, JSON.stringify(d)); } catch (e) { /* không có bộ nhớ */ } };
+  const hdGhi = (code, shown) => { const d = hdDoc(); const o = d.dem[code] || { n: 0 }; d.dem[code] = { n: o.n + 1, t: Date.now(), s: shown }; const ks = Object.keys(d.dem); if (ks.length > 300) ks.sort((a, b) => d.dem[a].n - d.dem[b].n || d.dem[a].t - d.dem[b].t).slice(0, ks.length - 300).forEach((k) => { if (!d.ghim[k]) delete d.dem[k]; }); hdLuu(d); };
   function showTab(ti) {
     fTab = ti;
     const tabs = $('#tabs'), pal = $('#palette');
-    [...tabs.children].forEach((b, i) => b.classList.toggle('on', i === ti));
+    [...tabs.children].forEach((b) => b.classList.toggle('on', +b.dataset.ti === ti));
     pal.innerHTML = '';
-    const tab = PALETTE[ti];
+    const hd = ti < 0;
+    const tab = hd ? { name: 'Hay dùng', items: [] } : PALETTE[ti];
     let items = tab.items;
-    if (tab.grades) {
+    const D = hd ? hdDoc() : null;
+    if (hd) {
+      const ks = Object.keys(D.dem), gh = Object.keys(D.ghim).filter((k) => D.ghim[k]);
+      const khac = ks.filter((k) => !D.ghim[k]).sort((a, b) => D.dem[b].n - D.dem[a].n || D.dem[b].t - D.dem[a].t);
+      items = gh.concat(khac).slice(0, HD_MAX).map((k) => [(D.dem[k] && D.dem[k].s) || (D.ghim[k] !== true && D.ghim[k]) || k, k]);
+      if (!items.length) {
+        const h = document.createElement('div'); h.className = 'hd-rong';
+        h.textContent = 'Chưa có nút nào. Nút nào thầy bấm nhiều sẽ tự hiện ở đây; bấm chuột phải vào một nút bất kỳ để ghim.';
+        pal.appendChild(h);
+      }
+    } else if (tab.grades) {
       // nhóm theo khối lớp: hàng nút Lớp 6 … Lớp 12, nhớ lớp đang dùng
       let g = 0;
       try { g = Math.min(tab.grades.length - 1, Math.max(0, +localStorage.getItem('tvs-grade-' + ti) || 0)); } catch (e) { /* không có bộ nhớ */ }
@@ -639,22 +655,33 @@
       items = tab.grades[g].items;
     }
     pal.classList.toggle('tall', !!tab.grades);
+    const ghim = hdDoc().ghim;
     items.forEach((item) => {
       const code = Array.isArray(item) ? item[1] : item;
-      let shown = (Array.isArray(item) ? item[0] : item).replace(/#@|#\?/g, '\\square ');
+      const raw = Array.isArray(item) ? item[0] : item;
+      let shown = raw.replace(/#@|#\?/g, '\\square ');
       if (/^[\^_]/.test(shown)) shown = '\\square ' + shown;
       const b = document.createElement('button');
       b.type = 'button';
       if (tab.wide) b.className = 'wide';
+      if (ghim[code]) b.classList.add('ghim');
       b.innerHTML = tex(shown, true);
       const desc = SYM_TITLE[code] || (Array.isArray(item) && SYM_TITLE[item[1]]) || '';
-      b.title = (desc ? desc + '  ·  ' : '') + (SCREV.has(code) ? SCREV.get(code) + '  ·  ' : '') + code.replace(/#@|#\?/g, '□');
+      b.title = (desc ? desc + '  ·  ' : '') + (SCREV.has(code) ? SCREV.get(code) + '  ·  ' : '') + code.replace(/#@|#\?/g, '□') + '  ·  Chuột phải: ghim / bỏ ghim vào thẻ Hay dùng';
       b.onmousedown = (e) => e.preventDefault(); // giữ con trỏ trong ô công thức
-      b.onclick = () => fIns(code);
+      b.onclick = () => { hdGhi(code, raw); fIns(code); };
+      b.oncontextmenu = (e) => { e.preventDefault(); const d = hdDoc(); if (d.ghim[code]) delete d.ghim[code]; else d.ghim[code] = raw; hdLuu(d); showTab(ti); };
       pal.appendChild(b);
     });
+    if (hd && items.length) {
+      const x = document.createElement('button'); x.type = 'button'; x.className = 'hd-xoa'; x.textContent = 'Xoá lịch sử';
+      x.title = 'Xoá danh sách nút hay dùng (kể cả nút đã ghim)'; x.onmousedown = (e) => e.preventDefault();
+      x.onclick = () => { hdLuu({ dem: {}, ghim: {} }); showTab(-1); };
+      pal.appendChild(x);
+    }
   }
-  PALETTE.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.onclick = () => showTab(i); $('#tabs').appendChild(b); });
+  { const b = document.createElement('button'); b.type = 'button'; b.textContent = '★ Hay dùng'; b.dataset.ti = '-1'; b.onclick = () => showTab(-1); $('#tabs').appendChild(b); }
+  PALETTE.forEach((t, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name; b.dataset.ti = i; b.onclick = () => showTab(i); $('#tabs').appendChild(b); });
 
   function previewF() {
     clearTimeout(fT);

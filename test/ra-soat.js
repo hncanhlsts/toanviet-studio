@@ -77,9 +77,9 @@
   }
   // nút ký hiệu trong hộp soạn công thức
   __clear(); __run('ins-formula'); await w(500);
-  const tabs = [...document.querySelectorAll('#tabs button')];
+  const tabs = [...document.querySelectorAll('#tabs button')].filter((b) => b.dataset.ti !== '-1');
   for (let ti = 0; ti < tabs.length; ti++) {
-    document.querySelectorAll('#tabs button')[ti].click(); await w(30);
+    tabs[ti].click(); await w(30);
     const grades = [...document.querySelectorAll('#palette .gradebar button')];
     const rounds = Math.max(1, grades.length);
     for (let g = 0; g < rounds; g++) {
