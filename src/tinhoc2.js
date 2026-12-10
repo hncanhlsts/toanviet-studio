@@ -73,18 +73,27 @@
         x = xv + fs * 0.3; y += fs * 1.4; maxX = Math.max(maxX, xv + wb + fs * 0.8);
       });
       P.push(tx(x, y, '0', { fs, font: MONO }));
-      // mũi tên đỏ đọc số dư từ dưới lên
-      const path = du.slice().reverse().map((p) => [p[0] - fs * 1.1, p[1] + fs * 0.1]);
-      if (path.length > 1) {
-        P.push(pl(path, RED, fs * 0.08));
-        const a = path[path.length - 1], c = path[path.length - 2];
-        P.push(muiTen(a[0], a[1] - fs * 0.2, Math.atan2(a[1] - c[1], a[0] - c[0]), fs * 0.45, RED));
+      // mũi tên đỏ đọc số dư từ dưới lên: một đoạn thẳng chạy chéo phía dưới – trái dãy số dư, đầu mũi tên ở số dư đầu tiên
+      let minX = 0;
+      if (du.length > 1) {
+        const d0 = du[0], d1 = du[du.length - 1], dai = Math.hypot(d1[0] - d0[0], d1[1] - d0[1]);
+        const ux = (d1[0] - d0[0]) / dai, uy = (d1[1] - d0[1]) / dai, nx = -uy, ny = ux; // (nx, ny) hướng xuống – trái
+        const off = Math.max(...du.map((p) => (p[0] - d0[0]) * nx + (p[1] - d0[1]) * ny)) + fs * 0.85;
+        const diem = (p, t) => [p[0] + nx * off + ux * t, p[1] + ny * off + uy * t];
+        const dau = diem(d0, -fs * 0.3), cuoi = diem(d1, fs * 0.2);
+        P.push(ln(cuoi[0], cuoi[1], dau[0], dau[1], RED, fs * 0.09));
+        P.push(muiTen(dau[0] - ux * fs * 0.15, dau[1] - uy * fs * 0.15, Math.atan2(-uy, -ux), fs * 0.55, RED));
+        minX = Math.min(0, dau[0] - fs * 0.4, cuoi[0]);
       }
       const kq = toBase(n, b);
       y += fs * 1.9;
-      const dong = n + SUBN(10) + ' = ' + kq + SUBN(b) + '   (viết các số dư theo thứ tự từ dưới lên)';
-      P.push(tx(0, y, dong, { fs, b: true }));
-      return { W: Math.max(maxX, tw(dong, fs) + fs), H: y + fs, parts: P, kq };
+      const d1 = n + SUBN(10) + ' = ' + kq + SUBN(b), d2 = '(viết các số dư theo thứ tự từ dưới lên)';
+      const fn = fs * 0.78, W = Math.max(maxX - minX, tw(d1, fs), tw(d2, fn)) + fs * 0.6;
+      // sơ đồ chia nằm giữa, hai dòng kết luận canh giữa bên dưới
+      const so = P.splice(0), dx = (W - (maxX - minX)) / 2 - minX;
+      P.push('<g transform="translate(' + r1(dx) + ',0)">', ...so, '</g>');
+      P.push(tx(W / 2, y, d1, { fs, a: 'middle', b: true }), tx(W / 2, y + fs * 1.35, d2, { fs: fn, a: 'middle' }));
+      return { W, H: y + fs * 2.1, parts: P, kq };
     }
     if (kieu === 'khai') {
       const s = String(o.n || '0').replace(/\s/g, '').toUpperCase(), v = fromBase(s, b);
@@ -959,7 +968,7 @@
     ve: { hedem: renderHeDem, chantri: renderChanTri, logic: renderLogic, bangtinh: renderBangTinh, thuattoan: renderThuatToan, quanhe: renderQuanHe, mang: renderMang },
     groups: [
       ['Hệ đếm và logic', 'tin', {
-        heDemChia: ['Đổi thập phân sang nhị phân (chia liên tiếp)', { ve: 'hedem', kieu: 'chia', n: '25', b: 2, a2: '1011', b2: '0110', fs: 22, w: 420, h: 330 }],
+        heDemChia: ['Đổi thập phân sang nhị phân (chia liên tiếp)', { ve: 'hedem', kieu: 'chia', n: '25', b: 2, a2: '1011', b2: '0110', fs: 22, w: 340, h: 300 }],
         heDemKhai: ['Đổi nhị phân sang thập phân (khai triển)', { ve: 'hedem', kieu: 'khai', n: '1011', b: 2, a2: '1011', b2: '0110', fs: 22, w: 460, h: 110 }],
         heDemNhom: ['Đổi nhị phân sang thập lục phân (nhóm bit)', { ve: 'hedem', kieu: 'nhom', n: '11010110', b: 16, a2: '1011', b2: '0110', fs: 22, w: 460, h: 190 }],
         heDemCong: ['Cộng hai số nhị phân', { ve: 'hedem', kieu: 'cong', n: '25', b: 2, a2: '1011', b2: '0110', fs: 22, w: 420, h: 200 }],
