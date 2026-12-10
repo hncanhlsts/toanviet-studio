@@ -1513,6 +1513,7 @@
       }
       if (MH.HELP[o.ve]) help(MH.HELP[o.ve]);
       if (o.type === 'minhhoa') add(field('color', 'Màu chữ, màu nét', 'color'));
+      if (o.type === 'minhhoa' || o.type === 'khtn' || o.type === 'tinhoc') btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
       help('Kéo ô vuông ở góc để đổi kích thước. Hình được vẽ lại bằng nét, in rõ ở mọi cỡ.');
     } else if (o.type === 'shape') {
       if (sodo.CLOSED.includes(o.kind)) {

@@ -88,7 +88,7 @@
       const kq = toBase(n, b);
       y += fs * 1.9;
       const d1 = n + SUBN(10) + ' = ' + kq + SUBN(b), d2 = '(viết các số dư theo thứ tự từ dưới lên)';
-      const fn = fs * 0.78, W = Math.max(maxX - minX, tw(d1, fs), tw(d2, fn)) + fs * 0.6;
+      const fn = fs * 0.78, W = Math.max(maxX - minX, tw(d1, fs), tw(d2, fn) * 0.82) + fs * 0.4; // chữ Times hẹp hơn ước lượng chung của tw
       // sơ đồ chia nằm giữa, hai dòng kết luận canh giữa bên dưới
       const so = P.splice(0), dx = (W - (maxX - minX)) / 2 - minX;
       P.push('<g transform="translate(' + r1(dx) + ',0)">', ...so, '</g>');
