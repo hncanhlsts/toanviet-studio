@@ -845,7 +845,7 @@
       box.push({ t, x, y, w: bw, h: bh });
       x += bw + fs * 5; rowH = Math.max(rowH, bh);
     });
-    const W = Math.max(...box.map((b) => b.x + b.w)), H = Math.max(...box.map((b) => b.y + b.h)), P = [];
+    let W = Math.max(...box.map((b) => b.x + b.w)); const H = Math.max(...box.map((b) => b.y + b.h)), P = [];
     const colY = (b, n) => { const i = b.t.cols.findIndex((c) => c.n.toLowerCase() === String(n).toLowerCase()); return b.y + fs * 2 + (i < 0 ? 0 : i) * fs * 1.5 + fs * 0.75; };
     for (const b of box) {
       for (const f of b.t.fk) {
@@ -856,7 +856,7 @@
         // hai bảng chồng lên nhau theo chiều dọc (hoặc tự tham chiếu): đi vòng bên phải; nằm cạnh nhau: gấp khúc ở giữa
         const doc = tb === b || (b.x < tb.x + tb.w && tb.x < b.x + b.w);
         let pts;
-        if (doc) { const xr = Math.max(b.x + b.w, tb.x + tb.w) + fs * 1.5; pts = [[b.x + b.w, ay], [xr, ay], [xr, by], [tb.x + tb.w, by]]; }
+        if (doc) { const xr = Math.max(b.x + b.w, tb.x + tb.w) + fs * 1.5; W = Math.max(W, xr); pts = [[b.x + b.w, ay], [xr, ay], [xr, by], [tb.x + tb.w, by]]; }
         else { const right = tb.x > b.x, ax = right ? b.x + b.w : b.x, bx = right ? tb.x : tb.x + tb.w, mx = (ax + bx) / 2; pts = [[ax, ay], [mx, ay], [mx, by], [bx, by]]; }
         P.push(pl(pts, BLUE, 2));
         const dirA = pts[1][0] >= pts[0][0], dirB = pts[3][0] >= pts[2][0];
@@ -876,7 +876,7 @@
     }
     const chu = 'Khoá chính: in đậm, gạch chân · khoá ngoài: in nghiêng · 1 — ∞: liên kết một – nhiều';
     P.push(tx(0, H + fs * 1.4, chu, { fs: fs * 0.8, i: true, fill: '#555' }));
-    khung(out, Math.max(W + fs * 2.5, tw(chu, fs * 0.8) + fs), H + fs * 2.5, w, h, [`<g transform="translate(${r1(fs / 2)},${r1(fs / 2)})">`, ...P, '</g>']);
+    khung(out, Math.max(W + fs, twT(chu, fs * 0.8) + fs), H + fs * 2.5, w, h, [`<g transform="translate(${r1(fs / 2)},${r1(fs / 2)})">`, ...P, '</g>']);
   }
 
   // ======================= MẠNG MÁY TÍNH =======================

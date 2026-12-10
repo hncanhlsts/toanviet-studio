@@ -258,6 +258,20 @@
     if (c) { o.x = Math.max(0, Math.round(o.x + b.x - c.x)); o.y = Math.max(0, Math.round(o.y + b.y - c.y)); renderObj(o); }
     return true;
   }
+  // Bộ vẽ ước lượng bề rộng chữ nên nét thật thường dồn về một phía của khung (thừa bên phải / bên dưới): đo nét vẽ thật
+  // rồi dời vào giữa khung. Hình có nhãn HTML đặt riêng thì giữ nguyên.
+  function canGiua(el, o) {
+    const svg = el.querySelector(':scope > svg');
+    if (!svg || el.querySelector(':scope > .lb')) return;
+    const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    while (svg.firstChild) g.appendChild(svg.firstChild);
+    svg.appendChild(g);
+    let b;
+    try { b = g.getBBox(); } catch (e) { return; }
+    if (!b.width || !b.height) return;
+    const dx = (o.w - b.width) / 2 - b.x, dy = (o.h - b.height) / 2 - b.y;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) g.setAttribute('transform', `translate(${Math.round(dx * 10) / 10},${Math.round(dy * 10) / 10})`);
+  }
   function renderObj(o) {
     let el = page.querySelector(`[data-id="${o.id}"]`);
     if (!el) { el = document.createElement('div'); el.dataset.id = o.id; page.appendChild(el); }
@@ -310,6 +324,7 @@
     // đoạn, mũi tên, đường nối: hai nút tròn ở hai đầu mút — kéo đầu mút về hướng cần chỉ (thả vào ô chữ thì gắn với ô)
     if (o.type === 'shape' && o.kind === 'conn' && sodo.ends) html += sodo.ends(o).map((p, i) => `<div class="eph" data-ep="${i + 1}" title="Kéo đầu mút: xoay, kéo dài (Shift: góc tròn 15°)" style="left:${Math.round(p.x - o.x)}px;top:${Math.round(p.y - o.y)}px"></div>`).join('');
     el.innerHTML = html + '<div class="handle"></div>';
+    if (o.type === 'tinhoc' || o.type === 'khtn' || o.type === 'minhhoa') canGiua(el, o);
     if (S.sel === o.id) { const er = $('#perr'); if (er) showErr(er, o._err); }
     return el;
   }
