@@ -371,6 +371,18 @@
     o.xrow = r.xrow; o.drow = r.drow; o.frow = r.frow;
     return r.note;
   }
+  // hình Tin học, hình theo môn, hình minh hoạ: khung tự vừa hình khi chèn và khi sửa xong nội dung, không phải bấm nút.
+  // (Hình hệ đếm đã tự tính chiều cao khi vẽ.)
+  const tuVua = (o) => (o.type === 'tinhoc' || o.type === 'khtn' || o.type === 'minhhoa') && o.ve !== 'hedem';
+  function vuaLai(o) {
+    if (!tuVua(o)) return;
+    // trả khung về tỉ lệ của mẫu (giữ bề rộng) rồi mới thu: nội dung mới dài / cao hơn không bị co nhỏ dần
+    const m = defaults(o.type, o.kind);
+    if (m && m.w && m.h) { o.h = Math.round(o.w * m.h / m.w); renderObj(o); }
+    const { x, y } = o;
+    if (khungVua(o)) { Object.assign(o, { x, y }); renderObj(o); }
+    sodo.refreshConns([o.id]);
+  }
   function insert(type, kind, extra) {
     const base = defaults(type, kind);
     const n = S.objs.length % 8;
@@ -382,6 +394,7 @@
     S.objs.push(o);
     renderObj(o);
     if (!giu && (o.type === 'plane' || o.type === 'space')) khungVua(o);
+    if (!giu && tuVua(o)) { const { x, y } = o; if (khungVua(o)) { Object.assign(o, { x, y }); renderObj(o); } } // giữ đúng chỗ chèn
     select(o.id);
     return o;
   }
@@ -1120,7 +1133,7 @@
       const wrap = mk('div');
       if (kind === 'chk') {
         const l = mk('label', 'chk'); const i = mk('input'); i.type = 'checkbox'; i.checked = !!o[k];
-        i.onchange = () => { onEdit(k, i.checked); commit(); };
+        i.onchange = () => { onEdit(k, i.checked); vuaLai(o); commit(); };
         l.append(i, label); wrap.appendChild(l); return wrap;
       }
       wrap.appendChild(mk('label', '', label));
@@ -1134,8 +1147,8 @@
       if (kind === 'sel' && i.selectedIndex < 0 && i.options.length) i.selectedIndex = 0;
       i.dataset.k = k;
       const read = () => (kind === 'num' ? (i.value === '' ? 0 : parseFloat(i.value)) : i.value);
-      if (kind === 'sel') i.onchange = () => { if (opt.__on) opt.__on(i.value); onEdit(k, i.value, true); commit(); };
-      else { i.oninput = () => onEdit(k, read()); i.onchange = () => commit(); }
+      if (kind === 'sel') i.onchange = () => { if (opt.__on) opt.__on(i.value); onEdit(k, i.value); vuaLai(o); commit(); buildProps(); };
+      else { i.oninput = () => onEdit(k, read()); i.onchange = () => { vuaLai(o); commit(); }; }
       wrap.appendChild(i);
       return wrap;
     }
