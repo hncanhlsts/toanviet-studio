@@ -49,6 +49,8 @@
     if (!s || [...s].some((ch) => DIG.indexOf(ch) < 0 || DIG.indexOf(ch) >= b)) throw Error('"' + s + '" không phải số hệ ' + b);
     let v = 0; for (const ch of s) v = v * b + DIG.indexOf(ch); return v;
   }
+  // bề rộng một dòng chữ Times trong hình hệ đếm (sát hơn tw để hình không thừa chỗ bên phải)
+  const twT = (s, fs) => fs * [...String(s)].reduce((t, c) => t + (/[ .,:;'·]/.test(c) ? 0.26 : /[()[]ilIjt]/.test(c) ? 0.31 : /[+=−<>]/.test(c) ? 0.58 : /[₀-₉⁰¹²³⁴-⁹]/.test(c) ? 0.4 : /[0-9]/.test(c) ? 0.5 : /[mMW]/.test(c) ? 0.75 : /[A-ZĐ]/.test(c) ? 0.66 : 0.46), 0);
   // trả về { W, H, parts, kq }
   function heDem(o) {
     const fs = +o.fs || 22, P = [], kieu = o.kieu || 'chia';
@@ -88,7 +90,7 @@
       const kq = toBase(n, b);
       y += fs * 1.9;
       const d1 = n + SUBN(10) + ' = ' + kq + SUBN(b), d2 = '(viết các số dư theo thứ tự từ dưới lên)';
-      const fn = fs * 0.78, W = Math.max(maxX - minX, tw(d1, fs), tw(d2, fn) * 0.82) + fs * 0.4; // chữ Times hẹp hơn ước lượng chung của tw
+      const fn = fs * 0.78, W = Math.max(maxX - minX, twT(d1, fs), twT(d2, fn)) + fs * 0.4;
       // sơ đồ chia nằm giữa, hai dòng kết luận canh giữa bên dưới
       const so = P.splice(0), dx = (W - (maxX - minX)) / 2 - minX;
       P.push('<g transform="translate(' + r1(dx) + ',0)">', ...so, '</g>');
@@ -101,7 +103,7 @@
       const vals = [...s].map((ch, i) => DIG.indexOf(ch) * Math.pow(b, s.length - 1 - i));
       const d1 = s + SUBN(b) + ' = ' + terms.join(' + '), d2 = '= ' + vals.join(' + ') + ' = ' + v + SUBN(10);
       P.push(tx(0, fs, d1, { fs }), tx(tw(s + SUBN(b) + ' ', fs), fs * 2.8, d2, { fs, b: true }));
-      return { W: Math.max(tw(d1, fs), tw(s + SUBN(b) + ' ' + d2, fs)) + fs, H: fs * 3.8, parts: P, kq: String(v) };
+      return { W: Math.max(twT(d1, fs), twT(s + SUBN(b) + ' ' + d2, fs) * 1.05) + fs * 0.4, H: fs * 3.5, parts: P, kq: String(v) };
     }
     if (kieu === 'nhom') {
       if (b !== 8 && b !== 16) b = 16;
@@ -118,14 +120,16 @@
       });
       const kq = groups.map((gr) => DIG[parseInt(gr, 2)]).join('').replace(/^0+(?=.)/, '');
       const dong = bits + SUBN(2) + ' = ' + kq + SUBN(b) + '   (nhóm ' + g + ' bit từ phải sang trái)';
-      P.push(tx(0, fs * 5.5, dong, { fs, b: true }));
-      return { W: Math.max(x, tw(dong, fs) + fs), H: fs * 6.4, parts: P, kq };
+      // các nhóm bit và dòng kết luận canh giữa
+      const hang = x - fs * 0.9, W = Math.max(hang, twT(dong, fs) * 1.03) + fs * 0.6, o4 = P.splice(0);
+      P.push('<g transform="translate(' + r1((W - hang) / 2) + ',0)">', ...o4, '</g>', tx(W / 2, fs * 5.5, dong, { fs, b: true, a: 'middle' }));
+      return { W, H: fs * 6.2, parts: P, kq };
     }
     // cộng, trừ nhị phân theo cột (có nhớ / có mượn)
     const A = String(o.a2 || '0').replace(/\s/g, ''), B = String(o.b2 || '0').replace(/\s/g, '');
     const a = fromBase(A, 2), bb = fromBase(B, 2), tru = kieu === 'tru', r = tru ? a - bb : a + bb;
     const R = r < 0 ? '-' + toBase(-r, 2) : toBase(r, 2);
-    const n = Math.max(A.length, B.length, R.replace('-', '').length) + 1, cc = fs * 0.8, X = (i) => (n - i) * cc;
+    const n = Math.max(A.length, B.length, R.replace('-', '').length), cc = fs * 0.8, X = (i) => (n - i) * cc;
     const nho = [];
     let c = 0;
     for (let i = 0; i < n; i++) {
@@ -136,14 +140,20 @@
     for (let i = 1; i < n; i++) if (nho[i]) P.push(tx(X(i), fs * 0.45, '1', { fs: fs * 0.6, a: 'middle', font: MONO, fill: BLUE }));
     [...A].reverse().forEach((d, i) => P.push(tx(X(i), fs * 1.5, d, { fs, a: 'middle', font: MONO })));
     [...B].reverse().forEach((d, i) => P.push(tx(X(i), fs * 2.8, d, { fs, a: 'middle', font: MONO })));
-    P.push(tx(0, fs * 2.15, tru ? '−' : '+', { fs }));
-    P.push(ln(fs * 0.6, fs * 3.6, X(0) + cc * 0.6, fs * 3.6, INK, fs * 0.08));
+    const xd = X(Math.max(A.length, B.length) - 1) - cc * 1.5; // dấu phép tính sát cột số
+    P.push(tx(xd, fs * 2.15, tru ? '−' : '+', { fs }));
+    P.push(ln(xd, fs * 3.6, X(0) + cc * 0.6, fs * 3.6, INK, fs * 0.08));
     [...R.replace('-', '')].reverse().forEach((d, i) => P.push(tx(X(i), fs * 4.4, d, { fs, a: 'middle', font: MONO, fill: RED, b: true })));
     if (r < 0) P.push(tx(X(R.length - 1), fs * 4.4, '−', { fs, a: 'middle', fill: RED }));
     const ghi = tru ? 'Số nhỏ màu xanh: mượn 1 ở cột bên trái' : 'Số nhỏ màu xanh: nhớ 1 sang cột bên trái';
-    const dong = A + SUBN(2) + (tru ? ' − ' : ' + ') + B + SUBN(2) + ' = ' + R + SUBN(2) + '   (' + a + (tru ? ' − ' : ' + ') + bb + ' = ' + r + ')';
-    P.push(tx(0, fs * 5.9, dong, { fs, b: true }), tx(0, fs * 7.1, ghi, { fs: fs * 0.75, i: true, fill: '#555' }));
-    return { W: Math.max(X(0) + cc, tw(dong, fs) + fs), H: fs * 7.8, parts: P, kq: R };
+    const dong = A + SUBN(2) + (tru ? ' − ' : ' + ') + B + SUBN(2) + ' = ' + R + SUBN(2) + '  (' + a + (tru ? ' − ' : ' + ') + bb + ' = ' + r + ')';
+    // phép tính theo cột nằm giữa, kết luận và ghi chú canh giữa bên dưới
+    const trai = Math.min(0, xd), rong = X(0) + cc * 0.6 - trai, fg = fs * 0.75;
+    const W = Math.max(rong, twT(dong, fs) * 1.03, twT(ghi, fg)) + fs * 0.4;
+    const cot = P.splice(0);
+    P.push('<g transform="translate(' + r1((W - rong) / 2 - trai) + ',0)">', ...cot, '</g>');
+    P.push(tx(W / 2, fs * 5.8, dong, { fs, b: true, a: 'middle' }), tx(W / 2, fs * 7.05, ghi, { fs: fg, i: true, fill: '#555', a: 'middle' }));
+    return { W, H: fs * 7.6, parts: P, kq: R };
   }
   function renderHeDem(o, w, h, out) {
     const L = heDem(o);
@@ -963,6 +973,9 @@
   const buoc = (o, v) => { o.st = clamp(v, 0, algoSteps(o).length - 1); };
   // các hàm vẽ dùng chung cho phần Trí tuệ nhân tạo (src/tinhoc-ai.js)
   T._ve = { r1, esc, tx, rc, ln, pl, ci, muiTen, khung, tw, clamp, FONT, MONO, INK, RED, BLUE };
+
+  // hình hệ đếm: chiều cao khung đi theo bề rộng (theo đúng tỉ lệ nội dung) nên khung luôn vừa hình
+  T.tiLeHeDem = (o) => { const L = heDem(o); return (L.H + 10) / (L.W + 20); };
 
   T.dangKy({
     ve: { hedem: renderHeDem, chantri: renderChanTri, logic: renderLogic, bangtinh: renderBangTinh, thuattoan: renderThuatToan, quanhe: renderQuanHe, mang: renderMang },

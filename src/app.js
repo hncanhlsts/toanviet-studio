@@ -293,7 +293,7 @@
         else if (o.type === 'dattinh') { res = TieuHoc.renderDatTinh(o); o.w = res.w; o.h = res.h; }
         else if (o.type === 'minhhoa') res = MinhHoa.render(o, o.w, o.h);
         else if (o.type === 'khtn') res = KhoaHoc.render(o, o.w, o.h);
-        else if (o.type === 'tinhoc') res = TinHoc.render(o, o.w, o.h);
+        else if (o.type === 'tinhoc') { if (o.ve === 'hedem') { try { o.h = Math.round(o.w * TinHoc.tiLeHeDem(o)); } catch (e) { /* số nhập sai: giữ khung, bộ vẽ báo lỗi */ } } res = TinHoc.render(o, o.w, o.h); }
         else if (o.type === 'maytinh') { res = MayTinh.render(o, o.w, o.h); if (o.h) { /* chiều cao theo nội dung */ } }
         else if (o.type === 'soanbai') res = SoanBai.render(o, o.w, o.h, { tex });
         else res = { svg: connSvg || shapeSvg(o), labels: [], errors: [] };
