@@ -24,11 +24,15 @@
     // chữ đầu câu của một từ tiếng Việt (Cho, Gọi, Kẻ, Lấy…) viết thường để mẫu câu khớp; tên điểm (hai chữ hoa) giữ nguyên
     // kể cả sau nhãn câu nhỏ "c) Trên…", "**b)** Gọi…"
     s = s.replace(/(^|[.;:]\s+|\(\s*|(?:^|\s)\**[a-zđ]\)\**\s+)([A-ZÀ-ỸĐ])(?=[a-zà-ỹđ])/g, (m0, p, c) => p + c.toLowerCase());
-    return dongNghia(s);
+    return dongNghiaTrungDiem(dongNghia(s));
   }
   // Các cách viết khác nhau của cùng một ý (ngân hàng src/ngan-hang-hinh.js) → một dạng chuẩn để các luật phía sau chỉ cần biết một cách
   function dongNghia(s) {
     return s
+      .replace(re('(?:các\\s+|hai\\s+)?tam giác\\s+(đều)\\s+((?:PN){3})\\s+(?:và|,)\\s+((?:PN){3})(?![A-Za-z])', 'g'), 'tam giác đều $2 và tam giác đều $3')
+      .replace(re('(?:các\\s+|hai\\s+)?tam giác\\s+((?:PN){3})\\s+(?:và|,)\\s+(?:tam giác\\s+)?((?:PN){3})\\s+(vuông cân\\s+tại\\s+PN)', 'g'), 'tam giác $1 $3 và tam giác $2 $3')
+      .replace(re('tam giác\\s+((?:PN){3})\\s+đều(?![a-zà-ỹ])', 'g'), 'tam giác đều $1')
+      .replace(re('tam giác\\s+(đều|vuông cân|cân)\\s+tam giác\\s+((?:PN){3})\\s+(?:và|,)\\s+tam giác\\s+((?:PN){3})', 'g'), 'tam giác $1 $2 và tam giác $1 $3').replace(re('tam giác\\s+(đều)\\s+tam giác\\s+((?:PN){3})', 'g'), 'tam giác $1 $2')
       .replace(/(?<![A-Za-zà-ỹ])(?:điểm\s+)?chính giữa\s+(?:của\s+)?(?=(?:cạnh|đoạn|[A-Z]{2}(?![A-Za-z]))(?!\s+cung))/gi, 'trung điểm của ')
       .replace(/(?<![a-zà-ỹ])thỏa mãn|(?<![a-zà-ỹ])thoả mãn|(?<![a-zà-ỹ])thỏa(?![a-zà-ỹ])|(?<![a-zà-ỹ])thoả(?![a-zà-ỹ])/g, 'sao cho')
       .replace(re('(PN)\\s+(?:là\\s+)?(?:một\\s+)?(?:điểm\\s+)?nằm trên\\s+((?:cạnh|đoạn(?:\\s+thẳng)?)\\s+(?:PN){2})\\s+(?:và|,)\\s+(?=(?:PN){2}\\s*=)', 'g'), '$1 là điểm trên $2 sao cho ')
@@ -94,6 +98,19 @@
   }
 
   // cách viết riêng của hình không gian (ở hình phẳng "AB cắt CD tại E" có luật riêng, giữ nguyên)
+  function dongNghiaTrungDiem(s) {
+    return s
+      // "nằm khác phía với C đối với đường thẳng AB" → "trên nửa mặt phẳng bờ AB không chứa C"
+      .replace(re('(?:và\\s+)?(?:nằm\\s+|lấy\\s+)?(cùng|khác)\\s+phía\\s+(?:với\\s+)?(?:điểm\\s+)?(PN)\\s+(?:đối với|so với)\\s+(?:đường thẳng\\s+)?(PN)(PN)', 'g'), (m0, k, w, u, v) => ', trên nửa mặt phẳng bờ ' + u + v + (k === 'khác' ? ' không chứa ' : ' chứa ') + w + ' ')
+      .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+)?đường trung trực\\s+(?:của\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s+và\\s+(?:đường trung trực\\s+)?(?:của\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+)?(PN)(PN)(?![A-Za-z])', 'g'), 'đường trung trực của $2$3 và $4$5 cắt nhau tại $1 ')
+      .replace(re('(?:hai\\s+(?:đoạn thẳng|đường thẳng)\\s+)?(PN)(PN)\\s+và\\s+(PN)(PN)\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)\\s*[.,;]?\\s*(?:biết\\s+(?:rằng\\s+)?)?(?=\\5\\s+là\\s+trung điểm)', 'g'), 'hai đoạn thẳng $1$2 và $3$4 . ')
+      // các đường cao BM và CN (của tam giác) cắt nhau tại H → kẻ hai đường cao rồi giao
+      .replace(re('(?:các\\s+|hai\\s+)?đường cao\\s+(PN)(PN)\\s+và\\s+(?:đường cao\\s+)?(PN)(PN)\\s*(?:của\\s+tam giác\\s+(?:PN){3}\\s*)?cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g'), 'kẻ đường cao $1$2 . kẻ đường cao $3$4 . gọi $5 là giao điểm của $1$2 và $3$4 ')
+      .replace(re('(?:hai\\s+(?:đoạn thẳng|đường thẳng)\\s+)?(PN)(PN)\\s+và\\s+(PN)(PN)\\s+cắt nhau\\s+tại\\s+trung điểm\\s+(PN)\\s+của\\s+mỗi\\s+(?:đoạn|đường)(?:\\s+thẳng)?', 'g'), 'hai đoạn thẳng $1$2 và $3$4 . $5 là trung điểm của $1$2 và $3$4 ')
+      .replace(re('(?:hai\\s+(?:đoạn thẳng|đường thẳng)\\s+)?(PN)(PN)\\s+và\\s+(PN)(PN)\\s+có\\s+chung\\s+trung điểm\\s+(?:là\\s+)?(PN)', 'g'), 'hai đoạn thẳng $1$2 và $3$4 . $5 là trung điểm của $1$2 và $3$4 ')
+      // hai đường cao BD ⊥ AC và CE ⊥ AB cắt nhau tại H
+      .replace(re('(PN)(PN)\\s*⊥\\s*(?:cạnh\\s+)?(?:PN)(?:PN)\\s*(?:\\([^)]*\\))?\\s*(?:,|và)\\s*(PN)(PN)\\s*⊥\\s*(?:cạnh\\s+)?(?:PN)(?:PN)\\s*(?:\\([^)]*\\))?\\s*cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g'), '$& . gọi $5 là giao điểm của $1$2 và $3$4 ');
+  }
   function dongNghiaKg(s) {
     return s
       .replace(re('(?:hai\\s+)?(?:đường chéo|đường thẳng)\\s+((?:PN){2})\\s+(?:và|với)\\s+((?:PN){2})\\s+cắt nhau\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)', 'g'), 'gọi $3 là giao điểm của $1 và $2')
@@ -661,7 +678,7 @@
         .replace(R2('kẻ\\s+((?:NMNM)(?:\\s*(?:,|và)\\s*NMNM)+)\\s+(?:cùng\\s+|lần lượt\\s+)?(?:⊥|vuông góc(?:\\s+với)?)\\s*(?:đường thẳng\\s+|cạnh\\s+)?(NMNM)(?![A-Za-z])'),
           (m0, ds, bc) => ds.split(/\s*(?:,|và)\s*/).map((d) => 'kẻ ' + d + ' ⊥ ' + bc).join(' , '))
         // "vẽ ra phía ngoài tam giác (ABC | đó)", "dựng bên ngoài tam giác ABC" → "vẽ về phía ngoài tam giác ABC"
-        .replace(/(vẽ|dựng)\s+(?:ra\s+|về\s+)?(?:(?:phía|bên)\s+)?ngoài\s+(?:của\s+)?tam giác\s+(?:(?:đó|này)(?![a-zà-ỹ])|(?![A-Z]{3}(?![A-Za-z])))/g, (m0, v) => v + ' về phía ngoài tam giác ' + (baseName0 || '') + ' ')
+        .replace(/(vẽ|dựng)\s+(?:ra\s+|về\s+)?(?:(?:phía|bên)\s+)?ngoài\s+(?:của\s+)?tam giác\s+(?:(?:đó|này)(?![a-zà-ỹ])|(?![A-Z]{3}(?![A-Za-z]))(?!(?:đều|vuông|cân)(?![a-zà-ỹ])))/g, (m0, v) => v + ' về phía ngoài tam giác ' + (baseName0 || '') + ' ')
         .replace(/(vẽ|dựng)\s+(?:ra\s+|về\s+)?(?:(?:phía|bên)\s+)?ngoài\s+(?:của\s+)?tam giác\s+([A-Z]{3})/g, '$1 về phía ngoài tam giác $2')
         .replace(/  +/g, ' ');
       // "góc đó", "góc này" → góc của đề (góc xOy)
@@ -1374,6 +1391,19 @@
       // "đoạn thẳng AB có trung điểm (là) O"
       const rmo = re('((?:PN){2})\\s+có\\s+trung điểm\\s+(?:là\\s+)?(PN)(?![A-Za-z])', 'g');
       while ((q = rmo.exec(snt))) { const sg = namesIn(q[1]), n = q[2]; if (!isDef(n)) { onSeg[n] = sg; add(n, sg, n + ' = trungdiem(' + sg.join(', ') + ')', 'trung điểm', ['bang ' + sg[0] + n + ' ' + n + sg[1] + ' = #']); hit = true; } }
+      // O là trung điểm của AB và CD (hai đoạn chung trung điểm): AB đã có thì O = trung điểm AB; CD vẽ xiên qua O
+      {
+        const r2m = re('(?<![A-Za-z])(PN)\\s+là\\s+trung điểm\\s+(?:của\\s+)?(?:hai\\s+đoạn(?:\\s+thẳng)?\\s+)?(PN)(PN)\\s+và\\s+(?:đoạn\\s+(?:thẳng\\s+)?)?(PN)(PN)(?![A-Za-z])', 'g');
+        while ((q = r2m.exec(snt))) {
+          const O = q[1], S1 = [q[2], q[3]], S2 = [q[4], q[5]];
+          if (S1.some((c) => !isDef(c)) || (isDef(S2[0]) && isDef(S2[1]))) continue;
+          if (!isDef(O)) { add(O, S1, O + ' = trungdiem(' + S1.join(', ') + ')', 'trung điểm', ['bang ' + S1[0] + O + ' ' + O + S1[1] + ' = #']); onSeg[O] = S1; }
+          if (!isDef(S2[0]) && !isDef(S2[1])) { const h = helper(); hidden.push(h); add(S2[0], [S1[0], S1[1], O], h + ' = quay(' + S1[1] + ', ' + O + ', 62)\n' + S2[0] + ' = chia(' + O + ', ' + h + ', 0.8)', 'đầu đoạn thứ hai qua trung điểm', ['doan ' + S2[0] + S2[1]]); }
+          const [a, b] = isDef(S2[0]) ? S2 : [S2[1], S2[0]];
+          if (!isDef(b)) add(b, [a, O], b + ' = doixung(' + a + ', ' + O + ')', 'đối xứng qua trung điểm', ['bang ' + a + O + ' ' + O + b + ' = #', 'doan ' + S2[0] + S2[1]]);
+          hit = true;
+        }
+      }
       // ===== Quy tắc vẽ hình lớp 7 (tam giác bằng nhau, cân, đều, các đường đồng quy) =====
       // nửa mặt phẳng trong câu: "bờ UV (không) chứa W", "(không) chứa W bờ UV", "còn lại" (ngược với nửa trước), "phía ngoài tam giác"
       const nuaMP = (s) => {
@@ -1410,14 +1440,30 @@
           hit = true;
         }
       }
+      // nửa mặt phẳng nêu trong câu chỉ dùng cho cạnh đáy của nó (cùng đường thẳng); cạnh đáy khác mà "không chứa …" → phía ngoài tam giác
+      const phiaTG = (mp, ngoai, X, Z) => { if (mp && (mp.cung || ([X, Z].includes(mp.U) && [X, Z].includes(mp.V)))) return mp; return mp || ngoai || /không chứa/.test(snt) ? ngoaiTG(X, Z) : null; };
+      // tam giác vuông cân ABD tại A (A, B đã có): D = quay(B, A, 90) về phía đã nêu
+      {
+        const mp = nuaMP(snt), ngoai = /phía ngoài|bên ngoài/.test(snt);
+        const rvc = re('tam giác\\s+(PN)(PN)(PN)\\s+vuông cân\\s+tại\\s+(PN)(?![A-Za-z])', 'g');
+        while ((q = rvc.exec(snt))) {
+          const ns3 = [q[1], q[2], q[3]], A0 = q[4], moi = ns3.filter((c) => !isDef(c) && c !== A0);
+          if (moi.length !== 1 || !ns3.includes(A0) || !isDef(A0)) continue;
+          const n = moi[0], Z = ns3.find((c) => c !== A0 && c !== n); if (!Z || !isDef(Z)) continue;
+          const ph = phiaTG(mp, ngoai, A0, Z);
+          add(n, [A0, Z], n + ' = quay(' + Z + ', ' + A0 + ', 90)', 'tam giác vuông cân', ['doan ' + A0 + n + ' ' + Z + n, 'vuong ' + n + A0 + Z, 'bang ' + A0 + n + ' ' + A0 + Z + ' = #']);
+          if (ph) chonPhia.push({ n, flip: [n], U: ph.U, V: ph.V, W: ph.W, cung: ph.cung });
+          hit = true;
+        }
+      }
       // tam giác đều ABN trên nửa mặt phẳng bờ AB (không) chứa C; tam giác BCM cân tại M có góc ở đáy 15° (phía ngoài)
       {
         const mp = nuaMP(snt), ngoai = /phía ngoài|bên ngoài/.test(snt);
         const rdeu = re('tam giác đều\\s+(PN)(PN)(PN)(?![A-Za-z])', 'g');
         while ((q = rdeu.exec(snt))) {
           const ns3 = [q[1], q[2], q[3]], moi = ns3.filter((c) => !isDef(c));
-          if (moi.length !== 1 || (!mp && !ngoai)) continue;
-          const [X, Z] = ns3.filter((c) => c !== moi[0]), n = moi[0], ph = mp || ngoaiTG(X, Z);
+          if (moi.length !== 1 || (!mp && !ngoai && !/không chứa/.test(snt))) continue;
+          const [X, Z] = ns3.filter((c) => c !== moi[0]), n = moi[0], ph = phiaTG(mp, ngoai, X, Z);
           add(n, [X, Z], n + ' = quay(' + Z + ', ' + X + ', 60)', 'tam giác đều', ['doan ' + X + n + ' ' + Z + n, 'bang ' + X + Z + ' ' + X + n + ' ' + Z + n + ' = #']);
           if (ph) chonPhia.push({ n, flip: [n], U: ph.U, V: ph.V, W: ph.W, cung: ph.cung });
           hit = true;
@@ -1527,7 +1573,7 @@
           hit = true;
         }
         // "(hai) đường trung trực của BD và AC cắt nhau tại E" (hai đoạn bất kì, có thể không chung đỉnh): giao hai trung trực
-        const rtt2 = re('(?:các\\s+|hai\\s+)?đường trung trực\\s+(?:của\\s+)?(?:các\\s+|hai\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+|đoạn\\s+)?(PN)(PN)\\s*(?:,|và)\\s*(?:cạnh\\s+|đoạn thẳng\\s+|đoạn\\s+)?(PN)(PN)\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g');
+        const rtt2 = re('(?:các\\s+|hai\\s+)?đường trung trực\\s+(?:của\\s+)?(?:các\\s+|hai\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+|đoạn\\s+)?(PN)(PN)\\s*(?:,|và)\\s*(?:đường trung trực\\s+(?:của\\s+)?)?(?:cạnh\\s+|đoạn thẳng\\s+|đoạn\\s+)?(PN)(PN)\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g');
         while ((q = rtt2.exec(snt))) {
           const n = q[5]; if (isDef(n)) continue;
           const [m1, h1] = ttOf(q[1], q[2]), [m2, h2] = ttOf(q[3], q[4]);
@@ -1857,10 +1903,39 @@
           ['doan ' + m1 + n + ' ' + m2 + n, 'vuong ' + n + m1 + q[3] + ' ' + n + m2 + q[5], 'bang ' + q[2] + m1 + ' ' + m1 + q[3] + ' = #', 'bang ' + q[4] + m2 + ' ' + m2 + q[5] + ' = #', 'diem ' + n]);
         hit = true;
       }
+      // "tam giác ABC và tam giác MNP có AB = MN, …": tam giác MNP là bản sao của ABC dời sang phải (A→M, B→N, C→P)
+      {
+        const r2t = re('(?:hai\\s+)?tam giác\\s+(PN)(PN)(PN)\\s+và\\s+(?:tam giác\\s+)?(PN)(PN)(PN)(?![A-Za-z])', 'g');
+        while ((q = r2t.exec(snt))) {
+          const T1 = [q[1], q[2], q[3]], T2 = [q[4], q[5], q[6]];
+          if (!T1.every(isDef) || T2.some(isDef) || new Set(T1.concat(T2)).size !== 6) continue;
+          add(T2[1], T1, T2[1] + ' = chia(' + T1[1] + ', ' + T1[2] + ', 1.5)', 'tam giác bằng nhau (bản sao dời sang phải)', ['doan ' + T2[0] + T2[1] + ' ' + T2[1] + T2[2] + ' ' + T2[2] + T2[0]]);
+          add(T2[0], T1.concat([T2[1]]), T2[0] + ' = tinhtien(' + T1[0] + ', ' + T1[1] + ', ' + T2[1] + ')', 'tam giác bằng nhau');
+          add(T2[2], T1.concat([T2[1]]), T2[2] + ' = tinhtien(' + T1[2] + ', ' + T1[1] + ', ' + T2[1] + ')', 'tam giác bằng nhau');
+          hit = true;
+        }
+      }
+      // "hai đường cao này cắt nhau tại H" (đã kẻ hai đường cao ở câu trước): H là trực tâm
+      {
+        const rht = re('(?:hai|các)\\s+đường cao\\s+(?:này|đó|trên|ấy)\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rht.exec(snt))) {
+          const n = q[1], tr = baseNames.length === 3 ? baseNames : (tris[0] || '').split(''); if (isDef(n) || tr.length !== 3) continue;
+          add(n, tr, n + ' = tructam(' + tr.join(', ') + ')', 'giao hai đường cao (trực tâm)'); hit = true;
+        }
+      }
+      // I là giao điểm của (hai) tia phân giác góc B và góc C → như "cắt nhau tại I"
+      {
+        const rpg3 = re('(?<![A-Za-z])(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:các\\s+|hai\\s+)?(?:tia\\s+|đường\\s+)?phân giác\\s+(?:trong\\s+)?(?:của\\s+)?(?:các\\s+|hai\\s+)?góc\\s+(PN)\\s+và\\s+(?:góc\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rpg3.exec(snt))) {
+          const n = q[1], tr = (tris.find((x) => x.includes(q[2]) && x.includes(q[3])) || (baseNames.length === 3 ? baseNames.join('') : '')).split(''); if (isDef(n) || tr.length !== 3) continue;
+          const o = tr.find((c) => c !== q[2] && c !== q[3]);
+          add(n, tr, n + ' = tamnoi(' + tr.join(', ') + ')', 'giao hai phân giác', ['doan ' + q[2] + n + ' ' + q[3] + n, 'goc ' + o + q[2] + n + ' ' + n + q[2] + q[3], 'goc ' + o + q[3] + n + ' ' + n + q[3] + q[2]]); hit = true;
+        }
+      }
       // các tia phân giác của góc B và góc C cắt nhau tại I
-      const rpg2 = re('(?:các\\s+|hai\\s+)?(?:tia\\s+|đường\\s+)?phân giác\\s+(?:trong\\s+)?(?:của\\s+)?(?:các\\s+|hai\\s+)?góc\\s+(PN)\\s+và\\s+(?:góc\\s+)?(PN)(?:\\s+của tam giác\\s+[A-Z]{3})?\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g');
+      const rpg2 = re('(?:các\\s+|hai\\s+)?(?:tia\\s+|đường\\s+)?phân giác\\s+(?:trong\\s+)?(?:của\\s+)?(?:các\\s+|hai\\s+)?góc\\s+(PN)\\s+(?:và|,)\\s+(?:(?:tia\\s+|đường\\s+)?phân giác\\s+(?:của\\s+)?)?(?:góc\\s+)?(PN)(?:\\s+của tam giác\\s+[A-Z]{3})?\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g');
       while ((q = rpg2.exec(snt))) {
-        const n = q[3], tr = (tris.find((x) => x.includes(q[1]) && x.includes(q[2])) || '').split(''); if (isDef(n) || tr.length !== 3) continue;
+        const n = q[3], tr = (tris.find((x) => x.includes(q[1]) && x.includes(q[2])) || (baseNames.length === 3 ? baseNames.join('') : '')).split(''); if (isDef(n) || tr.length !== 3) continue;
         const o = tr.find((c) => c !== q[1] && c !== q[2]);
         add(n, tr, n + ' = tamnoi(' + tr.join(', ') + ')', 'giao hai phân giác', ['doan ' + q[1] + n + ' ' + q[2] + n, 'goc ' + o + q[1] + n + ' ' + n + q[1] + q[2], 'goc ' + o + q[2] + n + ' ' + n + q[2] + q[1]]);
         hit = true;

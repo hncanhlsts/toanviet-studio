@@ -177,6 +177,31 @@
     { id: 'ph-goc-xoy', nhom: 'Góc, tia', ctx: 'trong', kiem: ['eqlen O A O B'], ve: 'OA = OB', cau: [
       'Cho góc «xOy» khác góc bẹt. Trên «Ox» lấy điểm «A», trên «Oy» lấy điểm «B» sao cho «OA = OB».',
       'Cho góc «xOy». Lấy «A» thuộc tia «Ox», «B» thuộc tia «Oy» sao cho «OA = OB».'] },
+
+    // ===== Bổ sung từ bộ 50 bài Toán 7 (tam giác bằng nhau): dựng tam giác về một phía, hai đoạn chung trung điểm, đường đồng quy =====
+    { id: 'ph-tam-giac-deu-ngoai', nhom: 'Dựng tam giác đều, vuông cân về một phía', ctx: 'tamgiac', kiem: ["eqlen A B A M","eqlen A B B M","opp M A B C"], ve: 'M = quay(B, A, 60) về phía ngoài', cau: [
+      'Trên nửa mặt phẳng bờ «AB» không chứa «C», dựng tam giác đều «ABM».', 'Về phía ngoài tam giác «ABC», dựng tam giác đều «ABM».', 'Vẽ tam giác đều «ABM» (M và C nằm khác phía đối với đường thẳng «AB»).', 'Trên nửa mặt phẳng bờ «AB» không chứa điểm «C», vẽ tam giác «ABM» đều.', 'Dựng ra phía ngoài tam giác đều «ABM» có cạnh «AB».'] },
+    { id: 'ph-hai-tam-giac-deu', nhom: 'Dựng tam giác đều, vuông cân về một phía', ctx: 'tamgiac', kiem: ["eqlen A B B M","eqlen A C C N","opp M A B C","opp N A C B"], ve: 'M, N = tam giác đều dựng ngoài AB, AC', cau: [
+      'Trên các nửa mặt phẳng bờ «AB» không chứa «C» và bờ «AC» không chứa «B», lần lượt dựng các tam giác đều «ABM» và «ACN».', 'Về phía ngoài tam giác «ABC», dựng các tam giác đều «ABM» và «ACN».', 'Dựng ra phía ngoài hai tam giác đều «ABM» và «ACN».'] },
+    { id: 'ph-hai-tam-giac-deu-tren-bc', nhom: 'Dựng tam giác đều, vuông cân về một phía', ctx: 'tamgiac', kiem: ["eqlen B M B E","eqlen B M M E","eqlen C M C N","eqlen C M M N","same E B C A","same N B C A"], ve: 'hai tam giác đều BME, CMN cùng phía với A', cau: [
+      'Lấy điểm «M» trên cạnh «BC» («M ≠ B, C»). Trên nửa mặt phẳng bờ «BC» chứa «A», vẽ các tam giác đều «BME» và «CMN».', 'Lấy điểm «M» nằm trên cạnh «BC». Trên nửa mặt phẳng bờ «BC» chứa «A», dựng các tam giác đều «BME» và «CMN».'] },
+    { id: 'ph-vuong-can-ngoai', nhom: 'Dựng tam giác đều, vuông cân về một phía', ctx: 'tamgiac', kiem: ["eqlen A B A M","perp A B A M","opp M A B C"], ve: 'M = quay(B, A, 90) về phía ngoài', cau: [
+      'Trên nửa mặt phẳng bờ «AB» không chứa «C», vẽ tam giác «ABM» vuông cân tại «A».', 'Trên nửa mặt phẳng bờ «AB» không chứa «C», vẽ tam giác «ABM» vuông cân tại «A» («AM = AB», «\widehat{MAB} = 90°»).', 'Về phía ngoài tam giác «ABC», dựng tam giác «ABM» vuông cân tại «A».'] },
+    { id: 'ph-hai-vuong-can', nhom: 'Dựng tam giác đều, vuông cân về một phía', ctx: 'tamgiac', kiem: ["eqlen A B A M","perp A B A M","eqlen A C A N","perp A C A N","opp M A B C","opp N A C B"], ve: 'M, N = tam giác vuông cân dựng ngoài AB, AC', cau: [
+      'Trên nửa mặt phẳng bờ «AB» không chứa «C», vẽ tam giác «ABM» vuông cân tại «A»; trên nửa mặt phẳng bờ «AC» không chứa «B», vẽ tam giác «ACN» vuông cân tại «A».', 'Về phía ngoài tam giác «ABC», dựng các tam giác «ABM» và «ACN» vuông cân tại «A».'] },
+    { id: 'ph-hai-doan-chung-trung-diem', nhom: 'Hai đoạn thẳng chung trung điểm', ctx: 'trong', kiem: ["mid O A B","mid O M N"], ve: 'O trung điểm cả AB và MN', cau: [
+      'Cho hai đoạn thẳng «AB» và «MN» cắt nhau tại trung điểm «O» của mỗi đoạn.', 'Cho hai đoạn thẳng «AB» và «MN» có chung trung điểm «O».', 'Cho hai đoạn thẳng «AB» và «MN» cắt nhau tại «O». Biết «O» là trung điểm của «AB» và «MN».', 'Cho «O» là trung điểm của hai đoạn thẳng «AB» và «MN».'] },
+    { id: 'ph-hai-duong-cao-cat-nhau', nhom: 'Đường cao, hình chiếu', ctx: 'tamgiac', kiem: ["foot M B A C","foot N C A B","ortho H A B C"], ve: 'hai đường cao BM, CN cắt nhau tại H', cau: [
+      'Kẻ các đường cao «BM ⊥ AC» («M ∈ AC») và «CN ⊥ AB» («N ∈ AB») cắt nhau tại «H».', 'Các đường cao «BM» và «CN» của tam giác «ABC» cắt nhau tại «H».', 'Kẻ «BM ⊥ AC» («M ∈ AC») và «CN ⊥ AB» («N ∈ AB»). Hai đường cao này cắt nhau tại «H».'] },
+    { id: 'ph-hai-phan-giac-cat-nhau', nhom: 'Phân giác', ctx: 'tamgiac', kiem: ["inc I A B C"], ve: 'I = giao hai tia phân giác (tâm nội tiếp)', cau: [
+      'Tia phân giác của góc «B» và tia phân giác của góc «C» cắt nhau tại «I».', 'Các tia phân giác của góc «B» và góc «C» cắt nhau tại «I».', 'Gọi «I» là giao điểm của hai tia phân giác góc «B» và góc «C».', 'Gọi «I» là giao điểm các tia phân giác của góc «B» và góc «C».'] },
+    { id: 'ph-hai-trung-truc-cat-nhau', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ["circ O A B C"], ve: 'O = giao hai đường trung trực', cau: [
+      'Đường trung trực của «AB» và đường trung trực của «AC» cắt nhau tại «O».', 'Các đường trung trực của «AB» và «AC» cắt nhau tại «O».', 'Gọi «O» là giao điểm của đường trung trực cạnh «AB» và đường trung trực cạnh «AC».'] },
+    { id: 'ph-hai-tam-giac-bang-nhau', nhom: 'Hai tam giác bằng nhau', ctx: 'trong', kiem: ["eqlen A B M N","eqlen B C N P","eqlen A C M P"], ve: 'tam giác MNP là bản sao của ABC', cau: [
+      'Cho tam giác «ABC» và tam giác «MNP» có «AB = MN», «BC = NP», «AC = MP».', 'Cho hai tam giác «ABC» và «MNP» có «AB = MN», «BC = NP», «CA = PM».'] },
+    { id: 'ph-tia-song-song-khac-phia', nhom: 'Đường thẳng qua một điểm song song', ctx: 'tamgiac', kiem: ['par A E B C', 'eqlen A E B C', 'opp E A B C'], ve: 'E trên tia Ax ∥ BC, khác phía C đối với AB', cau: [
+      'Qua «A» vẽ tia «Ax» song song với «BC» và nằm khác phía với điểm «C» đối với đường thẳng «AB». Trên tia «Ax» lấy điểm «E» sao cho «AE = BC».',
+      'Qua «A» kẻ tia «Ax» song song với «BC», nằm khác phía với «C» đối với «AB». Trên tia «Ax» lấy «E» sao cho «AE = BC».'] },
   ];
 
   // ---------- đổi tên điểm mới và dựng dạng chữ thường / LaTeX ----------

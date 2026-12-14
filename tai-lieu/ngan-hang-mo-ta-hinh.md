@@ -299,6 +299,14 @@ Cách vẽ trên ToanViet: `H = chan(M, A, B) ; K = chan(M, A, C)`
 - Kẻ MH ⊥ AB tại H, MK ⊥ AC tại K.
 - Gọi H và K lần lượt là hình chiếu vuông góc của M lên AB và AC.
 
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `hai đường cao BM, CN cắt nhau tại H`  
+Điều kiện đã kiểm: `foot M B A C`, `foot N C A B`, `ortho H A B C`
+
+- Kẻ các đường cao BM ⊥ AC (M ∈ AC) và CN ⊥ AB (N ∈ AB) cắt nhau tại H.
+- Các đường cao BM và CN của tam giác ABC cắt nhau tại H.
+- Kẻ BM ⊥ AC (M ∈ AC) và CN ⊥ AB (N ∈ AB). Hai đường cao này cắt nhau tại H.
+
 ### Trung tuyến
 
 **Bối cảnh: Cho tam giác ABC.**  
@@ -323,6 +331,15 @@ Cách vẽ trên ToanViet: `M = phân giác từ A cắt BC`
 - Kẻ phân giác AM của ΔABC (M thuộc BC).
 - Tia phân giác góc BAC cắt cạnh BC tại M.
 - Gọi M là chân đường phân giác kẻ từ A.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `I = giao hai tia phân giác (tâm nội tiếp)`  
+Điều kiện đã kiểm: `inc I A B C`
+
+- Tia phân giác của góc B và tia phân giác của góc C cắt nhau tại I.
+- Các tia phân giác của góc B và góc C cắt nhau tại I.
+- Gọi I là giao điểm của hai tia phân giác góc B và góc C.
+- Gọi I là giao điểm các tia phân giác của góc B và góc C.
 
 ### Điểm chia đoạn theo tỉ số
 
@@ -363,6 +380,13 @@ Cách vẽ trên ToanViet: `N: MN ∥ BC, N ∈ AC`
 - Qua M kẻ MN song song với BC (N thuộc AC).
 - Kẻ MN song song với BC với N thuộc cạnh AC.
 - Qua M vẽ đường thẳng song song BC, cắt cạnh AC tại N.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `E trên tia Ax ∥ BC, khác phía C đối với AB`  
+Điều kiện đã kiểm: `par A E B C`, `eqlen A E B C`, `opp E A B C`
+
+- Qua A vẽ tia Ax song song với BC và nằm khác phía với điểm C đối với đường thẳng AB. Trên tia Ax lấy điểm E sao cho AE = BC.
+- Qua A kẻ tia Ax song song với BC, nằm khác phía với C đối với AB. Trên tia Ax lấy E sao cho AE = BC.
 
 ### Giao điểm hai đường thẳng
 
@@ -411,6 +435,14 @@ Cách vẽ trên ToanViet: `đường tròn ngoại tiếp tam giác`
 - Cho tam giác ABC nội tiếp đường tròn tâm O.
 - Cho đường tròn (O) ngoại tiếp tam giác ABC.
 - Tam giác ABC nội tiếp đường tròn (O; R).
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `O = giao hai đường trung trực`  
+Điều kiện đã kiểm: `circ O A B C`
+
+- Đường trung trực của AB và đường trung trực của AC cắt nhau tại O.
+- Các đường trung trực của AB và AC cắt nhau tại O.
+- Gọi O là giao điểm của đường trung trực cạnh AB và đường trung trực cạnh AC.
 
 ### Điểm đối xứng, tia đối
 
@@ -563,3 +595,65 @@ Cách vẽ trên ToanViet: `OA = OB`
 
 - Cho góc xOy khác góc bẹt. Trên Ox lấy điểm A, trên Oy lấy điểm B sao cho OA = OB.
 - Cho góc xOy. Lấy A thuộc tia Ox, B thuộc tia Oy sao cho OA = OB.
+
+### Dựng tam giác đều, vuông cân về một phía
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `M = quay(B, A, 60) về phía ngoài`  
+Điều kiện đã kiểm: `eqlen A B A M`, `eqlen A B B M`, `opp M A B C`
+
+- Trên nửa mặt phẳng bờ AB không chứa C, dựng tam giác đều ABM.
+- Về phía ngoài tam giác ABC, dựng tam giác đều ABM.
+- Vẽ tam giác đều ABM (M và C nằm khác phía đối với đường thẳng AB).
+- Trên nửa mặt phẳng bờ AB không chứa điểm C, vẽ tam giác ABM đều.
+- Dựng ra phía ngoài tam giác đều ABM có cạnh AB.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `M, N = tam giác đều dựng ngoài AB, AC`  
+Điều kiện đã kiểm: `eqlen A B B M`, `eqlen A C C N`, `opp M A B C`, `opp N A C B`
+
+- Trên các nửa mặt phẳng bờ AB không chứa C và bờ AC không chứa B, lần lượt dựng các tam giác đều ABM và ACN.
+- Về phía ngoài tam giác ABC, dựng các tam giác đều ABM và ACN.
+- Dựng ra phía ngoài hai tam giác đều ABM và ACN.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `hai tam giác đều BME, CMN cùng phía với A`  
+Điều kiện đã kiểm: `eqlen B M B E`, `eqlen B M M E`, `eqlen C M C N`, `eqlen C M M N`, `same E B C A`, `same N B C A`
+
+- Lấy điểm M trên cạnh BC (M ≠ B, C). Trên nửa mặt phẳng bờ BC chứa A, vẽ các tam giác đều BME và CMN.
+- Lấy điểm M nằm trên cạnh BC. Trên nửa mặt phẳng bờ BC chứa A, dựng các tam giác đều BME và CMN.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `M = quay(B, A, 90) về phía ngoài`  
+Điều kiện đã kiểm: `eqlen A B A M`, `perp A B A M`, `opp M A B C`
+
+- Trên nửa mặt phẳng bờ AB không chứa C, vẽ tam giác ABM vuông cân tại A.
+- Trên nửa mặt phẳng bờ AB không chứa C, vẽ tam giác ABM vuông cân tại A (AM = AB, widehat{MAB} = 90°).
+- Về phía ngoài tam giác ABC, dựng tam giác ABM vuông cân tại A.
+
+**Bối cảnh: Cho tam giác ABC.**  
+Cách vẽ trên ToanViet: `M, N = tam giác vuông cân dựng ngoài AB, AC`  
+Điều kiện đã kiểm: `eqlen A B A M`, `perp A B A M`, `eqlen A C A N`, `perp A C A N`, `opp M A B C`, `opp N A C B`
+
+- Trên nửa mặt phẳng bờ AB không chứa C, vẽ tam giác ABM vuông cân tại A; trên nửa mặt phẳng bờ AC không chứa B, vẽ tam giác ACN vuông cân tại A.
+- Về phía ngoài tam giác ABC, dựng các tam giác ABM và ACN vuông cân tại A.
+
+### Hai đoạn thẳng chung trung điểm
+
+**Câu mở đầu tự đề cập hình**  
+Cách vẽ trên ToanViet: `O trung điểm cả AB và MN`  
+Điều kiện đã kiểm: `mid O A B`, `mid O M N`
+
+- Cho hai đoạn thẳng AB và MN cắt nhau tại trung điểm O của mỗi đoạn.
+- Cho hai đoạn thẳng AB và MN có chung trung điểm O.
+- Cho hai đoạn thẳng AB và MN cắt nhau tại O. Biết O là trung điểm của AB và MN.
+- Cho O là trung điểm của hai đoạn thẳng AB và MN.
+
+### Hai tam giác bằng nhau
+
+**Câu mở đầu tự đề cập hình**  
+Cách vẽ trên ToanViet: `tam giác MNP là bản sao của ABC`  
+Điều kiện đã kiểm: `eqlen A B M N`, `eqlen B C N P`, `eqlen A C M P`
+
+- Cho tam giác ABC và tam giác MNP có AB = MN, BC = NP, AC = MP.
+- Cho hai tam giác ABC và MNP có AB = MN, BC = NP, CA = PM.

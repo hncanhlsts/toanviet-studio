@@ -758,7 +758,7 @@
         }
       }
       // --- hình phẳng: đọc đề (src/dedehinh.js), vẽ ngay đầu lời giải; chỉ khi câu chưa có hình nào khác ---
-      if (fig === f0 && DH && DH.plane && /tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|hình thang|tứ giác|đường tròn|thẳng hàng|nằm giữa|tia\s|đường thẳng|đường trung trực|kề bù|đối đỉnh|O\s*xy|góc\s+(?:(?:nhọn|tù|vuông|bẹt)\s+)?\$?[a-z][A-Z][a-z]|đoạn thẳng|\\Delta\s*[A-Z]{3}|[Δ∆]\s*[A-Z]{3}|△|lục giác|tọa độ|toạ độ/.test(text) && !/hai\s+hình\s+(?:bình hành|chữ nhật|vuông)[^.]*không cùng nằm|(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu|miền nghiệm|đồ thị (?:của )?hàm số/i.test(text)) {
+      if (fig === f0 && DH && DH.plane && /tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|hình thang|tứ giác|đường tròn|thẳng hàng|nằm giữa|tia\s|đường thẳng|đường trung trực|kề bù|đối đỉnh|O\s*xy|góc\s+(?:(?:nhọn|tù|vuông|bẹt)\s+)?\$?[a-z][A-Z][a-z]|đoạn thẳng|\\triangle\s*[A-Z]{3}|\\Delta\s*[A-Z]{3}|[Δ∆]\s*[A-Z]{3}|△|lục giác|tọa độ|toạ độ/.test(text) && !/hai\s+hình\s+(?:bình hành|chữ nhật|vuông)[^.]*không cùng nằm|(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu|miền nghiệm|đồ thị (?:của )?hàm số/i.test(text)) {
         const vt = veTuDe(DH, 'plane', blk);
         const pl = vt && vt.r;
         if (pl && pl.script) {

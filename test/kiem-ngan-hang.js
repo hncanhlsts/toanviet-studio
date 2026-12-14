@@ -28,6 +28,10 @@ function kiem(P, rel, kg) {
     case 'circ': { const o = g(t[1]); const d = [t[2], t[3], t[4]].map((n) => len(sub(g(n), o))); return Math.max(...d) - Math.min(...d) < eps * d[0]; }
     case 'ortho': { const h = g(t[1]), a = g(t[2]), b = g(t[3]), c = g(t[4]); const d = (x, y, z) => Math.abs(dot(sub(h, x), sub(y, z))); return d(a, b, c) < 0.03 * len(sub(b, c)) * len(sub(h, a)) + 1e-3; }
     case 'ang': { const a = v(t[2], t[1]), b = v(t[2], t[3]); const deg = Math.acos(dot(a, b) / len(a) / len(b)) * 180 / Math.PI; return Math.abs(deg - +t[4]) < 1.5; }
+    // opp P U V W: P và W khác phía đối với đường thẳng UV; same: cùng phía
+    case 'opp': case 'same': { const f = (x) => { const d = v(t[2], t[3]), e = sub(g(x), g(t[2])); return d[0] * e[1] - d[1] * e[0]; }; const a = f(t[1]), b = f(t[4]); return t[0] === 'opp' ? a * b < 0 : a * b > 0; }
+    // inc I A B C: I cách đều ba đường thẳng AB, BC, CA (tâm nội tiếp)
+    case 'inc': { const A = g(t[2]), B = g(t[3]), C = g(t[4]), I = g(t[1]); const d = (U, V) => Math.abs((V[0] - U[0]) * (I[1] - U[1]) - (V[1] - U[1]) * (I[0] - U[0])) / len(sub(V, U)); const x = [d(A, B), d(B, C), d(C, A)]; return Math.max(...x) - Math.min(...x) < eps * x[0]; }
     case 'bis': { const a = v(t[2], t[3]), b = v(t[2], t[4]), m = v(t[2], t[1]); const an = (x, y) => Math.acos(dot(x, y) / len(x) / len(y)); return Math.abs(an(a, m) - an(m, b)) < 0.03 && colin(g(t[1]), g(t[3]), g(t[4])); }
     case 'perpPl': return Math.abs(dot(v(t[1], t[2]), v('A', 'B'))) < eps && Math.abs(dot(v(t[1], t[2]), v('A', 'D'))) < eps;
     case 'above': return g(t[1])[2] > 0.5;
