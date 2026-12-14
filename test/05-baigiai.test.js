@@ -72,6 +72,7 @@ DE_KHONG_GIAN.forEach(([ten, de, exp]) => thu(ten, () => {
   const L = r.script.split('\n');
   const miss = exp.has.filter((h) => !L.some((l) => l.trim() === h || l.includes(h)));
   dung(!miss.length, 'thiếu: ' + miss.join(' | ') + '\n' + r.script);
+  if (exp.khongChuaHieu) dung(!r.unknown.length, 'còn câu chưa hiểu: ' + r.unknown.join(' | '));
   const o = Object.assign({ id: 'dk' }, Space.viewOf(r.kind), { script: r.script });
   const res = Space.render(o, 360, 320);
   dung(!res.errors.length, 'vẽ lỗi: ' + res.errors.join('; '));

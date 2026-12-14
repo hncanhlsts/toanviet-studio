@@ -25,5 +25,14 @@ const DE_KHONG_GIAN = [
   ['Điểm chia đoạn theo tỉ số, giao với mặt phẳng',
     'Cho hình chóp $S.ABCD$ có đáy là hình bình hành. Lấy điểm $M$ thuộc cạnh $SC$ sao cho $SM = 2MC$. Gọi $I$ là giao điểm của $AM$ và $(SBD)$.',
     { has: ['M = chia(S, C, 0.667)', 'I = giao(A, M, Q1)', 'doan AM'] }],
+  ['Điểm trên cạnh: "là điểm trên cạnh … sao cho", tỉ số viết hai chiều, kèm điều kiện (M ≠ S, C)',
+    'Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Gọi $M$ là điểm thuộc cạnh $SC$ ($M \\neq S, C$). Trên cạnh $SA$ lấy điểm $P$ sao cho $SP = 2PA$. $N$ là điểm trên cạnh $AD$ sao cho $AN = 2ND$. $Q$ là điểm thuộc cạnh $SB$ sao cho $QB = 2QS$.',
+    { has: ['M = chia(S, C, 0.4)', 'P = chia(S, A, 0.667)', 'N = chia(A, D, 0.667)', 'Q = chia(S, B, 0.333)'], khongChuaHieu: true }],
+  ['Liệt kê: trên các cạnh SA, SB, SC lần lượt lấy các điểm M, N, P sao cho …',
+    'Cho hình chóp $S.ABC$. Trên các cạnh $SA, SB, SC$ lần lượt lấy các điểm $M, N, P$ sao cho $SM = 2MA$, $SN = 2NB$, $SP = 2PC$.',
+    { has: ['M = chia(S, A, 0.667)', 'N = chia(S, B, 0.667)', 'P = chia(S, C, 0.667)'], khongChuaHieu: true }],
+  ['Câu suy luận của lời giải (vì … nên, suy ra, do đó) không phải câu dựng hình',
+    'Cho hình chóp $S.ABCD$ có đáy $ABCD$ là hình bình hành. Vì $ABCD$ là hình bình hành nên $AD \\parallel BC$. Suy ra $MN$ là đường trung bình của tam giác $SCD$, do đó $MN \\parallel SD$.',
+    { has: ['chop S ABCD'], khongChuaHieu: true }],
 ];
 if (typeof module !== 'undefined') module.exports = DE_KHONG_GIAN;

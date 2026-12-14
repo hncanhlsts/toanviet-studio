@@ -33,6 +33,24 @@
     try { const v = new Function('return ' + e)(); return isFinite(v) && v > 0 ? v : null; } catch (err) { return null; }
   }
   const fx = (v) => String(Math.round(v * 1000) / 1000);
+  // Điều kiện chia tỉ số của điểm n trên đoạn sg = [E, F], viết ở mọi dạng thường gặp: SP = 2PC, MA = 2MS, PC = SP/2, SM = 2/3 SC,
+  // AM = (1)/(3)AB … Trả về t (vị trí tính từ E, 0 – 1) hoặc null nếu không hiểu.
+  function tiSo(n, sg, cond) {
+    const c = String(cond || '').replace(/\s+/g, '').replace(/[.;,]+$/, '').replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)');
+    const m = re('^(PN)(PN)=([\\d.()/]*)(PN)(PN)$').exec(c) || re('^(PN)(PN)=(PN)(PN)(?:/|:)?([\\d.]*)$').exec(c);
+    if (!m) return null;
+    let a, b, r;
+    if (/^[A-Z]/.test(m[3] || '') && m.length === 6 && /^[A-Z]/.test(m[3])) { a = [m[1], m[2]]; b = [m[3], m[4]]; r = m[5] ? 1 / lenVal(m[5]) : 1; if (!isFinite(r)) return null; }
+    else { a = [m[1], m[2]]; b = [m[4], m[5]]; r = m[3] === '' ? 1 : lenVal(m[3]); }
+    if (!r) return null;
+    const [E, F] = sg, has = (x, y) => x.includes(n) ? x.find((q) => q !== n) : null;
+    const whole = (x) => x.length === 2 && x.includes(E) && x.includes(F);
+    const ea = has(a, n), eb = has(b, n);
+    if (ea && eb && ((ea === E && eb === F) || (ea === F && eb === E))) { const t = ea === E ? r / (1 + r) : 1 / (1 + r); return t > 0 && t < 1 ? t : null; } // hai đoạn con
+    if (ea && whole(b)) { const t = ea === E ? r : 1 - r; return t > 0 && t < 1 ? t : null; } // một đoạn con so với cả cạnh
+    if (eb && whole(a)) { const k = 1 / r, t = eb === E ? k : 1 - k; return t > 0 && t < 1 ? t : null; }
+    return null;
+  }
 
   function space(text) {
     const t = norm(text);
@@ -265,18 +283,27 @@
         hit = true;
       }
       // điểm trên cạnh, chia theo tỉ số: M thuộc SC sao cho SM = 2MC / SM = (1)/(3)SC
-      const r6 = re('(PN)\\s+(?:thuộc|nằm trên|trên)\\s+(?:cạnh\\s+|đoạn\\s+(?:thẳng\\s+)?|đường thẳng\\s+)?((?:PN){2})(?:\\s+sao cho\\s+([^,;.]+))?', 'g');
+      const r6 = re('(PN)\\s+(?:là\\s+)?(?:một\\s+)?(?:điểm\\s+)?(?:thuộc|nằm trên|trên)\\s+(?:cạnh\\s+|đoạn\\s+(?:thẳng\\s+)?|đường thẳng\\s+)?((?:PN){2})(?:\\s*\\([^)]*\\))?(?:\\s+sao cho\\s+([^,;.]+))?', 'g');
       while ((q = r6.exec(snt))) {
         const n = q[1], sg = pairOf(q[2]); if (sg.length !== 2 || made.has(n) || cons.some((c) => c.name === n)) continue;
         let k = 0.4, ok = !q[3];
-        if (q[3]) {
-          const c3 = q[3].replace(/\s+/g, '');
-          let w;
-          if ((w = re('^(PN)(PN)=([\\d.()/]+)(PN)(PN)$').exec(c3)) && w[2] === n && w[4] === n) { const r = lenVal(w[3]); if (r) { k = w[1] === sg[0] ? r / (r + 1) : 1 / (r + 1); ok = true; } }
-          else if ((w = re('^(PN)(PN)=([\\d.()/]+)(PN)(PN)$').exec(c3)) && w[2] === n) { const r = lenVal(w[3]); if (r && r < 1) { k = w[1] === sg[0] ? r : 1 - r; ok = true; } }
-        }
+        if (q[3]) { const t = tiSo(n, sg, q[3]); if (t !== null) { k = t; ok = true; } }
         add(n, sg, n + ' = chia(' + nm(sg[0]) + ', ' + nm(sg[1]) + ', ' + fx(k) + ')', 'điểm trên cạnh');
         if (!ok) notes.push('điểm ' + n + ' trên ' + sg.join('') + ': chưa rõ vị trí, đặt tạm');
+        hit = true;
+      }
+      // trên các cạnh SA, SB, SC lần lượt lấy các điểm M, N, P sao cho SM = 2MA, SN = 2NB, SP = 2PC
+      const r7 = re('(?:trên|thuộc)\\s+(?:các\\s+)?(?:cạnh\\s+)?((?:PN){2}(?:\\s*(?:,|và)\\s*(?:PN){2})*)\\s+(?:lần lượt\\s+)?(?:lấy|chọn|xác định)\\s+(?:các\\s+)?(?:điểm\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)(?:\\s+sao cho\\s+(.+))?', 'g');
+      while ((q = r7.exec(snt))) {
+        const sgs = listPairs(q[1]).map(pairOf), ns = listNames(q[2]);
+        const conds = q[3] ? q[3].split(re('\\s*(?:,|và)\\s*(?=(?:PN)(?:PN)\\s*=)')).map((x) => x.trim()) : [];
+        ns.forEach((n, i) => {
+          const sg = sgs[i]; if (!sg || sg.length !== 2 || made.has(n) || cons.some((c) => c.name === n)) return;
+          const cd = conds.find((x) => namesIn(x.split('=')[0]).includes(n) && namesIn(x.split('=')[0]).some((c) => c === sg[0] || c === sg[1])) || conds[i];
+          const t = cd ? tiSo(n, sg, cd) : null;
+          add(n, sg, n + ' = chia(' + nm(sg[0]) + ', ' + nm(sg[1]) + ', ' + fx(t === null ? 0.4 : t) + ')', 'điểm trên cạnh');
+          if (t === null) notes.push('điểm ' + n + ' trên ' + sg.join('') + ': chưa rõ vị trí, đặt tạm');
+        });
         hit = true;
       }
       if (hit) used.add(si);
@@ -314,6 +341,8 @@
     sentences.forEach((snt, si) => {
       if (used.has(si)) return;
       if (/(chứng minh|tính|tìm|xác định|hỏi|so sánh|giải thích)/i.test(snt)) return;
+      // câu suy luận của lời giải (vì … nên, suy ra, do đó, bước 2: …) chỉ nêu kết quả, không dựng thêm gì
+      if (/(?:^|[\s("“])(?:vì|do đó|suy ra|nên|vậy|bước\s*\d|⇒|⟹|theo (?:tính chất|định lí|định lý))(?![a-zà-ỹ])/i.test(snt) && !/(?:kẻ|dựng|lấy điểm|sao cho)\s/i.test(snt)) return;
       if (re('(PN)\\s+(?:là|thuộc)\\s+|kẻ\\s+|sao cho|lấy điểm|dựng\\s+').test(snt) && !/(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu/i.test(snt)) unknown.push(snt.trim());
     });
     const tpl = kind === 'chop' ? (base.length === 3 ? 'k_chop3sa' : 'k_chop4sa') : kind === 'tudien' ? 'k_tudien' : solidKind === 'lapphuong' ? 'k_lapphuong' : solidKind ? 'k_hop' : base.length === 3 ? 'k_langtru3' : 'k_hop';
