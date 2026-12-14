@@ -34,6 +34,12 @@ Máy này chưa cài `tesseract`.
 
 Nguồn Word chưa mở: `10-11-12-WORD SBT KNTT-CẢ NĂM-x.zip` (214 tệp), các tệp `.md` trong `Sinh de AI` (đã dùng: Toán 11 quan hệ song song, Toán 7 chương 4 tổng hợp; chưa dùng: `Bai_tap_thuc_te_Toan7_Chuong3/4`, `De_Kiem_Tra_Cuoi_HK1_Toan7_De1-4`).
 
+## Đã làm trong đợt rà soát đầu (14/12/2026)
+- Dùng PyMuPDF (`import pymupdf`) thay cho `pdftotext`: đọc đúng chữ Việt ở hai sách hình học HSG 9 (`650369921-…Hinh-Hoc-9-2.pdf`, `680682639-…Hinh-Hoc-Boi-Duong-Hoc-Sinh-Gioi-Thcs.pdf`). Các sách Hình học 7 và HSG 7 vẫn vỡ chữ với cả hai công cụ.
+- Lọc được 1111 đề mở đầu "Cho …" (tam giác, đường tròn, tứ giác); lúc đầu vẽ đủ 221 đề (20%). Phần lớn đề chưa vẽ đủ là đề HSG nhiều tầng, kèm nhiễu do trích PDF (đầu trang, ký hiệu hình, công thức rời). Chỉ số này không phải tỉ lệ thành công trên đề thường.
+- Đã thêm quy tắc đọc đề và 18 ý vào ngân hàng cho: đường tròn nội tiếp tiếp xúc ba cạnh, hai đường tròn tâm–bán kính cắt nhau, ba cát tuyến qua một điểm trong tam giác, đối xứng qua trung điểm, dựng hình bình hành thêm đỉnh, ba chân đường cao, chân phân giác, giao điểm tia–cạnh, trung điểm cung, hai tiếp tuyến vẽ từ B và C, giao điểm thứ hai với đường tròn, hai đường tròn đường kính chung đầu mút, đường tròn tâm tiếp xúc đường thẳng, lấy điểm trên đường vuông góc sao cho dài bằng đoạn cho trước, đường tròn cắt hai cạnh, phân giác / đường song song cắt đường tròn.
+- Còn tồn tại (chưa làm): đường tròn đi qua hai điểm và tiếp xúc với đường tròn khác; tiếp tuyến chung ngoài; "phân giác ngoài của góc … cắt cạnh …"; "hai đường tròn (I), (K) tiếp xúc nhau và cùng tiếp xúc …"; "một đường thẳng qua F song song BC cắt AB, EB, EC, AC theo thứ tự tại M, P, Q, N" (nhiều giao điểm một đường); các câu hỏi cực trị / quỹ tích (chỉ cần vẽ hình gốc).
+
 ## Việc còn lại
 1. Chọn nguồn đọc được chữ, lọc các câu mô tả hình (mở đầu "Cho …", "Gọi …", "Vẽ/Kẻ/Dựng …", "Trên tia … lấy …", "Qua … kẻ …").
 2. Đưa từng đề qua `DH.plane` / `DH.space`, gom các câu "chưa hiểu" theo cấu trúc, xếp theo tần suất.

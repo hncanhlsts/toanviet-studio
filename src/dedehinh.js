@@ -99,7 +99,24 @@
 
   // cách viết riêng của hình không gian (ở hình phẳng "AB cắt CD tại E" có luật riêng, giữ nguyên)
   function dongNghiaTrungDiem(s) {
+    const ds = (x) => x.match(/[A-Z]'*/g) || [];
     return s
+      .replace(/vòng tròn/g, 'đường tròn')
+      // gọi (I) là đường tròn … → đường tròn (I) …
+      .replace(re('(?:gọi|cho)\\s+\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s+là\\s+đường tròn\\s+(nội|ngoại) tiếp', 'g'), 'đường tròn ($1) $2 tiếp')
+      // đường tròn ngoại tiếp tam giác ABC có tâm O, bán kính R → thêm câu "O là tâm đường tròn ngoại tiếp"
+      .replace(re('đường tròn\\s+ngoại tiếp\\s+tam giác\\s+((?:PN){3})\\s*,?\\s*(?:có\\s+)?tâm\\s+(PN)(?:\\s*,?\\s*(?:và\\s+)?bán kính\\s+R)?', 'g'), 'tam giác $1 . gọi $2 là tâm đường tròn ngoại tiếp tam giác $1 ')
+      .replace(re('đường tròn\\s*\\(\\s*(PN)\\s*\\)\\s+đường kính', 'g'), 'đường tròn tâm $1 đường kính')
+      // trung điểm cung AB → điểm chính giữa cung AB
+      .replace(re('(?<![a-zà-ỹ])trung điểm\\s+(?:của\\s+)?cung\\s+', 'g'), 'điểm chính giữa cung ')
+      // giao điểm của tia AO và cạnh BC → giao điểm của AO và BC
+      .replace(re('giao điểm\\s+(?:của\\s+)?(?:tia|cạnh|đường thẳng|đoạn thẳng|đường)\\s+((?:PN){2})\\s+(?:và|với)\\s+(?:tia|cạnh|đường thẳng|đoạn thẳng|đường)?\\s*((?:PN){2})(?![A-Za-z])', 'g'), 'giao điểm của $1 và $2')
+      // D, E, F là các chân đường cao (của tam giác ABC) kẻ từ A, B, C
+      .replace(re('((?:PN)(?:\\s*(?:,|và)\\s*PN)*)\\s+(?:tương ứng\\s+|lần lượt\\s+|theo thứ tự\\s+)?là\\s+(?:các\\s+)?chân\\s+(?:các\\s+)?đường cao\\s+(?:của\\s+tam giác\\s+(?:PN){3}\\s+)?(?:kẻ|hạ|xuất phát)\\s+từ\\s+(?:các\\s+)?(?:đỉnh\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)', 'g'), (m0, a, b) => { const F = ds(a), V = ds(b); return F.length === V.length ? V.map((v, i) => 'kẻ đường cao ' + v + F[i]).join(' . ') + ' ' : m0; })
+      // D là chân đường phân giác (trong) góc A / giao điểm của phân giác góc A với BC
+      .replace(re('(PN)\\s+là\\s+(?:chân\\s+đường\\s+phân giác|giao điểm\\s+của\\s+(?:đường\\s+|tia\\s+)?phân giác)\\s+(?:trong\\s+)?(?:của\\s+)?(?:góc\\s+)?(PN)(?![A-Za-z])(?:\\s+(?:với|và)\\s+(?:cạnh\\s+)?(?:PN){2})?', 'g'), 'kẻ phân giác $2$1 ')
+      // từ H dựng HM, HN lần lượt vuông góc với AC, AB
+      .replace(re('(?:từ\\s+)?(PN)\\s+(?:kẻ|dựng|vẽ)\\s+(PN)(PN)\\s*(?:,|và)\\s*(PN)(PN)\\s+(?:lần lượt|theo thứ tự)\\s+(?:vuông góc|⊥)\\s+(?:với\\s+)?(PN)(PN)\\s*(?:,|và)\\s*(PN)(PN)', 'g'), 'từ $1 kẻ $2$3 ⊥ $6$7 . từ $1 kẻ $4$5 ⊥ $8$9 ')
       // "nằm khác phía với C đối với đường thẳng AB" → "trên nửa mặt phẳng bờ AB không chứa C"
       .replace(re('(?:và\\s+)?(?:nằm\\s+|lấy\\s+)?(cùng|khác)\\s+phía\\s+(?:với\\s+)?(?:điểm\\s+)?(PN)\\s+(?:đối với|so với)\\s+(?:đường thẳng\\s+)?(PN)(PN)', 'g'), (m0, k, w, u, v) => ', trên nửa mặt phẳng bờ ' + u + v + (k === 'khác' ? ' không chứa ' : ' chứa ') + w + ' ')
       .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+)?đường trung trực\\s+(?:của\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s+và\\s+(?:đường trung trực\\s+)?(?:của\\s+)?(?:cạnh\\s+|đoạn thẳng\\s+)?(PN)(PN)(?![A-Za-z])', 'g'), 'đường trung trực của $2$3 và $4$5 cắt nhau tại $1 ')
@@ -647,6 +664,11 @@
     {
       const NM = "[A-Z](?:'{1,2}|\\d)?";
       const baseName0 = (/tam giác\s+(?:[a-zà-ỹ]+\s+)?([A-Z]{3})(?![A-Za-z])/.exec(t) || [])[1];
+      // "… cắt đường tròn ngoại tiếp tam giác ABC tại D": đường tròn chưa có tên → đặt tên cho tâm (O hoặc chữ còn trống) ngay sau câu đầu
+      if (baseName0 && /cắt\s+(?:lại\s+)?đường tròn\s+ngoại tiếp(?:\s+tam giác(?:\s+[A-Z]{3})?)?(?!\s*\()/.test(t) && !/tâm\s+đường tròn\s+ngoại tiếp|nội tiếp\s+(?:trong\s+)?đường tròn|ngoại tiếp\s+tam giác\s+[A-Z]{3}\s*(?:,\s*)?(?:có\s+)?tâm|\(\s*[A-Z]\s*(?:;[^)]*)?\)/.test(t)) {
+        const L0 = ['O', 'Q', 'K', 'J', 'W'].find((c) => !new RegExp('(?<![A-Za-z])' + c + "(?![A-Za-z'\\d])").test(t));
+        if (L0) { t = t.replace(/cắt\s+(lại\s+)?đường tròn\s+ngoại tiếp(?:\s+tam giác(?:\s+[A-Z]{3})?)?(?!\s*\()/g, (m0, l) => 'cắt ' + (l || '') + 'đường tròn (' + L0 + ')'); const kk = t.search(/\.\s/); const ins = ' Gọi ' + L0 + ' là tâm đường tròn ngoại tiếp tam giác ' + baseName0 + '.'; t = kk < 0 ? t + ins : t.slice(0, kk + 1) + ins + t.slice(kk + 1); }
+      }
       const R2 = (s, f) => new RegExp(s.replace(/NM/g, NM), f || 'g');
       t = t
         // "góc $\widehat{AMC}$" → "góc góc AMC": một chữ góc
@@ -1128,6 +1150,36 @@
         const ta = tanAt(A0, O), tb = tanAt(B0, O);
         add(M0, [A0, B0, O], M0 + ' = giao(' + A0 + ', ' + ta[0] + ', ' + B0 + ', ' + tb[0] + ')', 'hai tiếp tuyến cắt nhau', ['doan ' + A0 + M0 + ' ' + B0 + M0]); hit = true;
       }
+      // các tiếp tuyến vẽ từ B và C của đường tròn (O) cắt nhau tại A
+      const rtt3 = re('tiếp tuyến\\s+(?:vẽ|kẻ|dựng)\\s+(?:từ|tại)\\s+(?:hai điểm\\s+)?(PN)\\s*(?:,|và)\\s*(PN)\\s+(?:của|với)\\s+(?:đường tròn\\s*)?(?:\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s*)?cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = rtt3.exec(snt))) {
+        const O = q[3] || lastC, A0 = q[1], B0 = q[2], M0 = q[4]; if (!O || circReg[O] === undefined || isDef(M0)) continue;
+        const ta = tanAt(A0, O), tb = tanAt(B0, O);
+        add(M0, [A0, B0, O], M0 + ' = giao(' + A0 + ', ' + ta[0] + ', ' + B0 + ', ' + tb[0] + ')', 'hai tiếp tuyến cắt nhau', ['doan ' + A0 + M0 + ' ' + B0 + M0]); hit = true;
+      }
+      // P là giao điểm thứ hai của AH với (O) (P khác A)
+      const rgd2 = re('(?<![A-Za-z])(PN)\\s+là\\s+giao điểm\\s+thứ\\s+(?:hai|2)\\s+của\\s+(?:đường thẳng\\s+|tia\\s+)?(PN)(PN)\\s+(?:với|và)\\s+(?:đường tròn\\s*)?\\(\\s*(PN)\\s*(?:;[^)]*)?\\)(?:\\s*\\(\\s*(?:PN\\s+)?khác\\s+(PN)\\s*\\))?', 'g');
+      while ((q = rgd2.exec(snt))) {
+        const n = q[1], U = q[2], V = q[3], O = q[4]; if (isDef(n) || circReg[O] === undefined) continue;
+        const onO = (c) => (circOn[O] || []).includes(c) || (O === (cir && cir.o) && onC.has(c));
+        const ex = q[5] || (onO(U) ? U : onO(V) ? V : U), o2 = ex === U ? V : U;
+        add(n, [U, V, O], n + ' = giaotronkhac(' + ex + ', ' + o2 + ', ' + O + ', ' + circReg[O] + ', ' + ex + ')', 'giao điểm thứ hai với đường tròn', ['doan ' + ex + n]); onC.add(n); hit = true;
+      }
+      // hai đường tròn đường kính AB và AC (chung đầu mút A) cắt nhau tại M: M là chân đường cao hạ từ A
+      const r2dk = re('đường tròn\\s+đường kính\\s+(PN)(PN)\\s+và\\s+(?:đường tròn\\s+)?(?:đường kính\\s+)?(PN)(PN)\\s*,?\\s*(?:chúng\\s+|hai đường tròn\\s+)?cắt nhau\\s+tại\\s+(?:điểm\\s+)?(?:thứ\\s+(?:hai|2)\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = r2dk.exec(snt))) {
+        const a = [q[1], q[2]], b = [q[3], q[4]], n = q[5], com = a.find((c) => b.includes(c)); if (!com || isDef(n)) continue;
+        const o1 = a.find((c) => c !== com), o2 = b.find((c) => c !== com); if (!isDef(o1) || !isDef(o2)) continue;
+        add(n, [com, o1, o2], n + ' = chan(' + com + ', ' + o1 + ', ' + o2 + ')', 'giao điểm thứ hai của hai đường tròn đường kính chung đầu mút', ['doan ' + com + n]); hit = true;
+      }
+      // vẽ đường tròn tâm D tiếp xúc với BC tại E (D, E chưa có): E trên BC, D trên đường vuông góc với BC tại E
+      const rtx9 = re('đường tròn\\s+(?:tâm\\s+|\\(\\s*)(PN)\\s*\\)?\\s*tiếp xúc\\s+(?:với\\s+)?(?:đường thẳng\\s+|cạnh\\s+)?(PN)(PN)\\s+tại\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = rtx9.exec(snt))) {
+        const D0 = q[1], U = q[2], V = q[3], E0 = q[4]; if (!isDef(U) || !isDef(V) || isDef(D0)) continue;
+        if (!isDef(E0)) add(E0, [U, V], E0 + ' = chia(' + U + ', ' + V + ', 0.45)', 'tiếp điểm trên ' + U + V, ['diem ' + E0]);
+        const h = helper(); hidden.push(h);
+        add(D0, [U, V, E0], h + ' = quay(' + V + ', ' + E0 + ', 90)\n' + D0 + ' = chia(' + E0 + ', ' + h + ', 0.5)', 'tâm đường tròn tiếp xúc ' + U + V + ' tại ' + E0, ['duongtron ' + D0 + ' ' + E0, 'doan ' + D0 + E0, 'vuong ' + D0 + E0 + V]); hit = true;
+      }
       // kẻ dây BC vuông góc với OA tại H: H là chân đường vuông góc hạ từ B xuống OA, C đối xứng với B qua H (cả hai trên đường tròn)
       const rdv = re('dây\\s+(?:cung\\s+)?(PN)(PN)\\s+vuông góc với\\s+(?:đường thẳng\\s+|bán kính\\s+)?(PN)(PN)(?:\\s+tại\\s+(?:điểm\\s+)?(PN))?', 'g');
       while ((q = rdv.exec(snt))) {
@@ -1165,6 +1217,51 @@
         const ex = on(U) ? U : (on(V) ? V : U);
         add(n, [U, V, O], n + ' = giaotronkhac(' + U + ', ' + V + ', ' + O + ', ' + circReg[O] + ', ' + ex + ')', 'giao với đường tròn', ['doan ' + U + n + ' ' + V + n]);
         (circOn[O] = circOn[O] || []).push(n); hit = true;
+      }
+      // tia phân giác của góc BAC cắt đường tròn (O) tại D (D khác A) / qua A kẻ đường thẳng song song (vuông góc) với BC cắt (O) tại D
+      {
+        const onO = (O, c) => (circOn[O] || []).includes(c) || (O === (cir && cir.o) && onC.has(c));
+        const rpc2 = re('(?:tia\\s+|đường\\s+)?phân giác\\s+(?:của\\s+)?(?:góc\\s+)?(PN)(PN)(PN)\\s+cắt\\s+(?:lại\\s+)?(?:đường tròn\\s*)?\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(?:thứ\\s+(?:hai|2)\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rpc2.exec(snt))) {
+          const [X, V, Y, O, n] = [q[1], q[2], q[3], q[4], q[5]]; if (isDef(n) || circReg[O] === undefined || !isDef(V) || !isDef(X) || !isDef(Y)) continue;
+          const h = helper(); hidden.push(h);
+          add(n, [X, V, Y, O], h + ' = phangiacgoc(' + X + ', ' + V + ', ' + Y + ')\n' + n + ' = giaotronkhac(' + V + ', ' + h + ', ' + O + ', ' + circReg[O] + ', ' + V + ')', 'phân giác cắt đường tròn', ['doan ' + V + n]); onC.add(n); circOn[O] = (circOn[O] || []).concat([n]); hit = true;
+        }
+        const rq9c = re('(?:qua|từ)\\s+(?:điểm\\s+)?(PN)\\s*,?\\s*(?:kẻ|vẽ|dựng)?\\s*(?:đường thẳng|tia)?\\s*(song song|vuông góc)\\s+với\\s+(?:đường thẳng\\s+|cạnh\\s+)?(PN)(PN)\\s*,?\\s*(?:và\\s+)?cắt\\s+(?:lại\\s+)?(?:đường tròn\\s*)?\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(?:thứ\\s+(?:hai|2)\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rq9c.exec(snt))) {
+          const [P0, kd, X, Y, O, n] = [q[1], q[2], q[3], q[4], q[5], q[6]]; if (isDef(n) || circReg[O] === undefined || !isDef(P0) || !onO(O, P0)) continue;
+          const h = helper(); hidden.push(h);
+          add(n, [P0, X, Y, O], (kd === 'song song' ? h + ' = tinhtien(' + P0 + ', ' + X + ', ' + Y + ')' : (() => { const h2 = helper(); hidden.push(h2); return h2 + ' = tinhtien(' + P0 + ', ' + X + ', ' + Y + ')\n' + h + ' = quay(' + h2 + ', ' + P0 + ', 90)'; })()) + '\n' + n + ' = giaotronkhac(' + P0 + ', ' + h + ', ' + O + ', ' + circReg[O] + ', ' + P0 + ')', 'đường qua ' + P0 + ' cắt đường tròn', ['doan ' + P0 + n]); onC.add(n); circOn[O] = (circOn[O] || []).concat([n]); hit = true;
+        }
+      }
+      // "C nằm giữa B và E" (E chưa có): E trên tia BC, qua C; phân giác ngoài tại A cắt đường thẳng BC tại D
+      {
+        const rbt = re('(?<![A-Za-z])(PN)\\s+nằm giữa\\s+(?:hai\\s+điểm\\s+)?(PN)\\s+và\\s+(PN)(?![A-Za-z])', 'g');
+        while ((q = rbt.exec(snt))) {
+          const [m, a, b] = [q[1], q[2], q[3]];
+          const riengCau = (x) => sentences.filter((y) => new RegExp('(?<![A-Za-z])' + x + "(?![A-Za-z'\\d])").test(y)).length === 1; // điểm chỉ xuất hiện ở câu này
+          if (!/thẳng hàng/.test(snt)) continue;
+          if (isDef(m) && isDef(a) && !isDef(b) && riengCau(b)) { add(b, [a, m], b + ' = chia(' + a + ', ' + m + ', 1.6)', b + ' nằm trên tia ' + a + m + ', qua ' + m, ['doan ' + a + b]); hit = true; }
+          else if (isDef(m) && isDef(b) && !isDef(a) && riengCau(a)) { add(a, [b, m], a + ' = chia(' + b + ', ' + m + ', 1.6)', a + ' nằm trên tia ' + b + m + ', qua ' + m, ['doan ' + a + b]); hit = true; }
+        }
+        const rpn = re('(?:tia\\s+|đường\\s+)?phân giác ngoài\\s+(?:của\\s+(?:góc\\s+)?|tại\\s+đỉnh\\s+|(?:của\\s+)?(?:tam giác\\s+[A-Z]{3}\\s+)?tại\\s+)(PN)\\s*(?:của\\s+tam giác\\s+[A-Z]{3}\\s+)?cắt\\s+(?:đường thẳng\\s+|cạnh\\s+)?(PN)(PN)\\s+tại\\s+(PN)(?![A-Za-z])', 'g');
+        while ((q = rpn.exec(snt))) {
+          const [A0, U, V, n] = [q[1], q[2], q[3], q[4]]; if (isDef(n) || !isDef(A0) || !isDef(U) || !isDef(V)) continue;
+          const h = helper(), h2 = helper(); hidden.push(h, h2);
+          add(n, [A0, U, V], h + ' = phangiacgoc(' + U + ', ' + A0 + ', ' + V + ')\n' + h2 + ' = quay(' + h + ', ' + A0 + ', 90)\n' + n + ' = giao(' + A0 + ', ' + h2 + ', ' + U + ', ' + V + ')', 'phân giác ngoài cắt ' + U + V, ['doan ' + A0 + n]); hit = true;
+        }
+      }
+      // đường tròn (O) / đường kính BC cắt AB, AC lần lượt tại E, F: mỗi giao điểm là giao điểm khác điểm đã nằm trên đường tròn
+      const rc2 = re('(?<!(?:của|với)\\s+)đường tròn\\s*(?:\\(\\s*(PN)\\s*(?:;[^)]*)?\\)|tâm\\s+(PN)(?:\\s+đường kính\\s+(PN)(PN))?|đường kính\\s+(PN)(PN))\\s+cắt\\s+(?:các\\s+)?(?:cạnh\\s+|đường thẳng\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s*(?:,|và)\\s*(?:cạnh\\s+|đường thẳng\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s+(?:lần lượt\\s+|theo thứ tự\\s+|tương ứng\\s+)?(?:tại|ở)\\s+(?:các\\s+)?(?:điểm\\s+)?(PN)\\s*(?:,|và)\\s*(PN)(?![A-Za-z])', 'g');
+      while ((q = rc2.exec(snt))) {
+        let O = q[1] || q[2], dk = q[3] ? [q[3], q[4]] : q[5] ? [q[5], q[6]] : null;
+        if (dk && !(O && circReg[O] !== undefined)) { const k = dk.slice().sort().join(''); if (!diaReg[k]) { const h = helper(); hidden.push(h); cons.push({ name: h, need: dk, line: h + ' = trungdiem(' + dk[0] + ', ' + dk[1] + ')', src: '', more: ['duongtron ' + h + ' ' + dk[0]] }); diaReg[k] = h; circReg[h] = dk[0]; circOn[h] = dk.slice(); } O = diaReg[k]; lastC = O; }
+        if (!O || circReg[O] === undefined) continue;
+        const on2 = (c) => (circOn[O] || []).includes(c) || (O === (cir && cir.o) && onC.has(c));
+        [[q[7], q[8], q[11]], [q[9], q[10], q[12]]].forEach(([U, V, n]) => {
+          if (isDef(n)) return; const ex = on2(U) ? U : on2(V) ? V : U, o2 = ex === U ? V : U;
+          add(n, [U, V, O], n + ' = giaotronkhac(' + ex + ', ' + o2 + ', ' + O + ', ' + circReg[O] + ', ' + ex + ')', 'đường tròn cắt ' + U + V, ['doan ' + ex + n]); onC.add(n); circOn[O] = (circOn[O] || []).concat([n]);
+        }); hit = true;
       }
       // đường tròn (này) cắt các cạnh AB và AC lần lượt tại D và E (khác A)
       // đường tròn (này / (O) / đường kính BC) cắt AB, AC lần lượt tại E và D: giao điểm khác điểm đã nằm trên đường tròn
@@ -1796,6 +1893,7 @@
         const n = q[1] || q[2] || q[3] || q[4], ns = (q[6] || (baseNames.length === 3 ? baseNames.join('') : tris[0] || '')).split(''), out = q[5] === 'ngoại';
         if (ns.length !== 3) continue;
         if (n) add(n, ns, n + ' = ' + (out ? 'tamngoai' : 'tamnoi') + '(' + ns.join(', ') + ')', out ? 'tâm đường tròn ngoại tiếp' : 'tâm đường tròn nội tiếp', [(out ? 'duongtron ' + n + ' ' + ns[0] : 'noitiep ' + ns.join('')), 'diem ' + n]);
+        if (n && out) { circReg[n] = ns[0]; circOn[n] = ns.slice(); if (!lastC) lastC = n; }
         else if (ns.every(isDef)) cons.push({ name: '', need: ns, line: '', src: '', more: [(out ? 'ngoaitiep ' : 'noitiep ') + ns.join('')] });
         hit = true;
       }
@@ -1915,12 +2013,75 @@
           hit = true;
         }
       }
+      // vẽ hình bình hành ACMN (đã có ba đỉnh, một đỉnh mới): đỉnh mới = hai đỉnh kề − đỉnh đối
+      {
+        const rhb = re('(?:vẽ|dựng)\\s+(?:thêm\\s+)?hình bình hành\\s+(PN)(PN)(PN)(PN)(?![A-Za-z])', 'g');
+        while ((q = rhb.exec(snt))) {
+          const v = [q[1], q[2], q[3], q[4]], moi = v.filter((c) => !isDef(c));
+          // hai đỉnh liền nhau chưa có (ACMN, A và C đã có): M xoay A quanh C một góc nhọn, N = A + (M − C)
+          if (moi.length === 2 && isDef(v[0]) && isDef(v[1])) { add(v[2], [v[0], v[1]], v[2] + ' = quay(' + v[0] + ', ' + v[1] + ', -72)', 'hình bình hành (đỉnh còn thiếu)', ['doan ' + v[1] + v[2]]); add(v[3], [v[0], v[1], v[2]], v[3] + ' = tinhtien(' + v[0] + ', ' + v[1] + ', ' + v[2] + ')', 'hình bình hành', ['doan ' + v[2] + v[3] + ' ' + v[3] + v[0]]); hit = true; continue; }
+          if (moi.length !== 1) continue;
+          const i = v.indexOf(moi[0]), pr = v[(i + 3) % 4], nx = v[(i + 1) % 4], op = v[(i + 2) % 4];
+          add(moi[0], [pr, nx, op], moi[0] + ' = tinhtien(' + pr + ', ' + op + ', ' + nx + ')', 'hình bình hành', ['doan ' + v[0] + v[1] + ' ' + v[1] + v[2] + ' ' + v[2] + v[3] + ' ' + v[3] + v[0]]); hit = true;
+        }
+      }
+      // trên đường thẳng qua H vuông góc với BC lấy điểm P sao cho HP = BC (độ dài bằng một đoạn đã có)
+      {
+        const rvh = re('(?:trên\\s+)?(?:đường thẳng\\s+)?qua\\s+(PN)\\s+(?:và\\s+|kẻ\\s+đường thẳng\\s+)?vuông góc\\s+(?:với\\s+)?(PN)(PN)\\s*,?\\s*(?:lấy|xác định)\\s+(?:điểm\\s+)?(PN)\\s+sao cho\\s+(?:(PN)(PN)\\s*=\\s*(PN)(PN)|(PN)(PN)\\s*=\\s*(PN)(PN))', 'g');
+        while ((q = rvh.exec(snt))) {
+          const H0 = q[1], X = q[2], Y = q[3], n = q[4], a = [q[5] || q[9], q[6] || q[10]], b = [q[7] || q[11], q[8] || q[12]];
+          if (isDef(n) || !a.includes(H0) || !a.includes(n) || !isDef(b[0]) || !isDef(b[1])) continue;
+          const h = helper(); hidden.push(h);
+          add(n, [H0, X, Y, b[0], b[1]], h + ' = quay(' + b[1] + ', ' + b[0] + ', 90)\n' + n + ' = tinhtien(' + H0 + ', ' + b[0] + ', ' + h + ')', 'trên đường vuông góc, cách ' + H0 + ' đúng ' + b[0] + b[1], ['doan ' + H0 + n, 'vuong ' + n + H0 + X]); hit = true;
+        }
+      }
       // "hai đường cao này cắt nhau tại H" (đã kẻ hai đường cao ở câu trước): H là trực tâm
       {
         const rht = re('(?:hai|các)\\s+đường cao\\s+(?:này|đó|trên|ấy)\\s+cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
         while ((q = rht.exec(snt))) {
           const n = q[1], tr = baseNames.length === 3 ? baseNames : (tris[0] || '').split(''); if (isDef(n) || tr.length !== 3) continue;
           add(n, tr, n + ' = tructam(' + tr.join(', ') + ')', 'giao hai đường cao (trực tâm)'); hit = true;
+        }
+      }
+      // đường tròn (I) nội tiếp tam giác ABC, tiếp xúc với BC, CA, AB lần lượt tại D, E, F
+      {
+        const rin = re('đường tròn\\s*(?:tâm\\s+(PN)|\\(\\s*(PN)\\s*(?:;[^)]*)?\\))\\s*nội tiếp\\s+(?:tam giác\\s*((?:PN){3})?\\s*)?,?\\s*(?:và\\s+)?tiếp xúc\\s+(?:với\\s+)?(?:(?:các\\s+)?(?:cạnh\\s+|đường thẳng\\s+))?((?:PN){2})\\s*,\\s*((?:PN){2})\\s*,?\\s*(?:và\\s+)?((?:PN){2})\\s*,?\\s*(?:lần lượt\\s+|theo thứ tự\\s+|tương ứng\\s+)?(?:tại|ở)\\s+(?:các\\s+)?(?:điểm\\s+)?(PN)\\s*,?\\s*(?:và\\s+)?(PN)\\s*,?\\s*(?:và\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rin.exec(snt))) {
+          const I0 = q[1] || q[2], tr = (q[3] ? q[3].match(/[A-Z]'*/g) : baseNames.length === 3 ? baseNames : (tris[0] || '').split('')); if (!tr || tr.length !== 3) continue;
+          const sides = [q[4], q[5], q[6]], pts = [q[7], q[8], q[9]];
+          if (!isDef(I0)) add(I0, tr, I0 + ' = tamnoi(' + tr.join(', ') + ')', 'tâm đường tròn nội tiếp', []);
+          pts.forEach((n, i) => { const [U, V] = sides[i].match(/[A-Z]'*/g); if (!isDef(n)) add(n, [I0, U, V], n + ' = chan(' + I0 + ', ' + U + ', ' + V + ')', 'tiếp điểm của đường tròn nội tiếp', ['doan ' + I0 + n, 'vuong ' + I0 + n + U]); });
+          hit = true;
+        }
+      }
+      // đường tròn tâm B bán kính BA và đường tròn tâm C bán kính CA cắt nhau tại D (khác A): D đối xứng với A qua BC
+      {
+        const r2b = re('đường tròn\\s+tâm\\s+(PN)\\s+bán kính\\s+(PN)(PN)\\s+và\\s+(?:đường tròn\\s+)?tâm\\s+(PN)\\s+bán kính\\s+(PN)(PN)\\s*,?\\s*(?:chúng\\s+)?cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)(?:\\s+khác\\s+(PN))?', 'g');
+        while ((q = r2b.exec(snt))) {
+          const X = q[1], Y = q[4], A0 = q[2] === X ? q[3] : q[2], n = q[7]; if (q[3] !== q[6] && q[2] !== q[5] && q[2] !== q[6] && q[3] !== q[5]) continue;
+          if (isDef(n) || !isDef(X) || !isDef(Y)) continue;
+          const com = [q[2], q[3]].find((c) => c !== X), h = helper(); hidden.push(h);
+          add(n, [X, Y, com], h + ' = chan(' + com + ', ' + X + ', ' + Y + ')\n' + n + ' = doixung(' + com + ', ' + h + ')', 'giao điểm thứ hai của hai đường tròn (đối xứng qua đường nối tâm)', ['doan ' + X + com + ' ' + X + n + ' ' + Y + com + ' ' + Y + n, 'duongtron ' + X + ' ' + com, 'duongtron ' + Y + ' ' + com]); hit = true;
+        }
+      }
+      // các đường thẳng (tia) AM, BM, CM cắt các cạnh đối diện (BC, CA, AB) lần lượt tại D, E, F
+      {
+        const rcv = re('(?:các\\s+)?(?:đường thẳng|tia|đoạn thẳng)\\s+(PN)(PN)\\s*,\\s*(PN)(PN)\\s*,?\\s*(?:và\\s+)?(PN)(PN)\\s+cắt\\s+(?:các\\s+)?(?:(?:cạnh\\s+)?đối diện|(?:các\\s+)?(?:cạnh\\s+)?(PN)(PN)\\s*,\\s*(PN)(PN)\\s*,?\\s*(?:và\\s+)?(PN)(PN))\\s+(?:lần lượt\\s+|theo thứ tự\\s+|tương ứng\\s+)?(?:tại|ở)\\s+(?:các\\s+)?(?:điểm\\s+)?(PN)\\s*,\\s*(PN)\\s*,?\\s*(?:và\\s+)?(PN)(?![A-Za-z])', 'g');
+        while ((q = rcv.exec(snt))) {
+          const cev = [[q[1], q[2]], [q[3], q[4]], [q[5], q[6]]], M0 = cev[0][1], res = [q[13], q[14], q[15]];
+          if (!cev.every((c) => c[1] === M0) || !isDef(M0)) continue;
+          const tr = baseNames.length === 3 ? baseNames : (tris[0] || '').split(''); if (tr.length !== 3) continue;
+          cev.forEach(([V, , ], i) => { const [U, W] = q[7] ? [q[7 + 2 * i], q[8 + 2 * i]] : tr.filter((c) => c !== V); if (!isDef(res[i]) && isDef(V) && isDef(U) && isDef(W)) add(res[i], [V, M0, U, W], res[i] + ' = giao(' + V + ', ' + M0 + ', ' + U + ', ' + W + ')', 'cát tuyến qua ' + M0 + ' cắt cạnh đối diện', ['doan ' + V + res[i]]); });
+          hit = true;
+        }
+      }
+      // M đối xứng với B qua trung điểm của AC
+      {
+        const rdx2 = re('(?:(?<![A-Za-z])(PN)\\s+(?:là\\s+(?:điểm\\s+)?)?đối xứng\\s+(?:với|của)\\s+(PN)|điểm\\s+(PN)\\s+đối xứng\\s+(?:với|của)\\s+(PN))\\s+qua\\s+trung điểm\\s+(?:của\\s+)?(?:đoạn(?:\\s+thẳng)?\\s+|cạnh\\s+)?(PN)(PN)(?![A-Za-z])', 'g');
+        while ((q = rdx2.exec(snt))) {
+          const n = q[1] || q[3], X = q[2] || q[4], U = q[5], V = q[6]; if (isDef(n) || !isDef(X) || !isDef(U) || !isDef(V)) continue;
+          const h = helper(); hidden.push(h);
+          add(n, [X, U, V], h + ' = trungdiem(' + U + ', ' + V + ')\n' + n + ' = doixung(' + X + ', ' + h + ')', 'đối xứng qua trung điểm', ['doan ' + X + n]); hit = true;
         }
       }
       // I là giao điểm của (hai) tia phân giác góc B và góc C → như "cắt nhau tại I"

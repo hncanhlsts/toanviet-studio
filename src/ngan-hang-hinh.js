@@ -19,7 +19,7 @@
     langtru: { loai: 'kg', de: 'Cho hình lăng trụ «ABC.A\'B\'C\'».' },
     tamgiac: { loai: 'ph', de: 'Cho tam giác «ABC».' },
     hbh: { loai: 'ph', de: 'Cho hình bình hành «ABCD».' },
-    tron: { loai: 'ph', de: 'Cho đường tròn «(O)» và tam giác «ABC» nội tiếp đường tròn đó.' },
+    tron: { loai: 'ph', de: 'Cho tam giác «ABC» nhọn nội tiếp đường tròn «(O)».' },
     trong: { loai: 'ph', de: '' }, // câu mẫu tự mở đầu đề
     trong_kg: { loai: 'kg', de: '' },
   };
@@ -202,6 +202,52 @@
     { id: 'ph-tia-song-song-khac-phia', nhom: 'Đường thẳng qua một điểm song song', ctx: 'tamgiac', kiem: ['par A E B C', 'eqlen A E B C', 'opp E A B C'], ve: 'E trên tia Ax ∥ BC, khác phía C đối với AB', cau: [
       'Qua «A» vẽ tia «Ax» song song với «BC» và nằm khác phía với điểm «C» đối với đường thẳng «AB». Trên tia «Ax» lấy điểm «E» sao cho «AE = BC».',
       'Qua «A» kẻ tia «Ax» song song với «BC», nằm khác phía với «C» đối với «AB». Trên tia «Ax» lấy «E» sao cho «AE = BC».'] },
+
+    // ===== Bổ sung từ rà soát sách Hình học 9 bồi dưỡng HSG: đường tròn nội tiếp, hai đường tròn, cát tuyến, đối xứng =====
+    { id: 'ph-tron-noi-tiep-tiep-xuc', nhom: 'Đường tròn nội tiếp, ngoại tiếp', ctx: 'tamgiac', kiem: ["inc I A B C","foot M I B C","foot N I C A","foot P I A B"], ve: 'I = tâm nội tiếp; M, N, P = tiếp điểm trên BC, CA, AB', cau: [
+      'Đường tròn «(I)» nội tiếp tam giác «ABC», tiếp xúc với các cạnh «BC, CA, AB» lần lượt tại «M, N, P».', 'Gọi «(I)» là đường tròn nội tiếp tam giác «ABC», tiếp xúc với «BC, CA, AB» theo thứ tự tại «M, N, P».', 'Đường tròn tâm «I» nội tiếp tam giác «ABC» tiếp xúc với «BC, CA, AB» tại «M, N, P».'] },
+    { id: 'ph-hai-tron-tam-ban-kinh', nhom: 'Hai đường tròn', ctx: 'tamgiac', kiem: ["eqlen B A B M","eqlen C A C M"], ve: 'M đối xứng A qua BC', cau: [
+      'Vẽ đường tròn tâm «B» bán kính «BA» và đường tròn tâm «C» bán kính «CA», chúng cắt nhau tại «M» khác «A».', 'Đường tròn tâm «B» bán kính «BA» và đường tròn tâm «C» bán kính «CA» cắt nhau tại «M» khác «A».'] },
+    { id: 'ph-hai-tron-duong-kinh-chung', nhom: 'Hai đường tròn', ctx: 'tamgiac', kiem: ["foot M A B C"], ve: 'M = chân đường cao hạ từ A', cau: [
+      'Vẽ đường tròn đường kính «AB» và đường tròn đường kính «AC», chúng cắt nhau tại điểm thứ hai «M».', 'Đường tròn đường kính «AB» và đường tròn đường kính «AC» cắt nhau tại «M» khác «A».'] },
+    { id: 'ph-ba-cat-tuyen-doi-dien', nhom: 'Giao điểm hai đường thẳng', ctx: 'tamgiac', nen: ["Lấy điểm «P» nằm trong tam giác «ABC»."], kiem: ["inter I A P B C","inter E B P C A","inter F C P A B"], ve: 'I, E, F = giao các đường AP, BP, CP với cạnh đối diện', cau: [
+      'Các đường thẳng «AP, BP, CP» cắt các cạnh đối diện lần lượt tại «I, E, F».', 'Các tia «AP, BP, CP» cắt «BC, CA, AB» lần lượt tại «I, E, F».', 'Các đường thẳng «AP», «BP», «CP» cắt các cạnh «BC, CA, AB» theo thứ tự tại «I, E, F».'] },
+    { id: 'ph-doi-xung-qua-trung-diem', nhom: 'Điểm đối xứng', ctx: 'tamgiac', kiem: ["par A B C M","eqlen A B C M"], ve: 'M = A + C − B', cau: [
+      'Gọi «M» là điểm đối xứng với «B» qua trung điểm của «AC».', 'Lấy điểm «M» đối xứng với «B» qua trung điểm «AC».', 'Gọi «M» là điểm đối xứng của «B» qua trung điểm cạnh «AC».'] },
+    { id: 'ph-hbh-them-dinh', nhom: 'Dựng hình bình hành', ctx: 'tamgiac', kiem: ["par A B M N","par B M N A"], ve: 'hình bình hành ABMN', cau: [
+      'Vẽ hình bình hành «ABMN».', 'Dựng hình bình hành «ABMN».'] },
+    { id: 'ph-hbh-mot-dinh', nhom: 'Dựng hình bình hành', ctx: 'tamgiac', nen: ["Gọi «M» là trung điểm của «BC»."], kiem: ["par A B M N","par B M N A"], ve: 'N = A + M − B', cau: [
+      'Vẽ hình bình hành «ABMN».', 'Dựng thêm hình bình hành «ABMN».'] },
+    { id: 'ph-ba-chan-duong-cao', nhom: 'Đường cao, hình chiếu', ctx: 'tamgiac', kiem: ["foot M A B C","foot N B A C","foot P C A B"], ve: 'M, N, P = chân ba đường cao', cau: [
+      'Gọi «M, N, P» tương ứng là các chân đường cao của tam giác «ABC» kẻ từ «A, B, C».', 'Gọi «M, N, P» lần lượt là chân các đường cao hạ từ «A, B, C».', 'Kẻ các đường cao «AM, BN, CP» của tam giác «ABC».'] },
+    { id: 'ph-chan-phan-giac-trong', nhom: 'Phân giác', ctx: 'tamgiac', kiem: ["bis M A B C"], ve: 'M = chân phân giác trong góc A', cau: [
+      'Gọi «M» là chân đường phân giác trong góc «A».', 'Gọi «M» là giao điểm của phân giác góc «A» với «BC».', 'Gọi «M» là giao điểm của đường phân giác trong của góc «A» với cạnh «BC».'] },
+    { id: 'ph-giao-diem-tia-canh', nhom: 'Giao điểm hai đường thẳng', ctx: 'tamgiac', nen: ["Gọi «G» là trọng tâm tam giác «ABC»."], kiem: ["inter M A G B C"], ve: 'M = giao của tia AG và cạnh BC', cau: [
+      'Gọi «M» là giao điểm của tia «AG» và cạnh «BC».', 'Gọi «M» là giao điểm của đường thẳng «AG» và đoạn thẳng «BC».'] },
+    { id: 'ph-trung-diem-cung', nhom: 'Đường tròn', ctx: 'tron', kiem: ["eqlen M B M C","circ O B C M"], ve: 'M = điểm chính giữa cung BC', cau: [
+      'Gọi «M» là điểm chính giữa của cung nhỏ «BC».', 'Gọi «M» là trung điểm cung nhỏ «BC».', 'Gọi «M» là điểm chính giữa cung nhỏ «BC».'] },
+    { id: 'ph-tiep-tuyen-ve-tu', nhom: 'Đường tròn', ctx: 'tron', kiem: ["perp O B B M","perp O C C M"], ve: 'M = giao hai tiếp tuyến tại B, C', cau: [
+      'Các tiếp tuyến vẽ từ «B» và «C» của đường tròn «(O)» cắt nhau tại «M».', 'Các tiếp tuyến tại «B» và «C» của đường tròn «(O)» cắt nhau tại «M».'] },
+    { id: 'ph-giao-diem-thu-hai-tron', nhom: 'Đường tròn', ctx: 'tron', nen: ["Kẻ đường cao «AH» của tam giác «ABC»."], kiem: ["on M A H","circ O A B M"], ve: 'M = giao điểm thứ hai của AH với (O)', cau: [
+      'Gọi «M» là giao điểm thứ hai của «AH» với «(O)» («M» khác «A»).', 'Gọi «M» là giao điểm thứ hai của đường thẳng «AH» với đường tròn «(O)».'] },
+    { id: 'ph-tron-tam-tiep-xuc-duong-thang', nhom: 'Đường tròn', ctx: 'tamgiac', kiem: ["on N B C","perp M N B C"], ve: 'đường tròn tâm M tiếp xúc BC tại N', cau: [
+      'Vẽ đường tròn tâm «M» tiếp xúc với «BC» tại «N».', 'Dựng đường tròn tâm «M» tiếp xúc với đường thẳng «BC» tại «N».'] },
+    { id: 'ph-vuong-goc-lay-do-dai', nhom: 'Điểm cách một điểm cho trước', ctx: 'tamgiac', nen: ["Kẻ đường cao «AH» của tam giác «ABC»."], kiem: ["perp H M B C","eqlen H M B C"], ve: 'M trên đường vuông góc với BC tại H, HM = BC', cau: [
+      'Trên đường thẳng qua «H» vuông góc với «BC», lấy điểm «M» sao cho «HM = BC».', 'Trên đường thẳng qua «H» và vuông góc với «BC» lấy điểm «M» sao cho «HM = BC».'] },
+    { id: 'ph-tron-cat-hai-canh', nhom: 'Đường tròn', ctx: 'tamgiac', kiem: ["on M A B","on N A C","ang B M C 90","ang B N C 90"], ve: 'đường tròn đường kính BC cắt AB, AC', cau: [
+      'Đường tròn đường kính «BC» cắt «AB, AC» lần lượt tại «M, N».', 'Đường tròn đường kính «BC» cắt các cạnh «AB» và «AC» lần lượt tại «M» và «N».'] },
+    { id: 'ph-phan-giac-cat-tron', nhom: 'Đường tròn', ctx: 'tron', kiem: ["eqlen M B M C","circ O A B M"], ve: 'tia phân giác góc A cắt (O) tại M', cau: [
+      'Tia phân giác của góc «BAC» cắt đường tròn «(O)» tại «M» («M» khác «A»).', 'Phân giác của góc «BAC» cắt «(O)» tại điểm thứ hai «M».'] },
+    { id: 'ph-song-song-cat-tron', nhom: 'Đường tròn', ctx: 'tron', kiem: ["par A M B C","circ O A B M"], ve: 'qua A kẻ đường thẳng ∥ BC cắt (O) tại M', cau: [
+      'Qua «A» kẻ đường thẳng song song với «BC» cắt đường tròn «(O)» tại «M» («M» khác «A»).', 'Qua «A» vẽ đường thẳng song song với «BC», cắt «(O)» tại điểm thứ hai «M».'] },
+
+    // ===== Bổ sung theo từ điển ánh xạ: phân giác ngoài, điểm trên đường thẳng ngoài đoạn, trung trực cắt cạnh =====
+    { id: 'ph-phan-giac-ngoai', nhom: 'Phân giác', ctx: 'tamgiac', nen: ['Gọi «I» là chân đường phân giác trong góc «A».'], kiem: ['perp A M A I', 'on M B C'], ve: 'M = giao(A, Z, B, C), AZ ⊥ phân giác trong', cau: [
+      'Kẻ tia phân giác ngoài tại đỉnh «A» cắt đường thẳng «BC» tại «M».', 'Phân giác ngoài của góc «A» cắt «BC» tại «M».', 'Đường phân giác ngoài tại «A» của tam giác «ABC» cắt đường thẳng «BC» tại «M».'] },
+    { id: 'ph-nam-giua-keo-dai', nhom: 'Điểm thuộc cạnh (vị trí tuỳ ý)', ctx: 'tamgiac', kiem: ['on E B C', 'in C B E'], ve: 'E = chia(B, C, 1.6) (E ở phần kéo dài về phía C)', cau: [
+      'Ba điểm «B, C, E» thẳng hàng sao cho «C» nằm giữa «B» và «E».', 'Lấy điểm «E» sao cho «B, C, E» thẳng hàng và «C» nằm giữa «B» và «E».'] },
+    { id: 'ph-trung-truc-cat-canh', nhom: 'Giao điểm hai đường thẳng', ctx: 'tamgiac', kiem: ['eqlen M B M C', 'on M A C'], ve: 'M = giao(trung trực BC, AC)', cau: [
+      'Đường trung trực của đoạn thẳng «BC» cắt «AC» tại «M».', 'Đường trung trực của «BC» cắt cạnh «AC» tại «M».'] },
   ];
 
   // ---------- đổi tên điểm mới và dựng dạng chữ thường / LaTeX ----------
