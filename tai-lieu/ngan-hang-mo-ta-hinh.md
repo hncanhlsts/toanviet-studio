@@ -31,6 +31,12 @@ Ví dụ: đề “Cho đường tròn (O; R). Từ điểm M nằm ngoài (O) v
 |---|---|---|
 | Gọi M, N lần lượt là trung điểm của AB, AC.<br>Gọi M và N lần lượt là trung điểm của các cạnh AB và AC.<br>Gọi M là trung điểm của AB, N là trung điểm của AC.<br>Cho M, N lần lượt là trung điểm các cạnh AB, AC. | M là trung điểm của AB (M ∈ AB, MA = MB = ½·AB); N là trung điểm của AC (N ∈ AC, NA = NC = ½·AC) | M = trung điểm của đoạn AB; N = trung điểm của đoạn AC — lệnh: M = trungdiem(A, B) ; N = trungdiem(A, C) |
 
+*(bối cảnh: Cho tam giác ABC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Lấy điểm M chia đôi đoạn thẳng BC.<br>M chia đôi BC.<br>Điểm M chia đôi cạnh BC. | M là trung điểm của BC (M ∈ BC, MB = MC = ½·BC) | M = trung điểm của đoạn BC — lệnh: M = trungdiem(B, C) |
+
 #### Đường cao, hình chiếu
 
 *(bối cảnh: Cho tam giác ABC.)*
@@ -133,6 +139,12 @@ Ví dụ: đề “Cho đường tròn (O; R). Từ điểm M nằm ngoài (O) v
 |---|---|---|
 | Trên tia đối của tia BA lấy điểm D sao cho BD = BA.<br>Lấy D thuộc tia đối của tia BA sao cho BD = BA.<br>Kéo dài AB về phía B một đoạn BD = AB. | B là trung điểm của AD (B ∈ AD, BA = BD = ½·AD) | D: B là trung điểm AD |
 
+*(bối cảnh: Cho tam giác ABC.; cần có sẵn: Gọi M là trung điểm của BC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Gọi D là điểm đối xứng của A qua tâm M.<br>Lấy D là điểm đối xứng với A qua điểm M.<br>D và A đối xứng nhau qua điểm M. | M là trung điểm của AD (M ∈ AD, MA = MD = ½·AD) | D = điểm đối xứng của A qua M — lệnh: D = doixung(A, M) |
+
 #### Hai đoạn thẳng chung trung điểm
 
 *(câu mở đầu tự đề cập hình)*
@@ -224,6 +236,30 @@ Ví dụ: đề “Cho đường tròn (O; R). Từ điểm M nằm ngoài (O) v
 | Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
 |---|---|---|
 | Đường trung trực của AB và đường trung trực của AC cắt nhau tại O.<br>Các đường trung trực của AB và AC cắt nhau tại O.<br>Gọi O là giao điểm của đường trung trực cạnh AB và đường trung trực cạnh AC. | OA = OB = OC (A, B, C cùng nằm trên đường tròn tâm O) | O = giao hai đường trung trực |
+
+*(bối cảnh: Cho tam giác ABC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Gọi M là giao điểm ba đường trung trực của tam giác.<br>M là giao điểm của ba đường trung trực của tam giác ABC. | MA = MB = MC (A, B, C cùng nằm trên đường tròn tâm M) | M = tâm đường tròn ngoại tiếp tam giác ABC — lệnh: M = tamngoai(A, B, C) |
+
+*(bối cảnh: Cho tam giác ABC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Gọi M là giao điểm ba đường phân giác của tam giác.<br>Gọi M là giao điểm của ba đường phân giác trong của tam giác ABC. | M cách đều ba cạnh tam giác ABC (tâm đường tròn nội tiếp) | M = tâm đường tròn nội tiếp tam giác ABC — lệnh: M = tamnoi(A, B, C) |
+
+*(bối cảnh: Cho tam giác ABC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Gọi M là giao điểm ba đường cao của tam giác.<br>Gọi M là giao điểm của ba đường cao của tam giác ABC. | M là trực tâm tam giác ABC | M = trực tâm tam giác ABC — lệnh: M = tructam(A, B, C) |
+
+*(bối cảnh: Cho tam giác ABC.)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Gọi M là giao điểm ba đường trung tuyến của tam giác.<br>Gọi M là giao điểm của ba đường trung tuyến của tam giác ABC. | M là trọng tâm tam giác ABC (giao ba trung tuyến) | M = trọng tâm tam giác ABC — lệnh: M = trongtam(A, B, C) |
 
 #### Góc, tia
 
@@ -417,6 +453,12 @@ Ví dụ: đề “Cho đường tròn (O; R). Từ điểm M nằm ngoài (O) v
 |---|---|---|
 | Qua A kẻ đường thẳng song song với BC cắt đường tròn (O) tại M (M khác A).<br>Qua A vẽ đường thẳng song song với BC, cắt (O) tại điểm thứ hai M. | AM ∥ BC; OA = OB = OM (A, B, M cùng nằm trên đường tròn tâm O) | qua A kẻ đường thẳng ∥ BC cắt (O) tại M |
 
+*(bối cảnh: Cho tam giác ABC nhọn nội tiếp đường tròn (O).)*
+
+| Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
+|---|---|---|
+| Vẽ đường kính MN của đường tròn (O).<br>Kẻ đường kính MN của (O). | O là trung điểm của MN (O ∈ MN, OM = ON = ½·MN); OM = ON = OA (M, N, A cùng nằm trên đường tròn tâm O) | M tuỳ ý trên (O), N = doixung(M, O) |
+
 #### Đường tròn nội tiếp, ngoại tiếp
 
 *(bối cảnh: Cho tam giác ABC.)*
@@ -588,3 +630,16 @@ Ví dụ: đề “Cho đường tròn (O; R). Từ điểm M nằm ngoài (O) v
 | Câu chữ trong đề (các cách viết đã kiểm) | Ràng buộc hình học | Quy tắc xác định vị trí (cách vẽ trên ToanViet) |
 |---|---|---|
 | Qua M kẻ đường thẳng song song với AB cắt SB tại N.<br>Qua M kẻ MN ∥ AB (N ∈ SB).<br>Từ M kẻ đường thẳng song song với AB, cắt SB tại N.<br>Trong mặt phẳng (SAB), qua M kẻ MN song song với AB (N thuộc SB). | MN ∥ AB; N nằm trên đường thẳng SB | N: MN ∥ AB, N ∈ SB |
+
+## 7. Điều kiện kéo theo và những ý chưa vẽ được
+
+Mỗi khái niệm trong đề không chỉ tạo đối tượng mới mà còn kéo theo ràng buộc (vuông góc, bằng nhau, thẳng hàng, đồng quy): cột “Ràng buộc” chính là các điều kiện này, và bộ kiểm thử đo lại chúng trên hình thật.
+
+Những cách ra đề dưới đây chưa được vẽ trọn vẹn (điểm liên quan được đặt tạm và báo trong khung Thuộc tính); nên diễn đạt theo các mẫu ở trên:
+
+- Đường thẳng **d tự do** không đi qua hai điểm nào đã có (“Cho đường thẳng d và điểm A không thuộc d…”).
+- “Dựng góc uAv bằng góc xOy” (sao chép góc); các đề **dựng bằng thước và compa theo từng bước** (chỉ vẽ kết quả, không vẽ các cung phụ).
+- Điểm thoả hai điều kiện quỹ tích phức hợp (“M cách đều hai cạnh AB, AC và cách đều A, B”; “M thuộc d sao cho M cách đều B, C” khi d chỉ được mô tả bằng chữ).
+- Hai điểm đầu bài rời rạc (“Cho hai điểm A, B. M nằm giữa A và B”) không kèm hình (tam giác, đường tròn…); hai đường tròn **đồng tâm**, hình vành khuyên, hình quạt tròn.
+- Hình thang cân, hình thoi, tứ giác nội tiếp được vẽ khi đề nêu tên tứ giác, nhưng chưa có mục riêng trong từ điển này.
+- Điểm “nằm trong/ngoài (O)”, dây, góc ở tâm, đường thẳng cắt hay tiếp xúc (O) khi chưa biết các điểm khác: điểm được đặt tạm ở vị trí hợp lý trên hình.

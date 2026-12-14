@@ -248,6 +248,22 @@
       'Ba điểm «B, C, E» thẳng hàng sao cho «C» nằm giữa «B» và «E».', 'Lấy điểm «E» sao cho «B, C, E» thẳng hàng và «C» nằm giữa «B» và «E».'] },
     { id: 'ph-trung-truc-cat-canh', nhom: 'Giao điểm hai đường thẳng', ctx: 'tamgiac', kiem: ['eqlen M B M C', 'on M A C'], ve: 'M = giao(trung trực BC, AC)', cau: [
       'Đường trung trực của đoạn thẳng «BC» cắt «AC» tại «M».', 'Đường trung trực của «BC» cắt cạnh «AC» tại «M».'] },
+
+    // ===== Bổ sung theo bộ từ điển mở rộng (nhiều cách diễn đạt tương đương) =====
+    { id: 'ph-chia-doi', nhom: 'Trung điểm', ctx: 'tamgiac', kiem: ['mid M B C'], ve: 'M = trungdiem(B, C)', cau: [
+      'Lấy điểm «M» chia đôi đoạn thẳng «BC».', '«M» chia đôi «BC».', 'Điểm «M» chia đôi cạnh «BC».'] },
+    { id: 'ph-doi-xung-qua-tam', nhom: 'Điểm đối xứng, tia đối', ctx: 'tamgiac', nen: ['Gọi «M» là trung điểm của «BC».'], kiem: ['mid M A D'], ve: 'D = doixung(A, M)', cau: [
+      'Gọi «D» là điểm đối xứng của «A» qua tâm «M».', 'Lấy «D» là điểm đối xứng với «A» qua điểm «M».', '«D» và «A» đối xứng nhau qua điểm «M».'] },
+    { id: 'ph-giao-ba-trung-truc', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['circ M A B C'], ve: 'M = tamngoai(A, B, C)', cau: [
+      'Gọi «M» là giao điểm ba đường trung trực của tam giác.', '«M» là giao điểm của ba đường trung trực của tam giác «ABC».'] },
+    { id: 'ph-giao-ba-phan-giac', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['inc M A B C'], ve: 'M = tamnoi(A, B, C)', cau: [
+      'Gọi «M» là giao điểm ba đường phân giác của tam giác.', 'Gọi «M» là giao điểm của ba đường phân giác trong của tam giác «ABC».'] },
+    { id: 'ph-giao-ba-duong-cao', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['ortho M A B C'], ve: 'M = tructam(A, B, C)', cau: [
+      'Gọi «M» là giao điểm ba đường cao của tam giác.', 'Gọi «M» là giao điểm của ba đường cao của tam giác «ABC».'] },
+    { id: 'ph-giao-ba-trung-tuyen', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['centroid M A B C'], ve: 'M = trongtam(A, B, C)', cau: [
+      'Gọi «M» là giao điểm ba đường trung tuyến của tam giác.', 'Gọi «M» là giao điểm của ba đường trung tuyến của tam giác «ABC».'] },
+    { id: 'ph-ve-duong-kinh-tron', nhom: 'Đường tròn', ctx: 'tron', kiem: ['mid O M N', 'circ O M N A'], ve: 'M tuỳ ý trên (O), N = doixung(M, O)', cau: [
+      'Vẽ đường kính «MN» của đường tròn «(O)».', 'Kẻ đường kính «MN» của «(O)».'] },
   ];
 
   // ---------- đổi tên điểm mới và dựng dạng chữ thường / LaTeX ----------

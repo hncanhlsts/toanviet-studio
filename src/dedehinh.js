@@ -102,6 +102,18 @@
     const ds = (x) => x.match(/[A-Z]'*/g) || [];
     return s
       .replace(/vòng tròn/g, 'đường tròn')
+      // "M chia đôi BC" = trung điểm; "đối xứng … qua tâm M" = qua điểm M; "ba điểm A, B, C không thẳng hàng" = tam giác
+      .replace(re('(?<![A-Za-z])(PN)\\s+chia đôi\\s+(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+)?(PN)(PN)(?![A-Za-z])', 'g'), '$1 là trung điểm $2$3')
+      .replace(re('(?<=đối xứng\\s+(?:của|với)\\s+(?:PN)\\s+qua\\s+)tâm\\s+(?=PN)', 'g'), 'điểm ')
+      .replace(re('(?<![a-zà-ỹ])(?:cho\\s+)?(?:ba điểm\\s+)(PN)\\s*,\\s*(PN)\\s*,?\\s*(?:và\\s+)?(PN)\\s+không thẳng hàng', 'gi'), 'Cho tam giác $1$2$3')
+      // giao điểm của ba đường trung trực / phân giác / cao / trung tuyến (không nêu tên tam giác) → tâm tương ứng
+      .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+|ba\\s+)?(?:các\\s+)?đường trung trực\\s+(?:của\\s+)?(?:các\\s+cạnh\\s+)?(?:của\\s+)?tam giác(?:\\s+(PN)(PN)(PN))?(?![A-Za-z])', 'g'), (m0, o, a, b, c) => o + ' là tâm đường tròn ngoại tiếp tam giác' + (a ? ' ' + a + b + c : ''))
+      .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+|ba\\s+)?(?:các\\s+)?(?:tia\\s+|đường\\s+)phân giác(?:\\s+trong)?\\s+(?:của\\s+)?(?:các\\s+góc\\s+)?(?:của\\s+)?tam giác(?:\\s+(PN)(PN)(PN))?(?![A-Za-z])', 'g'), (m0, o, a, b, c) => o + ' là tâm đường tròn nội tiếp tam giác' + (a ? ' ' + a + b + c : ''))
+      .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+|ba\\s+)?(?:các\\s+)?đường cao\\s+(?:kẻ từ\\s+(?:PN)\\s*(?:,|và)\\s*(?:PN)(?:\\s*(?:,|và)\\s*PN)?\\s*)?(?:của\\s+)?(?:tam giác(?:\\s+(PN)(PN)(PN))?)?(?![A-Za-z])', 'g'), (m0, o, a, b, c) => o + ' là trực tâm tam giác' + (a ? ' ' + a + b + c : ''))
+      .replace(re('(PN)\\s+là\\s+giao điểm\\s+(?:của\\s+)?(?:hai\\s+|ba\\s+)?(?:các\\s+)?(?:đường\\s+)?trung tuyến\\s+(?:của\\s+)?tam giác(?:\\s+(PN)(PN)(PN))?(?![A-Za-z])', 'g'), (m0, o, a, b, c) => o + ' là trọng tâm tam giác' + (a ? ' ' + a + b + c : ''))
+      // vẽ / kẻ đường kính AB của (O) → AB là đường kính của đường tròn (O)
+      .replace(re('(?:vẽ|kẻ|dựng)\\s+đường kính\\s+(PN)(PN)\\s+của\\s+(?:đường tròn\\s*)?\\(\\s*(PN)\\s*(?:;[^)]*)?\\)', 'g'), (m0, x, y, o, off, whole) => { const rest = whole.slice(0, off) + whole.slice(off + m0.length); return !rest.includes(x) && !rest.includes(y) ? 'lấy ' + x + ' thuộc đường tròn (' + o + '). gọi ' + y + ' là điểm đối xứng của ' + x + ' qua điểm ' + o : m0; })
+      .replace(re('(?<![A-Za-z])(PN)\\s+và\\s+(PN)\\s+đối xứng\\s+(?:với\\s+)?nhau\\s+qua\\s+(?:điểm|tâm)\\s+(PN)(?![A-Za-z])', 'g'), '$1 là điểm đối xứng của $2 qua điểm $3')
       // gọi (I) là đường tròn … → đường tròn (I) …
       .replace(re('(?:gọi|cho)\\s+\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s+là\\s+đường tròn\\s+(nội|ngoại) tiếp', 'g'), 'đường tròn ($1) $2 tiếp')
       // đường tròn ngoại tiếp tam giác ABC có tâm O, bán kính R → thêm câu "O là tâm đường tròn ngoại tiếp"

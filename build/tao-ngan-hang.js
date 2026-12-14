@@ -95,6 +95,15 @@ MUC.forEach(([tieu, loai, ds]) => {
 });
 const chua = NH.BANK.filter((e) => NH.CTX[e.ctx].loai === 'ph' && !MUC.some((m) => m[1] === 'ph' && m[2].includes(e.nhom)));
 if (chua.length) throw new Error('Nhóm chưa xếp vào mục nào: ' + [...new Set(chua.map((e) => e.nhom))].join(', '));
+md.push('## 7. Điều kiện kéo theo và những ý chưa vẽ được', '');
+md.push('Mỗi khái niệm trong đề không chỉ tạo đối tượng mới mà còn kéo theo ràng buộc (vuông góc, bằng nhau, thẳng hàng, đồng quy): cột “Ràng buộc” chính là các điều kiện này, và bộ kiểm thử đo lại chúng trên hình thật.', '');
+md.push('Những cách ra đề dưới đây chưa được vẽ trọn vẹn (điểm liên quan được đặt tạm và báo trong khung Thuộc tính); nên diễn đạt theo các mẫu ở trên:', '');
+md.push('- Đường thẳng **d tự do** không đi qua hai điểm nào đã có (“Cho đường thẳng d và điểm A không thuộc d…”).');
+md.push('- “Dựng góc uAv bằng góc xOy” (sao chép góc); các đề **dựng bằng thước và compa theo từng bước** (chỉ vẽ kết quả, không vẽ các cung phụ).');
+md.push('- Điểm thoả hai điều kiện quỹ tích phức hợp (“M cách đều hai cạnh AB, AC và cách đều A, B”; “M thuộc d sao cho M cách đều B, C” khi d chỉ được mô tả bằng chữ).');
+md.push('- Hai điểm đầu bài rời rạc (“Cho hai điểm A, B. M nằm giữa A và B”) không kèm hình (tam giác, đường tròn…); hai đường tròn **đồng tâm**, hình vành khuyên, hình quạt tròn.');
+md.push('- Hình thang cân, hình thoi, tứ giác nội tiếp được vẽ khi đề nêu tên tứ giác, nhưng chưa có mục riêng trong từ điển này.');
+md.push('- Điểm “nằm trong/ngoài (O)”, dây, góc ở tâm, đường thẳng cắt hay tiếp xúc (O) khi chưa biết các điểm khác: điểm được đặt tạm ở vị trí hợp lý trên hình.', '');
 const text = md.join('\n');
 if (process.argv.includes('--kiem-tra')) {
   const cu = fs.existsSync(out) ? fs.readFileSync(out, 'utf8') : '';
