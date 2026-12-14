@@ -471,6 +471,29 @@
       return key;
     };
     // đề của một câu (phần trước Lời giải, bỏ nhãn và dòng hình): để nhờ AI dựng hình khi ToanViet chưa đọc được
+    // Hình chỉ vẽ từ phần ĐỀ BÀI. Lời giải chỉ được thêm điểm nó tự dựng ("Gọi E = NP ∩ CD", "Kẻ AH ⊥ BC", "Qua M kẻ …");
+    // câu suy luận của lời giải không dùng để vẽ. Sau khi vẽ, những điều lời giải khẳng định (trung điểm, ∥, ⊥, giao điểm, trọng tâm)
+    // được đo lại trên toạ độ thật; điều nào hình không thoả thì ghi vào "lech" để chỉnh hình theo cách trình bày của lời giải.
+    let DC = root.DoiChieuHinh || null; if (!DC && typeof require === 'function') { try { DC = require('./doi-chieu-hinh.js'); } catch (e) { DC = null; } }
+    const veTuDe = (DH, fn, blk) => {
+      const gi = blk.findIndex((l) => /^#G/.test(l)), cl = (l) => !/^#(TAB|ENDTAB|FIG)/.test(l);
+      const de = blk.slice(0, gi < 0 ? blk.length : gi).filter(cl).join('\n').trim();
+      const sol = gi < 0 ? '' : blk.slice(gi + 1).filter(cl).join('\n');
+      const dung = sol.split(/(?<=[.;])\s+|\n+/).map((x) => x.trim()).filter((x) => /(?:^|[\s,(])(?:gọi|kẻ|dựng|lấy|vẽ|qua|từ|trên)\s/i.test(x) && /=|\bla\b|là|tại|sao cho|∥|song song|⊥|vuông góc|cắt|\\cap|\\parallel|\\perp/.test(x) && !/^(?:vì|do đó|suy ra|vậy|nên)\s/i.test(x));
+      let r0 = null, r1 = null;
+      try { r0 = DH[fn](de); } catch (e) { r0 = null; }
+      if (dung.length) { try { r1 = DH[fn](de + '\n' + dung.join('\n')); } catch (e) { r1 = null; } }
+      const r = r1 && (r1.script || r1.round) && (!r0 || !r0.script || r1.kind === r0.kind) ? r1 : r0;
+      if (!r || !(r.script || r.round)) return null;
+      let dc = { tong: 0, bo: [], lech: [] };
+      if (DC && r.script) {
+        try { const G = typeof globalThis !== 'undefined' ? globalThis : root; const SP = fn === 'space' ? (root.Space || G.Space) : (root.Plane || G.Plane); const P = SP.points(r.script);
+        // tên có dấu phẩy trên (A', B') được vẽ là A1, B1: thêm tên gốc để đo được
+        (r.script || '').split('\n').forEach((l) => { const m = /^nhan\s+(\S+)\s*=\s*(.+)$/.exec(l.trim()); const k = m && m[2].replace(/[_{}]/g, ''); if (m && P[m[1]] && !P[k]) P[k] = P[m[1]]; }); dc = DC.doiChieu(P, DH.norm(sol)); } catch (e) { /* không đo được: bỏ qua */ }
+      }
+      // "chưa hiểu" chỉ tính trên phần đề (lời giải chỉ thêm điểm nếu hiểu được)
+      return { r, de0: r0, lech: dc.lech, dung: !!(r1 && r === r1) };
+    };
     const deOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return blk.slice(0, gi < 0 ? blk.length : gi).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim(); };
     for (const blk of blocks) {
       const f0 = fig;
@@ -595,17 +618,19 @@
       }
       // --- hình không gian: đọc đề (src/dedehinh.js), vẽ ngay đầu lời giải như SGK ---
       const DH = root.DeHinh || (typeof require === 'function' ? require('./dedehinh.js') : null);
-      if (DH && /(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu/i.test(blk.join('\n'))) {
-        let sp = null;
-        try { sp = DH.space(blk.filter((l) => !/^#(TAB|ENDTAB|FIG)/.test(l)).join('\n')); } catch (err) { sp = null; }
+      if (DH && /hai\s+hình\s+(?:bình hành|chữ nhật|vuông)[^.]*không cùng nằm|(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu/i.test(blk.join('\n'))) {
+        const vt = veTuDe(DH, 'space', blk);
+        const sp = vt && vt.r;
         if (sp && (sp.script || sp.round)) {
+          const unk = ((vt.de0 && vt.de0.unknown) || sp.unknown || []).slice();
           const gi = blk.findIndex((l) => /^#G/.test(l));
           const at = gi >= 0 ? gi : blk.length - 1;
           // khối tròn xoay: không kèm kịch bản → dùng hình mẫu (kind) của phần mềm
           const key = addFig(blk, at, 'space', sp.script ? { kind: sp.kind, script: sp.script, w: 360, h: 320 } : { kind: sp.kind, w: 360, h: 320 }, '', 0.75);
           notes['thêm hình không gian (đọc từ đề)'] = (notes['thêm hình không gian (đọc từ đề)'] || 0) + 1;
-          loi.push({ cau: nhan(blk), loai: 'không gian', chuaHieu: sp.unknown.slice(), thieu: [], diem: [], du: !sp.unknown.length, key, de: deOf(blk) });
-          sp.unknown.forEach((u) => { notes['hình không gian — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
+          loi.push({ cau: nhan(blk), loai: 'không gian', chuaHieu: unk, thieu: [], diem: [], du: !unk.length, lech: vt.lech, key, de: deOf(blk) });
+          unk.forEach((u) => { notes['hình không gian — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
+          vt.lech.forEach((u) => { notes['hình không gian — lời giải nói "' + u + '" nhưng hình chưa đúng'] = 1; });
         }
       }
       // --- tập hợp trên trục số: khoảng, đoạn có đầu mút là số và các phép ∪, ∩, \, phần bù ---
@@ -732,17 +757,19 @@
         }
       }
       // --- hình phẳng: đọc đề (src/dedehinh.js), vẽ ngay đầu lời giải; chỉ khi câu chưa có hình nào khác ---
-      if (fig === f0 && DH && DH.plane && /tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|hình thang|tứ giác|đường tròn|thẳng hàng|nằm giữa|tia\s|đường thẳng|đường trung trực|kề bù|đối đỉnh|O\s*xy|góc\s+(?:(?:nhọn|tù|vuông|bẹt)\s+)?\$?[a-z][A-Z][a-z]|đoạn thẳng|\\Delta\s*[A-Z]{3}|[Δ∆]\s*[A-Z]{3}|△|lục giác|tọa độ|toạ độ/.test(text) && !/(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu|miền nghiệm|đồ thị (?:của )?hàm số/i.test(text)) {
-        let pl = null;
-        try { pl = DH.plane(blk.filter((l) => !/^#(TAB|ENDTAB|FIG)/.test(l)).join('\n')); } catch (err) { pl = null; }
+      if (fig === f0 && DH && DH.plane && /tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|hình thang|tứ giác|đường tròn|thẳng hàng|nằm giữa|tia\s|đường thẳng|đường trung trực|kề bù|đối đỉnh|O\s*xy|góc\s+(?:(?:nhọn|tù|vuông|bẹt)\s+)?\$?[a-z][A-Z][a-z]|đoạn thẳng|\\Delta\s*[A-Z]{3}|[Δ∆]\s*[A-Z]{3}|△|lục giác|tọa độ|toạ độ/.test(text) && !/hai\s+hình\s+(?:bình hành|chữ nhật|vuông)[^.]*không cùng nằm|(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu|miền nghiệm|đồ thị (?:của )?hàm số/i.test(text)) {
+        const vt = veTuDe(DH, 'plane', blk);
+        const pl = vt && vt.r;
         if (pl && pl.script) {
+          const d0 = vt.de0 && vt.de0.script ? vt.de0 : pl;
           const gi = blk.findIndex((l) => /^#G/.test(l));
           const key = addFig(blk, gi >= 0 ? gi : blk.length - 1, 'plane', { kind: pl.kind, script: pl.script, w: 340, h: 300 }, '', 0.75);
           notes['thêm hình phẳng (đọc từ đề)'] = (notes['thêm hình phẳng (đọc từ đề)'] || 0) + 1;
           // mọi hình phẳng: kèm danh sách điểm đã dựng (giáo viên mô tả lại được điểm vẽ sai); du = vẽ đủ
-          const du = !(pl.chuaHieu || []).length && !(pl.thieu || []).length && !(pl.tam || []).length;
-          loi.push({ cau: nhan(blk), loai: 'phẳng', chuaHieu: pl.chuaHieu || [], thieu: pl.thieu || [], diem: pl.diem || [], tam: pl.tam || [], du, key, de: deOf(blk) });
-          pl.unknown.forEach((u) => { notes['hình phẳng — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
+          const du = !(d0.chuaHieu || []).length && !(d0.thieu || []).length && !(d0.tam || []).length;
+          loi.push({ cau: nhan(blk), loai: 'phẳng', chuaHieu: d0.chuaHieu || [], thieu: d0.thieu || [], diem: pl.diem || [], tam: d0.tam || [], du, lech: vt.lech, key, de: deOf(blk) });
+          (d0.unknown || []).forEach((u) => { notes['hình phẳng — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
+          vt.lech.forEach((u) => { notes['hình phẳng — lời giải nói "' + u + '" nhưng hình chưa đúng'] = 1; });
         }
       }
       out.push(...blk);

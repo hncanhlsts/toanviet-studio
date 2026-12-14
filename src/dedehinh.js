@@ -13,7 +13,7 @@
   function norm(t) {
     let s = String(t).replace(/\$+/g, ' ').replace(/\\(text|mathrm)\{([^{}]*)\}/g, '$2')
       .replace(/\^\{?\\prime\\prime\}?/g, "''").replace(/\^\{?\\prime\}?|′|’/g, "'")
-      .replace(/\\perp/g, '⊥').replace(/\\(parallel|sslash)|⫽|∥/g, '∥').replace(/\\left|\\right/g, '')
+      .replace(/\\cap/g, '∩').replace(/\\(alpha|beta|gamma)\b/g, (m, g) => ({ alpha: 'α', beta: 'β', gamma: 'γ' })[g]).replace(/\\perp/g, '⊥').replace(/\\(parallel|sslash)|⫽|∥/g, '∥').replace(/\\left|\\right/g, '')
       .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\sqrt\s*(\d+)/g, '√$1')
       .replace(/\\(widehat|angle)\s*\{?((?:[A-Z]'?){3}|[a-z][A-Z][a-z])\}?/g, 'góc $2').replace(/\\(widehat|hat|angle)\s*\{?([A-Z]'?)\}?/g, 'góc $2')
       .replace(/∠\s*/g, 'góc ').replace(/△\s*/g, 'tam giác ').replace(/\\(overrightarrow|vec)\s*\{?((?:[A-Z]'?){2})\}?/g, 'vectơ $2').replace(/\^\{?\\circ\}?/g, '°').replace(/\\cdot|\\times/g, '*')
@@ -21,7 +21,40 @@
     s = s.replace(/\s+/g, ' ').trim();
     // chữ đầu câu của một từ tiếng Việt (Cho, Gọi, Kẻ, Lấy…) viết thường để mẫu câu khớp; tên điểm (hai chữ hoa) giữ nguyên
     // kể cả sau nhãn câu nhỏ "c) Trên…", "**b)** Gọi…"
-    return s.replace(/(^|[.;:]\s+|\(\s*|(?:^|\s)\**[a-zđ]\)\**\s+)([A-ZÀ-ỸĐ])(?=[a-zà-ỹđ])/g, (m0, p, c) => p + c.toLowerCase());
+    s = s.replace(/(^|[.;:]\s+|\(\s*|(?:^|\s)\**[a-zđ]\)\**\s+)([A-ZÀ-ỸĐ])(?=[a-zà-ỹđ])/g, (m0, p, c) => p + c.toLowerCase());
+    return dongNghia(s);
+  }
+  // Các cách viết khác nhau của cùng một ý (ngân hàng src/ngan-hang-hinh.js) → một dạng chuẩn để các luật phía sau chỉ cần biết một cách
+  function dongNghia(s) {
+    return s
+      .replace(/(?<![A-Za-zà-ỹ])(?:điểm\s+)?chính giữa\s+(?:của\s+)?(?=(?:cạnh|đoạn|[A-Z]{2}(?![A-Za-z]))(?!\s+cung))/gi, 'trung điểm của ')
+      .replace(/(?<![a-zà-ỹ])thỏa mãn|(?<![a-zà-ỹ])thoả mãn|(?<![a-zà-ỹ])thỏa(?![a-zà-ỹ])|(?<![a-zà-ỹ])thoả(?![a-zà-ỹ])/g, 'sao cho')
+      .replace(re('(PN)\\s+(?:là\\s+)?(?:một\\s+)?(?:điểm\\s+)?nằm trên\\s+((?:cạnh|đoạn(?:\\s+thẳng)?)\\s+(?:PN){2})\\s+(?:và|,)\\s+(?=(?:PN){2}\\s*=)', 'g'), '$1 là điểm trên $2 sao cho ')
+      .replace(/(điểm\s+(?:[A-Z]'*\d?\s+)?)(?:bất kì|bất kỳ|tuỳ ý|tùy ý|di động|di chuyển)\s*/g, '$1').replace(/(là\s+(?:một\s+)?)điểm\s+(?:bất kì|bất kỳ|tuỳ ý|tùy ý|di động|di chuyển)\s*/g, '$1điểm ')
+      .replace(re('(PN)\\s+(?:bất kì|bất kỳ|tuỳ ý|tùy ý)\\s+(?=(?:trên|thuộc)\\s)', 'g'), '$1 ')
+      .replace(/giao điểm\s+(?:của\s+)?hai\s+(?:đường chéo|đường thẳng|cạnh)\s+/g, 'giao điểm của ').replace(/(?<![a-zà-ỹ])giao\s+của\s+/g, 'giao điểm của ')
+      .replace(/trọng tâm\s+(?:của\s+)?mặt\s+(?:bên\s+)?(?=[A-Z]{3}(?![A-Za-z]))/g, 'trọng tâm tam giác ')
+      .replace(re('(PN)\\s+là\\s+chân\\s+đường\\s+vuông góc\\s+(?:hạ|kẻ|dựng)\\s+từ\\s+(PN)\\s+(?:xuống|đến|tới|lên)\\s+(?:đường thẳng\\s+|cạnh\\s+)?((?:PN){2})', 'g'), '$1 là hình chiếu vuông góc của $2 trên $3')
+      .replace(re('(?<![a-zà-ỹ])(?:dựng|vẽ)\\s+(?=(?:PN){2}\\s*(?:⊥|vuông góc))', 'g'), 'kẻ ')
+      // qua M kẻ MN ∥ AB (N ∈ XY) · kẻ MN song song với AB với N thuộc cạnh XY → qua M kẻ đường thẳng song song với AB cắt XY tại N
+      .replace(re('(?:(?:qua|từ)\\s+(?:điểm\\s+)?(PN)\\s*,?\\s*)?(?:kẻ|vẽ|dựng)\\s+(?:đường thẳng\\s+)?(PN)(PN)\\s*(?:∥|song song với)\\s*(?:đường thẳng\\s+)?((?:PN){2})\\s*,?\\s*\\(?\\s*(?:với\\s+|và\\s+)?(?:điểm\\s+)?(PN)\\s*(?:∈|thuộc)\\s+(?:cạnh\\s+|đoạn\\s+|đường thẳng\\s+)?((?:PN){2})\\s*\\)?', 'g'),
+        (m0, M0, M1, N1, ab, N2, xy) => (N1 === N2 && (!M0 || M0 === M1) ? 'qua ' + M1 + ' kẻ đường thẳng song song với ' + ab + ' cắt ' + xy + ' tại ' + N1 : m0))
+      // I = BN ∩ CM → I là giao điểm của BN và CM
+      .replace(re('(PN)\\s*=\\s*((?:PN){2})\\s*∩\\s*((?:PN){2})(?![A-Za-z\'])', 'g'), '$1 là giao điểm của $2 và $3')
+      .replace(re('(?:gọi\\s+)?(PN)\\s+là\\s+chân\\s+đường\\s+cao\\s+(?:hạ|kẻ|vẽ|xuất phát)\\s+từ\\s+(?:đỉnh\\s+)?(PN)(?![A-Za-z\'])', 'g'), 'kẻ đường cao $2$1')
+      .replace(re('(?:gọi\\s+)?(PN)\\s+là\\s+chân\\s+đường\\s+phân giác\\s+(?:hạ|kẻ|vẽ|xuất phát)\\s+từ\\s+(?:đỉnh\\s+)?(PN)(?![A-Za-z\'])', 'g'), 'kẻ phân giác $2$1')
+      .replace(re('(PN)\\s+là\\s+(?:một\\s+)?điểm\\s+nằm giữa\\s', 'g'), '$1 nằm giữa ')
+      .replace(re('gọi\\s+\\((PN)\\)\\s+là\\s+đường tròn ngoại tiếp\\s+(?:tam giác\\s+)?([A-Z]{3})', 'g'), 'gọi $1 là tâm đường tròn ngoại tiếp tam giác $2')
+      .replace(re('(?<![a-zà-ỹ])kéo dài\\s+(PN)(PN)\\s+(?:về phía\\s+PN\\s+)?một đoạn\\s+(PN)(PN)\\s*=\\s*', 'g'), (m0, a, b, c, d) => (c === b ? 'trên tia đối của tia ' + b + a + ' lấy điểm ' + d + ' sao cho ' + c + d + ' = ' : m0))
+      .replace(re('lấy\\s+(PN)\\s+(?:thuộc|trên)\\s+(?:phần\\s+)?tia đối\\s+(?:của\\s+)?tia\\s+((?:PN){2})', 'g'), 'trên tia đối của tia $2 lấy điểm $1')
+      .replace(/(vuông|cân|vuông cân|đều)\s+ở\s+(?=[A-Z])/g, '$1 tại ')
+      .replace(re('đường tròn\\s+\\((PN)\\)\\s+ngoại tiếp\\s+tam giác\\s+([A-Z]{3})', 'g'), 'tam giác $2 nội tiếp đường tròn ($1)')
+      .replace(re('tam giác\\s+([A-Z]{3})\\s+có\\s+(PN)(PN)\\s*(?:⊥|vuông góc với)\\s*(PN)(PN)(?![A-Za-z\'])', 'g'), (m0, t3, a, b, c, d) => { const sh = [a, b].filter((x) => x === c || x === d); return sh.length === 1 && t3.includes(sh[0]) ? 'tam giác ' + t3 + ' vuông tại ' + sh[0] : m0; })
+      .replace(/tứ giác\s+([A-Z]{4})\s+là\s+(hình (?:vuông|chữ nhật|bình hành|thoi|thang(?: vuông| cân)?))/g, '$2 $1')
+      .replace(re('tứ giác\\s+([A-Z]{4})\\s+có\\s+(PN)(PN)\\s*∥\\s*(PN)(PN)\\s+và\\s+(PN)(PN)\\s*∥\\s*(PN)(PN)', 'g'), (m0, n4, a, b, c, d, e, f, g, h) => { const pr = (x, y) => [x, y].sort().join(''); const ok = (x) => x.length === 2 && n4.includes(x[0]) && n4.includes(x[1]); return [pr(a, b), pr(c, d), pr(e, f), pr(g, h)].every(ok) ? 'hình bình hành ' + n4 : m0; })
+      .replace(/hình thang\s+(?=[A-Z]{4}\s*(?:\([^)]*\)\s*)?,?\s*vuông tại)/g, 'hình thang vuông ')
+      // I là tâm của mặt bên ABB'A' → I là giao điểm của AB' và A'B
+      .replace(re('(?:tâm\\s+(?:của\\s+)?(?:mặt\\s+bên|mặt)\\s+)(PN)(PN)(PN)(PN)(?![A-Za-z\'])', 'g'), (m0, a, b, c, d) => 'giao điểm của ' + a + c + ' và ' + b + d);
   }
   // độ dài theo a (a = 1): "a", "2a", "a√2", "(a√3)/2", "3a/2" → số; không phải biểu thức theo a thì null
   function lenVal(x) {
@@ -36,11 +69,14 @@
   // Điều kiện chia tỉ số của điểm n trên đoạn sg = [E, F], viết ở mọi dạng thường gặp: SP = 2PC, MA = 2MS, PC = SP/2, SM = 2/3 SC,
   // AM = (1)/(3)AB … Trả về t (vị trí tính từ E, 0 – 1) hoặc null nếu không hiểu.
   function tiSo(n, sg, cond) {
-    const c = String(cond || '').replace(/\s+/g, '').replace(/[.;,]+$/, '').replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)');
-    const m = re('^(PN)(PN)=([\\d.()/]*)(PN)(PN)$').exec(c) || re('^(PN)(PN)=(PN)(PN)(?:/|:)?([\\d.]*)$').exec(c);
-    if (!m) return null;
+    let c = String(cond || '').replace(/\s+/g, '').replace(/[.;,]+$/, '').replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)');
+    c = c.replace(/vectơ/g, '').replace(/→/g, '');
+    const mt = re('^(PN)(PN)[/:](PN)(PN)=\\(?([\\d.]+)\\)?(?:[/:]\\(?([\\d.]+)\\)?)?$').exec(c); // SM/SC = 2/3 · SM : MC = 2 : 1
+    const m = mt ? null : (re('^(PN)(PN)=([\\d.()/]*)(PN)(PN)$').exec(c) || re('^(PN)(PN)=(PN)(PN)(?:/|:)?([\\d.]*)$').exec(c));
+    if (!m && !mt) return null;
     let a, b, r;
-    if (/^[A-Z]/.test(m[3] || '') && m.length === 6 && /^[A-Z]/.test(m[3])) { a = [m[1], m[2]]; b = [m[3], m[4]]; r = m[5] ? 1 / lenVal(m[5]) : 1; if (!isFinite(r)) return null; }
+    if (mt) { a = [mt[1], mt[2]]; b = [mt[3], mt[4]]; r = +mt[5] / (mt[6] ? +mt[6] : 1); }
+    else if (/^[A-Z]/.test(m[3] || '') && m.length === 6 && /^[A-Z]/.test(m[3])) { a = [m[1], m[2]]; b = [m[3], m[4]]; r = m[5] ? 1 / lenVal(m[5]) : 1; if (!isFinite(r)) return null; }
     else { a = [m[1], m[2]]; b = [m[4], m[5]]; r = m[3] === '' ? 1 : lenVal(m[3]); }
     if (!r) return null;
     const [E, F] = sg, has = (x, y) => x.includes(n) ? x.find((q) => q !== n) : null;
@@ -52,8 +88,15 @@
     return null;
   }
 
+  // cách viết riêng của hình không gian (ở hình phẳng "AB cắt CD tại E" có luật riêng, giữ nguyên)
+  function dongNghiaKg(s) {
+    return s
+      .replace(re('(?:hai\\s+)?(?:đường chéo|đường thẳng)\\s+((?:PN){2})\\s+(?:và|với)\\s+((?:PN){2})\\s+cắt nhau\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)', 'g'), 'gọi $3 là giao điểm của $1 và $2')
+      .replace(re('(?:đường chéo|đường thẳng)\\s+((?:PN){2})\\s+cắt\\s+(?:đường chéo\\s+|đường thẳng\\s+)?((?:PN){2})\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g'), 'gọi $3 là giao điểm của $1 và $2');
+  }
+
   function space(text) {
-    const t = norm(text);
+    const t = dongNghiaKg(norm(text));
     const notes = [], unknown = [];
     let m;
     // ---------- 1. Khối chính ----------
@@ -71,7 +114,27 @@
     } else {
       // khối tròn xoay: dựng theo mẫu của phần mềm (bán kính, chiều cao chỉnh ở khung Thuộc tính)
       const rt = /(?:hình|khối)\s+(nón cụt|nón|trụ|cầu)(?![a-zà-ỹ])|mặt\s+(cầu)(?![a-zà-ỹ])/.exec(t);
-      if (!rt) return null;
+      if (!rt) {
+        // hai hình bình hành (chữ nhật, hình vuông) có chung một cạnh, nằm trong hai mặt phẳng khác nhau: ABCD và ABEF
+        const hh = re('hai\\s+hình\\s+(bình hành|chữ nhật|vuông)\\s+((?:PN){4})\\s+và\\s+((?:PN){4})(?![A-Za-z\'])').exec(t);
+        if (hh) {
+          const n1 = namesIn(hh[2]), n2 = namesIn(hh[3]), ch = n1.filter((c) => n2.includes(c));
+          const adj = (n, x, y) => { const i = n.indexOf(x), j = n.indexOf(y); return i >= 0 && j >= 0 && (Math.abs(i - j) === 1 || Math.abs(i - j) === n.length - 1); };
+          if (ch.length === 2 && adj(n1, ch[0], ch[1]) && adj(n2, ch[0], ch[1])) {
+            const [U, V] = ch, W = [0.9, -2.4, 1.8], q1 = hh[1] === 'bình hành' ? [[0, 0], [4, 0], [5.2, 2.2], [1.2, 2.2]] : hh[1] === 'vuông' ? [[0, 0], [3, 0], [3, 3], [0, 3]] : [[0, 0], [4, 0], [4, 2.4], [0, 2.4]];
+            const P3 = {}; n1.forEach((c, i) => { P3[c] = [q1[i][0], q1[i][1], 0]; });
+            // đỉnh kề V trong hình thứ hai = V + W, đỉnh kề U = U + W (đi xuống phía trước và lên cao)
+            const k = n2.indexOf(V), nx = (i) => n2[(i + n2.length) % n2.length];
+            const kU = n2.indexOf(U), dir = nx(kU + 1) === V ? 1 : -1; // chiều đi từ U sang V trong tên hình thứ hai
+            const eV = nx(k + dir), fU = nx(kU - dir);
+            P3[eV] = P3[V].map((x, i) => x + W[i]); P3[fU] = P3[U].map((x, i) => x + W[i]);
+            const L = Object.keys(P3).map((c) => (/'/.test(c) ? c.replace(/'/g, '1') : c) + ' = (' + P3[c].map(fx).join(', ') + ')');
+            L.push('dagiac ' + n1.join(''), 'dagiac ' + n2.join(''));
+            return { kind: 'k_tudien', script: L.join('\n'), notes: ['hai hình ' + hh[1] + ' ' + n1.join('') + ' và ' + n2.join('') + ' có chung cạnh ' + U + V + ', khác mặt phẳng'], unknown: [] };
+          }
+        }
+        return null;
+      }
       const k2 = { 'nón cụt': 'k_noncut', 'nón': 'k_non', 'trụ': 'k_tru', 'cầu': 'k_cau' }[rt[1] || rt[2]];
       return { kind: k2, script: '', round: true, notes: ['hình ' + (rt[1] || 'cầu') + ' theo mẫu'], unknown: [] };
     }
@@ -89,6 +152,9 @@
       if (v == null) return;
       (mm[1].match(re('(PN)(PN)\\s*=', 'g')) || []).forEach((pq) => { const nn = namesIn(pq); if (nn.length === 2) setL(nn[0], nn[1], v); });
     });
+    // độ dài ghi giữa câu (không đứng đầu mệnh đề): "… tại A và D có AB = 2a, CD = a", "với AD = 2BC" không tính
+    { const rl = re('(?<![A-Za-z])(PN)(PN)\\s*=\\s*((?:\\d+(?:[.,]\\d+)?)?a?(?:\\s*√\\s*\\(?\\d+\\)?)?(?:/\\d+)?)(?![A-Za-z0-9(])', 'g'); let w;
+      while ((w = rl.exec(t))) { if (!w[3] || getL(w[1], w[2]) != null) continue; const v = lenVal(w[3]); if (v != null) setL(w[1], w[2], v); } }
     let side = null, lateral = null, height = null;
     if ((m = /cạnh đáy\s*(?:bằng|là|=)?\s*([^,;.]+?)(?=[,;.]|\s+và\s|\s+cạnh|$)/i.exec(t))) side = lenVal(m[1]);
     if (side == null && (m = /(?:có\s+)?cạnh\s*(?:bằng|là|=)?\s*((?:\d+|\(?\d*\s*a)[^,;.]*?)(?=[,;.]|\s+và\s|\s+[A-Z]|$)/i.exec(t))) side = lenVal(m[1]);
@@ -107,6 +173,7 @@
     } else if (base.length === 4) {
       while ((m = quadRe.exec(t))) { const n = m[1] || m[2] || m[4]; if (!n || isBaseName(n)) { shape = m[3].toLowerCase(); at = m[6] ? m[6] + m[7] : ''; break; } }
     }
+    if (!shape && base.length === 4 && /tứ giác\s+(?:lồi|thường|bất\s+kì|bất\s+kỳ)|tứ giác\s+[A-Z]{4}\s*\(?[^.]*không song song|đáy\s+là\s+(?:một\s+)?tứ giác/i.test(t)) shape = 'tứ giác lồi';
     if (solidKind === 'lapphuong') shape = 'hình vuông';
     if (solidKind === 'hopcn' && !shape) shape = 'hình chữ nhật';
     if (regular && base.length === 3 && !shape) shape = 'đều';
@@ -126,9 +193,10 @@
         const v = at;
         if (v === A + B || v === B + A) { const h2 = getL(A, B) || 0.8 * p, ad = getL(A, D) || 2 * (getL(B, C) || h2 * 0.75), bc = getL(B, C) || ad / 2; P[A] = [0, 0]; P[D] = [ad, 0]; P[B] = [0, h2]; P[C] = [bc, h2]; }
         else if (v === A + D || v === D + A) { const ab = getL(A, B) || p, ad = getL(A, D) || 0.75 * ab, dc = getL(C, D) || ab / 2; P[A] = [0, 0]; P[B] = [ab, 0]; P[D] = [0, ad]; P[C] = [dc, ad]; }
-        else if (/AD\s*∥\s*BC|BC\s*∥\s*AD|đáy lớn AD|đáy lớn là AD/.test(t)) { const ad = getL(A, D) || 2 * p, bc = getL(B, C) || ad / 2, hh = 0.7 * ad; P[A] = [0, 0]; P[D] = [ad, 0]; P[B] = [(ad - bc) / 2, hh]; P[C] = [(ad + bc) / 2, hh]; }
+        else if (/AD\s*∥\s*BC|BC\s*∥\s*AD|đáy lớn AD|đáy lớn là AD/.test(t)) { const kr = (re('AD\\s*=\\s*(\\d*(?:[.,]\\d+)?)\\s*BC').exec(t) || [])[1], kAD = kr === undefined ? 2 : (kr === '' ? 1 : parseFloat(kr.replace(',', '.'))) || 2; const ad = getL(A, D) || 2 * p, bc = getL(B, C) || ad / kAD, hh = 0.7 * ad; P[A] = [0, 0]; P[D] = [ad, 0]; P[B] = [(ad - bc) / 2, hh]; P[C] = [(ad + bc) / 2, hh]; }
         else { const ab = getL(A, B) || 1.4 * p, cd = getL(C, D) || ab / 2, hh = 0.55 * ab; P[A] = [0, 0]; P[B] = [ab, 0]; P[C] = [(ab + cd) / 2, hh]; P[D] = [(ab - cd) / 2, hh]; }
-      } else { const sh = 0.45 * q; P[A] = [0, 0]; P[B] = [p, 0]; P[C] = [p + sh, q]; P[D] = [sh, q]; } // hình bình hành / tứ giác
+      } else if (/tứ giác/.test(shape)) { P[A] = [0, 0]; P[B] = [p, 0]; P[C] = [0.76 * p, 0.6 * p * 1.2]; P[D] = [0.05 * p, 0.4 * p * 1.2]; // tứ giác lồi: không cặp cạnh đối nào song song (AB ∩ CD, AD ∩ BC đều có)
+      } else { const sh = 0.45 * q; P[A] = [0, 0]; P[B] = [p, 0]; P[C] = [p + sh, q]; P[D] = [sh, q]; } // hình bình hành
     } else if (kind !== 'tudien' && base.length === 3) {
       // tam giác: đỉnh đặc biệt (vuông / cân tại X) ở gốc, hai đỉnh còn lại theo hai phương
       const X = at || A, others = base.filter((c) => c !== X), Y = others[0], Z = others[1];
@@ -221,7 +289,7 @@
     const cons = []; // { name, need: [tên điểm], line, src }
     const add = (name, need, line, src) => { if (!cons.some((c) => c.name === name) && !made.has(name)) cons.push({ name, need, line, src }); };
     const pairOf = (s) => namesIn(s);
-    let hidPl = 0;
+    let hidPl = 0, hidSp = 0;
     const planeLine = (ns) => { const id = 'Q' + (++hidPl); return { id, line: 'mp ' + id + ': ' + ns.map(nm).join(' ') + ' an', need: ns }; };
     const listNames = (s) => namesIn(String(s).replace(/\s+(?:và|,)\s+/g, ','));
     const listPairs = (s) => String(s).split(/\s*(?:,|và)\s*/).map((x) => x.replace(/^(?:cạnh|đoạn|các cạnh)\s+/, '').trim()).filter(Boolean);
@@ -245,18 +313,41 @@
         else { const pl = planeLine(b); add(n, a.concat(b), pl.line + '\n' + n + ' = giao(' + a.map(nm).join(', ') + ', ' + pl.id + ')', 'giao điểm với mặt phẳng'); }
         hit = true;
       }
+      // E = AB ∩ CD · I = SD ∩ (MNP) (viết ký hiệu, thường trong lời giải: "Trong (SAC), gọi K = AN ∩ SO")
+      const r2b = re('(PN)\\s*=\\s*((?:PN){2})\\s*∩\\s*(\\(\\s*(?:PN){3,4}\\s*\\)|(?:PN){2})', 'g');
+      while ((q = r2b.exec(snt))) {
+        const n = q[1], a = pairOf(q[2]), b = pairOf(q[3]);
+        if (b.length === 2) add(n, a.concat(b), n + ' = giao(' + a.map(nm).join(', ') + ', ' + b.map(nm).join(', ') + ')', 'giao điểm');
+        else { const pl = planeLine(b); add(n, a.concat(b), pl.line + '\n' + n + ' = giao(' + a.map(nm).join(', ') + ', ' + pl.id + ')', 'giao điểm với mặt phẳng'); }
+        hit = true;
+      }
+      // AM cắt SO tại (điểm) K · đường thẳng AN cắt BC tại E
+      const r2c = re('(?<!song song với\\s+(?:đường thẳng\\s+)?)(?:đường thẳng\\s+)?((?:PN){2})\\s+cắt\\s+(?:đường thẳng\\s+|mặt phẳng\\s+)?(\\(\\s*(?:PN){3,4}\\s*\\)|(?:PN){2})\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = r2c.exec(snt))) {
+        const n = q[3], a = pairOf(q[1]), b = pairOf(q[2]);
+        if (b.length === 2 && !/vuông góc/.test(q[0])) add(n, a.concat(b), n + ' = giao(' + a.map(nm).join(', ') + ', ' + b.map(nm).join(', ') + ')', 'giao điểm');
+        else if (b.length > 2) { const pl = planeLine(b); add(n, a.concat(b), pl.line + '\n' + n + ' = giao(' + a.map(nm).join(', ') + ', ' + pl.id + ')', 'giao điểm với mặt phẳng'); }
+        hit = true;
+      }
+      // đáy ABCD là hình bình hành / hình thoi / hình vuông / hình chữ nhật tâm O
+      const r3b = re('(?:hình\\s+(?:bình hành|thoi|vuông|chữ nhật)|đáy)\\s*(?:[A-Z]{4})?\\s*,?\\s*(?:có\\s+)?tâm\\s+(PN)(?![A-Za-z])', 'g');
+      while ((q = r3b.exec(snt))) {
+        if (base.length !== 4) continue;
+        add(q[1], base, q[1] + ' = giao(' + nm(base[0]) + ', ' + nm(base[2]) + ', ' + nm(base[1]) + ', ' + nm(base[3]) + ')', 'tâm đáy');
+        hit = true;
+      }
       // tâm của đáy / hình vuông ABCD / tam giác đều ABC; trọng tâm G của tam giác ABC
       // G1, G2 lần lượt là trọng tâm của các tam giác ABC và ABD
       const r3l = re('((?:PN)(?:\\s*(?:,|và)\\s*PN)+)\\s+lần lượt\\s+là\\s+(?:các\\s+)?trọng tâm\\s+(?:của\\s+)?(?:các\\s+)?(?:tam giác\\s+)?([A-Z]{3}(?:\\s*(?:,|và)\\s*(?:tam giác\\s+)?[A-Z]{3})+)', 'g');
       while ((q = r3l.exec(snt))) {
         const ns = listNames(q[1]), ts = q[2].match(/[A-Z]{3}/g);
-        ns.forEach((n, i) => { const tr = ts[i] && ts[i].split(''); if (tr && tr.every((c) => p3[c] || base.includes(c))) add(n, tr, n + ' = trongtam(' + tr.map(nm).join(', ') + ')', 'trọng tâm'); });
+        ns.forEach((n, i) => { const tr = ts[i] && ts[i].split(''); if (tr && tr.every((c) => p3[c] || base.includes(c) || c === apex)) add(n, tr, n + ' = trongtam(' + tr.map(nm).join(', ') + ')', 'trọng tâm'); });
         hit = true;
       }
       const r3 = re('(?:(PN)\\s+là\\s+(trọng tâm|tâm)|(trọng tâm|tâm)\\s+(PN))\\s+(?:của\\s+)?(?:mặt\\s+)?(?:đáy|hình vuông|hình chữ nhật|hình bình hành|hình thoi|tam giác(?:\\s+đều)?|tứ giác)?\\s*([A-Z]{3,4})?', 'g');
       while ((q = r3.exec(snt))) {
         const n = q[1] || q[4], ns = q[5] ? q[5].split('') : (q[0].includes('đáy') ? base : null);
-        if (!n || !ns || ns.some((c) => !p3[c] && !base.includes(c))) continue;
+        if (!n || !ns || ns.some((c) => !p3[c] && !base.includes(c) && c !== apex)) continue;
         if (ns.length === 4) add(n, ns, n + ' = giao(' + nm(ns[0]) + ', ' + nm(ns[2]) + ', ' + nm(ns[1]) + ', ' + nm(ns[3]) + ')', 'tâm');
         else if (ns.length === 3) add(n, ns, n + ' = trongtam(' + ns.map(nm).join(', ') + ')', 'trọng tâm');
         hit = true;
@@ -282,25 +373,70 @@
         extra.push('doan ' + nm(src) + nm(n));
         hit = true;
       }
+      // tỉ số của điểm n trên đoạn sg: dạng chữ (SM = 2MC, SM/SC = 2/3 …) hoặc so với độ dài một cạnh của đáy ("E thuộc AD sao cho ED = BC")
+      const tiSo2 = (n, sg, cond) => {
+        const t = tiSo(n, sg, cond); if (t !== null) return t;
+        const w2 = re('^\\s*(PN)(PN)\\s*=\\s*(PN)(PN)\\s*$').exec(cond);
+        const ln = (x, y) => Math.hypot(...P[x].map((v, i2) => v - P[y][i2]));
+        if (w2 && [w2[1], w2[2]].includes(n) && P[w2[3]] && P[w2[4]] && P[sg[0]] && P[sg[1]]) {
+          const o = w2[1] === n ? w2[2] : w2[1];
+          if (sg.includes(o)) { const r0 = ln(w2[3], w2[4]) / ln(sg[0], sg[1]), tt = o === sg[0] ? r0 : 1 - r0; if (tt > 0.02 && tt < 0.98) return tt; }
+        }
+        return null;
+      };
       // điểm trên cạnh, chia theo tỉ số: M thuộc SC sao cho SM = 2MC / SM = (1)/(3)SC
-      const r6 = re('(PN)\\s+(?:là\\s+)?(?:một\\s+)?(?:điểm\\s+)?(?:thuộc|nằm trên|trên)\\s+(?:cạnh\\s+|đoạn\\s+(?:thẳng\\s+)?|đường thẳng\\s+)?((?:PN){2})(?:\\s*\\([^)]*\\))?(?:\\s+sao cho\\s+([^,;.]+))?', 'g');
+      const r6 = re('(PN)\\s+(?:là\\s+)?(?:một\\s+)?(?:điểm\\s+)?(?:thuộc|nằm trên|trên|∈)\\s+(?:cạnh\\s+|đoạn\\s+(?:thẳng\\s+)?|đường thẳng\\s+)?((?:PN){2})(?:\\s*\\([^)]*\\))?(?:\\s+(?:sao cho|với)\\s+([^,;.]+))?', 'g');
       while ((q = r6.exec(snt))) {
         const n = q[1], sg = pairOf(q[2]); if (sg.length !== 2 || made.has(n) || cons.some((c) => c.name === n)) continue;
         let k = 0.4, ok = !q[3];
-        if (q[3]) { const t = tiSo(n, sg, q[3]); if (t !== null) { k = t; ok = true; } }
+        if (q[3]) { const t = tiSo2(n, sg, q[3]); if (t !== null) { k = t; ok = true; } }
         add(n, sg, n + ' = chia(' + nm(sg[0]) + ', ' + nm(sg[1]) + ', ' + fx(k) + ')', 'điểm trên cạnh');
         if (!ok) notes.push('điểm ' + n + ' trên ' + sg.join('') + ': chưa rõ vị trí, đặt tạm');
         hit = true;
       }
+      // qua M kẻ đường thẳng song song với AB cắt XY tại N
+      const r9 = re('(?:qua|từ)\\s+(?:điểm\\s+)?(PN)\\s+(?:kẻ|vẽ|dựng)\\s+(?:đường thẳng\\s+)?(?:song song với)\\s+(?:đường thẳng\\s+)?((?:PN){2})\\s*,?\\s*(?:và\\s+)?cắt\\s+(?:cạnh\\s+|đoạn\\s+|đường thẳng\\s+)?((?:PN){2})\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = r9.exec(snt))) {
+        const M0 = q[1], ab = pairOf(q[2]), xy = pairOf(q[3]), n = q[4], h = 'Z' + (++hidSp);
+        if (ab.length === 2 && xy.length === 2) { add(n, [M0].concat(ab, xy), h + ' = tinhtien(' + nm(M0) + ', ' + nm(ab[0]) + ', ' + nm(ab[1]) + ')\nan ' + h + '\n' + n + ' = giao(' + nm(M0) + ', ' + h + ', ' + nm(xy[0]) + ', ' + nm(xy[1]) + ')', 'đường song song', ['doan ' + nm(M0) + nm(n)]); hit = true; }
+      }
+      // E đối xứng với A qua B · điểm đối xứng của A qua B
+      const r10 = re('(?:(PN)\\s+(?:là\\s+)?(?:điểm\\s+)?)?đối xứng\\s+(?:với|của)\\s+(?:điểm\\s+)?(PN)\\s+qua\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = r10.exec(snt))) { const n = q[1]; if (!n) continue; add(n, [q[2], q[3]], n + ' = chia(' + nm(q[2]) + ', ' + nm(q[3]) + ', 2)', 'điểm đối xứng', ['doan ' + nm(q[2]) + nm(n)]); hit = true; }
+      // trên tia đối của tia BA lấy điểm E sao cho BE = BA (= k·BA)
+      const r11 = re('tia đối\\s+(?:của\\s+)?(?:tia\\s+)?(PN)(PN)\\s*,?\\s*(?:lấy|xác định)\\s+(?:một\\s+)?(?:điểm\\s+)?(PN)\\s+sao cho\\s+(PN)(PN)\\s*=\\s*([\\d./()]*)\\s*(PN)(PN)', 'g');
+      while ((q = r11.exec(snt))) { const X = q[1], Y = q[2], n = q[3]; if (q[4] !== X || q[5] !== n) continue; const kk = q[6] ? lenVal(q[6].replace(/\(|\)/g, '')) : 1; const k = kk || 1; add(n, [X, Y], n + ' = chia(' + nm(X) + ', ' + nm(Y) + ', ' + fx(-k) + ')', 'tia đối', ['doan ' + nm(X) + nm(n)]); hit = true; }
+      // E là điểm sao cho B là trung điểm của AE
+      const r12 = re('(PN)\\s+là\\s+điểm\\s+sao cho\\s+(PN)\\s+là\\s+trung điểm\\s+(?:của\\s+)?(?:đoạn\\s+(?:thẳng\\s+)?)?((?:PN){2})', 'g');
+      while ((q = r12.exec(snt))) { const n = q[1], mid = q[2], sg = pairOf(q[3]); if (sg.length !== 2 || !sg.includes(n)) continue; const X = sg.find((c) => c !== n); add(n, [X, mid], n + ' = chia(' + nm(X) + ', ' + nm(mid) + ', 2)', 'điểm đối xứng', ['doan ' + nm(X) + nm(n)]); hit = true; }
+      // mặt phẳng (α) đi qua M ∈ SA … song song với (ABCD), cắt SB, SC, SD tại N, P, Q → N, P, Q cùng tỉ số với M (thiết diện song song đáy)
+      const r8 = re('song song với\\s+(?:mặt phẳng\\s+)?\\(\\s*(?:PN){3,4}\\s*\\)[^.;]*?cắt\\s+(?:các\\s+)?(?:cạnh\\s+)?((?:PN){2}(?:\\s*(?:,|và)\\s*(?:PN){2})*)\\s+(?:lần lượt\\s+)?(?:tại|ở)\\s+(?:các\\s+)?(?:điểm\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)');
+      if ((q = r8.exec(snt))) {
+        const sgs = listPairs(q[1]).map(pairOf), ns = listNames(q[2]);
+        const th = re('(?:đi qua|qua)\\s+(?:điểm\\s+)?(PN)').exec(snt.slice(0, q.index));
+        let k = null; const cc = th && cons.find((c) => c.name === th[1]);
+        if (cc) { const mk = /chia\(\s*[^,]+,\s*[^,]+,\s*(-?[\d.]+)\)/.exec(cc.line); if (mk) { k = +mk[1]; const e0 = cc.need; k = { k, apex: e0[0] }; } }
+        const ap = k && k.apex, kk = k ? k.k : 0.5;
+        ns.forEach((n, i) => {
+          const sg = sgs[i]; if (!sg || sg.length !== 2 || made.has(n) || cons.some((c) => c.name === n)) return;
+          const a0 = ap && sg.includes(ap) ? ap : sg[0], b0 = sg.find((x) => x !== a0) || sg[1];
+          add(n, sg, n + ' = chia(' + nm(a0) + ', ' + nm(b0) + ', ' + fx(kk) + ')', 'thiết diện song song đáy');
+        });
+        if (!k) notes.push('mặt phẳng song song đáy: tỉ số chưa rõ, đặt tạm 1/2');
+        hit = true;
+      }
+      // lấy các điểm M, N, P lần lượt thuộc các cạnh SA, SB, SC sao cho … → trên các cạnh SA, SB, SC lần lượt lấy các điểm M, N, P sao cho …
+      { const r7b = re('(?:lấy|chọn)\\s+(?:các\\s+)?(?:điểm\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)\\s+(?:lần lượt\\s+)?(?:thuộc|nằm trên|trên)\\s+(?:các\\s+)?(?:cạnh\\s+)?((?:PN){2}(?:\\s*(?:,|và)\\s*(?:PN){2})*)(?:\\s+sao cho\\s+(.+))?');
+        const w = r7b.exec(snt); if (w) snt = 'trên các cạnh ' + w[2] + ' lần lượt lấy các điểm ' + w[1] + (w[3] ? ' sao cho ' + w[3] : ''); }
       // trên các cạnh SA, SB, SC lần lượt lấy các điểm M, N, P sao cho SM = 2MA, SN = 2NB, SP = 2PC
-      const r7 = re('(?:trên|thuộc)\\s+(?:các\\s+)?(?:cạnh\\s+)?((?:PN){2}(?:\\s*(?:,|và)\\s*(?:PN){2})*)\\s+(?:lần lượt\\s+)?(?:lấy|chọn|xác định)\\s+(?:các\\s+)?(?:điểm\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)(?:\\s+sao cho\\s+(.+))?', 'g');
+      const r7 = re('(?:trên|thuộc)\\s+(?:các\\s+)?(?:cạnh\\s+|đoạn\\s+(?:thẳng\\s+)?)?((?:PN){2}(?:\\s*(?:,|và)\\s*(?:PN){2})*)\\s+(?:lần lượt\\s+)?(?:lấy|chọn|xác định)\\s+(?:các\\s+)?(?:điểm\\s+)?((?:PN)(?:\\s*(?:,|và)\\s*PN)*)(?:\\s+sao cho\\s+(.+))?', 'g');
       while ((q = r7.exec(snt))) {
         const sgs = listPairs(q[1]).map(pairOf), ns = listNames(q[2]);
         const conds = q[3] ? q[3].split(re('\\s*(?:,|và)\\s*(?=(?:PN)(?:PN)\\s*=)')).map((x) => x.trim()) : [];
         ns.forEach((n, i) => {
           const sg = sgs[i]; if (!sg || sg.length !== 2 || made.has(n) || cons.some((c) => c.name === n)) return;
           const cd = conds.find((x) => namesIn(x.split('=')[0]).includes(n) && namesIn(x.split('=')[0]).some((c) => c === sg[0] || c === sg[1])) || conds[i];
-          const t = cd ? tiSo(n, sg, cd) : null;
+          const t = cd ? tiSo2(n, sg, cd) : null;
           add(n, sg, n + ' = chia(' + nm(sg[0]) + ', ' + nm(sg[1]) + ', ' + fx(t === null ? 0.4 : t) + ')', 'điểm trên cạnh');
           if (t === null) notes.push('điểm ' + n + ' trên ' + sg.join('') + ': chưa rõ vị trí, đặt tạm');
         });
@@ -342,7 +478,7 @@
       if (used.has(si)) return;
       if (/(chứng minh|tính|tìm|xác định|hỏi|so sánh|giải thích)/i.test(snt)) return;
       // câu suy luận của lời giải (vì … nên, suy ra, do đó, bước 2: …) chỉ nêu kết quả, không dựng thêm gì
-      if (/(?:^|[\s("“])(?:vì|do đó|suy ra|nên|vậy|bước\s*\d|⇒|⟹|theo (?:tính chất|định lí|định lý))(?![a-zà-ỹ])/i.test(snt) && !/(?:kẻ|dựng|lấy điểm|sao cho)\s/i.test(snt)) return;
+      if (/(?:^|[\s("“])(?:vì|diện tích|thể tích|ta có|khi đó|do đó|suy ra|nên|vậy|bước\s*\d|⇒|⟹|theo (?:tính chất|định lí|định lý))(?![a-zà-ỹ])/i.test(snt) && !/(?:kẻ|dựng|lấy điểm|sao cho)\s/i.test(snt)) return;
       if (re('(PN)\\s+(?:là|thuộc)\\s+|kẻ\\s+|sao cho|lấy điểm|dựng\\s+').test(snt) && !/(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu/i.test(snt)) unknown.push(snt.trim());
     });
     const tpl = kind === 'chop' ? (base.length === 3 ? 'k_chop3sa' : 'k_chop4sa') : kind === 'tudien' ? 'k_tudien' : solidKind === 'lapphuong' ? 'k_lapphuong' : solidKind ? 'k_hop' : base.length === 3 ? 'k_langtru3' : 'k_hop';
@@ -621,7 +757,9 @@
       const st = Math.max(t.lastIndexOf('.', c.i), t.lastIndexOf(';', c.i), t.lastIndexOf('#', c.i)) + 1;
       return /(^|\s)(cho|xét|vẽ|dựng|từ|lấy|gọi|trên)\s/i.test(t.slice(st, Math.ceil(c.i) + 1)) || (c.k === 'free' && /^\s*(?:#\w+\s*)?(?:\**(?:bài|câu|ví dụ)\s*\d+\s*[.:]?\**)?\s*$/i.test(t.slice(0, st)));
     };
-    const ok = cand.filter(valid);
+    let ok = cand.filter(valid);
+    // đề mở đầu thẳng bằng hình ("Tam giác ABC vuông tại A."), không có chữ Cho / Xét: hình đứng đầu câu cũng là câu dựng đề
+    if (!ok.length) ok = cand.filter((c) => { const st = Math.max(t.lastIndexOf('.', c.i), t.lastIndexOf(';', c.i), t.lastIndexOf('#', c.i)) + 1; return /^\s*(?:\**(?:bài|câu|ví dụ)\s*\d+\s*[.:]?\**)?\s*$/i.test(t.slice(st, Math.ceil(c.i))); });
     // hình tự do (điểm, tia, đường thẳng) chỉ dùng khi đề không có đa giác, đường tròn, góc, đoạn thẳng làm hình chính
     let base = ok.find((c) => c.k !== 'free') || ok[0];
     if (pts0.length >= 2 && (!base || base.k !== 'cir')) base = { k: 'oxy' };
@@ -1779,6 +1917,7 @@
         const kh = re('^\\s*,?\\s*\\(?\\s*(?:PN\\s*)?(?:khác|≠|\\\\ne)\\s+(?:điểm\\s+)?(PN)(?:\\s*(?:,|và)\\s*(PN))?').exec(snt.slice(r6.lastIndex) + ' ');
         if (kh && !(kh[2] && sg.includes(kh[1]) && sg.includes(kh[2]))) k = 0.82;
         if (q[5]) {
+          { const tt = tiSo(n, sg, q[5].split(/\s+và\s+/).find((x) => namesIn(x).includes(n)) || q[5]); if (tt !== null) { add(n, sg, n + ' = chia(' + sg[0] + ', ' + sg[1] + ', ' + fx(tt) + ')', 'điểm trên cạnh'); onSeg[n] = sg; dots.add(n); hit = true; continue; } }
           // "sao cho AK = 1 cm và AI = 1 cm": vế nói về chính điểm này
           const c3 = (q[5].split(/\s+và\s+/).find((p) => namesIn(p).includes(n)) || q[5]).replace(/\s+/g, '');
           let w;

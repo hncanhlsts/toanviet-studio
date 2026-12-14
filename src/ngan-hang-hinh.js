@@ -1,0 +1,203 @@
+// NGÂN HÀNG MÔ TẢ HÌNH HỌC — các cách viết điều kiện hình học trong đề Toán tiếng Việt, như người và các AI (ChatGPT, Gemini,
+// Copilot…) hay viết khi sinh đề. Mỗi mục gồm: nhiều cách diễn đạt (cau), điều kiện hình học phải đúng trên hình sau khi vẽ
+// (kiem), và cách ToanViet dựng (ve). Dùng cho:
+//   • kiểm thử tự động (test/kiem-ngan-hang.js): đưa từng cách viết vào đề mẫu, vẽ, rồi đo lại toạ độ;
+//   • tài liệu "Cách vẽ trên ToanViet" (build/tao-ngan-hang.js → tai-lieu/ngan-hang-mo-ta-hinh.md);
+//   • lời nhắc cho AI (nên viết đề theo các mẫu này thì hình vẽ đúng ngay).
+// Quy ước viết mẫu: mọi tên điểm, đoạn, mặt phẳng, hệ thức đặt trong «…» (để đổi tên điểm và dựng dạng LaTeX $…$ tự động).
+// Điểm mới dùng các chữ M N P I E H K G O F Q (đổi tên khi thử); điểm của hình gốc (S, A, B, C, D, A', B', C') giữ nguyên.
+// Điều kiện kiểm (kiem), mỗi dòng một quan hệ, tên điểm viết liền không có dấu phẩy:
+//   mid P A B · ratio P A B t · on P A B · in P A B · inter P A B C D · centroid G A B C · perp A B C D · par A B C D
+//   perpPl S A plane:ABCD · foot H A B C · bis D A B C · eqlen A B C D · circ O A B C · ortho H A B C · ang A B C độ
+//   coplanar P A B C · above S ABCD · lr A B C D k · onPl P ABC
+(function (root) {
+  const CTX = {
+    // hình gốc dựng sẵn cho mọi mẫu: de = câu mở đầu, loai = kg (không gian) | ph (phẳng)
+    chop4: { loai: 'kg', de: 'Cho hình chóp «S.ABCD» có đáy «ABCD» là hình bình hành.' },
+    chop3: { loai: 'kg', de: 'Cho hình chóp «S.ABC» có đáy «ABC» là tam giác.' },
+    tudien: { loai: 'kg', de: 'Cho tứ diện «ABCD».' },
+    langtru: { loai: 'kg', de: 'Cho hình lăng trụ «ABC.A\'B\'C\'».' },
+    tamgiac: { loai: 'ph', de: 'Cho tam giác «ABC».' },
+    hbh: { loai: 'ph', de: 'Cho hình bình hành «ABCD».' },
+    tron: { loai: 'ph', de: 'Cho đường tròn «(O)» và tam giác «ABC» nội tiếp đường tròn đó.' },
+    trong: { loai: 'ph', de: '' }, // câu mẫu tự mở đầu đề
+    trong_kg: { loai: 'kg', de: '' },
+  };
+
+  // nhom: nhóm trình bày · ctx: hình gốc · nen: câu dựng sẵn điểm cần dùng · cau: các cách viết · kiem: điều kiện đúng · ve: lệnh ToanViet
+  const BANK = [
+    // ================= HÌNH KHÔNG GIAN =================
+    { id: 'kg-trung-diem', nhom: 'Trung điểm', ctx: 'chop4', kiem: ['mid M S A'], ve: 'M = trungdiem(S, A)', cau: [
+      'Gọi «M» là trung điểm của «SA».', 'Gọi «M» là trung điểm cạnh «SA».', 'Gọi «M» là trung điểm «SA».', '«M» là trung điểm của đoạn thẳng «SA».',
+      'Lấy điểm «M» là trung điểm của «SA».', 'Cho «M» là trung điểm của cạnh «SA».', 'Điểm «M» là trung điểm của cạnh «SA».',
+      'Gọi «M» là trung điểm của cạnh «SA» của hình chóp.', 'Xét điểm «M» là trung điểm của «SA».',
+      'Gọi «M» là điểm chính giữa của cạnh «SA».'] },
+    { id: 'kg-hai-trung-diem', nhom: 'Trung điểm', ctx: 'chop4', kiem: ['mid M S A', 'mid N S B'], ve: 'M = trungdiem(S, A) ; N = trungdiem(S, B)', cau: [
+      'Gọi «M, N» lần lượt là trung điểm của «SA, SB».', 'Gọi «M» và «N» lần lượt là trung điểm của các cạnh «SA» và «SB».',
+      '«M, N» theo thứ tự là trung điểm của «SA» và «SB».', 'Gọi «M», «N» lần lượt là trung điểm của «SA», «SB».',
+      'Gọi «M» là trung điểm của «SA», «N» là trung điểm của «SB».', 'Gọi «M» là trung điểm «SA» và «N» là trung điểm «SB».',
+      'Cho «M, N» lần lượt là trung điểm các cạnh «SA, SB».'] },
+    { id: 'kg-ba-trung-diem', nhom: 'Trung điểm', ctx: 'chop4', kiem: ['mid M S A', 'mid N S B', 'mid P S C'], ve: 'M, N, P = trungdiem(S, ·)', cau: [
+      'Gọi «M, N, P» lần lượt là trung điểm của «SA, SB, SC».', 'Gọi «M», «N», «P» lần lượt là trung điểm các cạnh «SA», «SB», «SC».'] },
+    { id: 'kg-diem-chia-ti-so', nhom: 'Điểm chia đoạn theo tỉ số', ctx: 'chop4', kiem: ['ratio M S C 0.6667'], ve: 'M = chia(S, C, 0.667)', cau: [
+      'Lấy điểm «M» thuộc cạnh «SC» sao cho «SM = 2MC».', 'Trên cạnh «SC» lấy điểm «M» sao cho «SM = 2MC».',
+      'Gọi «M» là điểm trên cạnh «SC» sao cho «SM = 2MC».', 'Gọi «M» là điểm thuộc đoạn «SC» sao cho «SM = 2MC».',
+      'Điểm «M» nằm trên cạnh «SC» thoả mãn «SM = 2MC».', 'Điểm «M» thuộc cạnh «SC» sao cho «MC = SM/2».',
+      'Lấy «M» trên «SC» sao cho «SM = (2/3)SC».', 'Gọi «M» là điểm thuộc cạnh «SC» sao cho «SM = 2/3 SC».',
+      'Gọi «M» là điểm trên cạnh «SC» sao cho «SM/SC = 2/3».', 'Gọi «M» là điểm trên cạnh «SC» sao cho «SM : MC = 2 : 1».',
+      'Gọi «M» là điểm trên cạnh «SC» sao cho «MC = 1/3 SC».', 'Lấy điểm «M» trên cạnh «SC» sao cho «→SM = 2→MC».',
+      'Trên đoạn thẳng «SC» lấy điểm «M» sao cho «SM = 2MC».', 'Cho «M» thuộc cạnh «SC» thoả «SM = 2MC».',
+      'Gọi «M» là điểm nằm trên cạnh «SC» và «SM = 2MC».'] },
+    { id: 'kg-diem-chia-ti-so-2', nhom: 'Điểm chia đoạn theo tỉ số', ctx: 'chop4', kiem: ['ratio M A S 0.6667'], ve: 'M = chia(A, S, 0.667)', cau: [
+      'Gọi «M» là điểm trên cạnh «SA» sao cho «MA = 2MS».', 'Lấy điểm «M» thuộc cạnh «SA» sao cho «MA = 2MS».',
+      'Trên cạnh «SA» lấy điểm «M» sao cho «AM = 2MS».'] },
+    { id: 'kg-diem-chia-day', nhom: 'Điểm chia đoạn theo tỉ số', ctx: 'chop4', kiem: ['ratio N A D 0.6667'], ve: 'N = chia(A, D, 0.667)', cau: [
+      'Gọi «N» là điểm trên cạnh «AD» sao cho «AN = 2ND».', 'Lấy «N» thuộc đoạn «AD» sao cho «AN = 2ND».', 'Trên cạnh «AD» lấy điểm «N» sao cho «AN = 2ND».'] },
+    { id: 'kg-ba-diem-chia', nhom: 'Điểm chia đoạn theo tỉ số', ctx: 'chop3', kiem: ['ratio M S A 0.6667', 'ratio N S B 0.6667', 'ratio P S C 0.6667'], ve: 'M, N, P = chia(S, ·, 0.667)', cau: [
+      'Trên các cạnh «SA, SB, SC» lần lượt lấy các điểm «M, N, P» sao cho «SM = 2MA, SN = 2NB, SP = 2PC».',
+      'Trên các cạnh «SA», «SB», «SC» lần lượt lấy các điểm «M», «N», «P» sao cho «SM = 2MA», «SN = 2NB», «SP = 2PC».',
+      'Lấy các điểm «M, N, P» lần lượt thuộc các cạnh «SA, SB, SC» sao cho «SM = 2MA, SN = 2NB, SP = 2PC».'] },
+    { id: 'kg-diem-tuy-y', nhom: 'Điểm thuộc cạnh (vị trí tuỳ ý)', ctx: 'chop4', kiem: ['in M S C'], ve: 'M = chia(S, C, 0.4)', cau: [
+      'Gọi «M» là điểm thuộc cạnh «SC» («M ≠ S, C»).', 'Lấy điểm «M» bất kì trên cạnh «SC».', 'Gọi «M» là một điểm di động trên cạnh «SC».',
+      'Gọi «M» là điểm tuỳ ý trên cạnh «SC».', 'Trên cạnh «SC» lấy điểm «M» (khác «S» và «C»).', 'Cho «M» là điểm thuộc đoạn «SC».',
+      'Điểm «M» thuộc cạnh «SC».'] },
+    { id: 'kg-giao-diem-cheo', nhom: 'Giao điểm hai đường thẳng', ctx: 'chop4', kiem: ['inter O A C B D'], ve: 'O = giao(A, C, B, D)', cau: [
+      'Gọi «O» là giao điểm của «AC» và «BD».', 'Gọi «O» là giao điểm hai đường chéo «AC» và «BD».', 'Gọi «O» là tâm của đáy «ABCD».',
+      '«O» là giao điểm của «AC» với «BD».', 'Gọi «O = AC ∩ BD».', 'Gọi «O» là tâm của hình bình hành «ABCD».', 'Gọi «O» là giao điểm của hai đường thẳng «AC» và «BD».',
+      'Gọi «O» là giao của «AC» và «BD».', 'Đường chéo «AC» cắt «BD» tại «O».', 'Hai đường chéo «AC» và «BD» cắt nhau tại «O».'] },
+    { id: 'kg-giao-diem-SO', nhom: 'Giao điểm hai đường thẳng', ctx: 'chop4', nen: ['Gọi «M» là trung điểm của «SC».', 'Gọi «O» là giao điểm của «AC» và «BD».'], kiem: ['inter I A M S O'], ve: 'I = giao(A, M, S, O)', cau: [
+      'Gọi «I» là giao điểm của «AM» và «SO».', 'Gọi «I = AM ∩ SO».', '«AM» cắt «SO» tại «I».', 'Đường thẳng «AM» cắt đường thẳng «SO» tại «I».'] },
+    { id: 'kg-giao-mat-phang', nhom: 'Giao điểm đường thẳng và mặt phẳng', ctx: 'chop4', nen: ['Gọi «M» là trung điểm của «SC».'], kiem: ['interPl I A M SBD'], ve: 'I = giao(A, M, Q1)', cau: [
+      'Gọi «I» là giao điểm của «AM» và mặt phẳng «(SBD)».', 'Gọi «I» là giao điểm của đường thẳng «AM» với «(SBD)».', 'Gọi «I = AM ∩ (SBD)».',
+      '«AM» cắt mặt phẳng «(SBD)» tại «I».', 'Đường thẳng «AM» cắt mặt phẳng «(SBD)» tại điểm «I».'] },
+    { id: 'kg-trong-tam', nhom: 'Trọng tâm', ctx: 'chop4', kiem: ['centroid G S A B'], ve: 'G = trongtam(S, A, B)', cau: [
+      'Gọi «G» là trọng tâm tam giác «SAB».', 'Gọi «G» là trọng tâm của tam giác «SAB».', '«G» là trọng tâm «ΔSAB».', 'Cho «G» là trọng tâm của «ΔSAB».',
+      'Gọi «G» là trọng tâm của mặt bên «SAB».', 'Điểm «G» là trọng tâm tam giác «SAB».'] },
+    { id: 'kg-chan-duong-cao', nhom: 'Hình chiếu, đường vuông góc', ctx: 'chop4', kiem: ['foot H A S B'], ve: 'H = chan(A, S, B)', cau: [
+      'Kẻ «AH» vuông góc với «SB» tại «H».', 'Kẻ «AH ⊥ SB» («H ∈ SB»).', 'Gọi «H» là hình chiếu vuông góc của «A» lên «SB».',
+      'Từ «A» kẻ «AH» vuông góc với «SB» («H» thuộc «SB»).', 'Gọi «H» là chân đường vuông góc hạ từ «A» xuống «SB».',
+      'Kẻ «AH ⊥ SB» tại «H».', 'Gọi «H» là hình chiếu của «A» trên đường thẳng «SB».', 'Dựng «AH ⊥ SB» với «H ∈ SB».'] },
+    { id: 'kg-sa-vuong-day', nhom: 'Cạnh bên vuông góc đáy', ctx: 'chop4', kiem: ['perpPl S A ABCD'], ve: 'chop S ABCD (SA ⊥ đáy)', cau: [
+      'Cạnh bên «SA» vuông góc với mặt phẳng đáy.', '«SA ⊥ (ABCD)».', 'Biết «SA» vuông góc với đáy.', '«SA» vuông góc với mặt phẳng «(ABCD)» và «SA = a√3».',
+      'Hình chiếu vuông góc của «S» trên mặt phẳng «(ABCD)» là «A».', 'Cho «SA ⊥ (ABCD)», «SA = 2a».', 'Cạnh «SA» vuông góc với mặt đáy «(ABCD)».',
+      'Biết «SA ⊥ (ABCD)» và «SA = a».', 'Đường thẳng «SA» vuông góc với mặt phẳng «(ABCD)».'] },
+    { id: 'kg-chop-deu', nhom: 'Chóp đều', ctx: 'trong_kg', kiem: ['above S ABCD'], ve: 'chop S ABCD (đỉnh trên tâm đáy)', cau: [
+      'Cho hình chóp đều «S.ABCD» có đáy là hình vuông cạnh «a».', 'Cho hình chóp tứ giác đều «S.ABCD» có cạnh đáy bằng «2a».',
+      'Cho khối chóp tứ giác đều «S.ABCD».', 'Hình chóp «S.ABCD» có đáy «ABCD» là hình vuông, các cạnh bên bằng nhau, tâm đáy là «O».'] },
+    { id: 'kg-tu-dien-trung-diem', nhom: 'Trung điểm', ctx: 'tudien', kiem: ['mid M A B', 'mid N C D'], ve: 'M = trungdiem(A, B) ; N = trungdiem(C, D)', cau: [
+      'Gọi «M, N» lần lượt là trung điểm của «AB, CD».', 'Gọi «M» là trung điểm «AB», «N» là trung điểm «CD».',
+      'Gọi «M» và «N» lần lượt là trung điểm các cạnh «AB» và «CD».'] },
+    { id: 'kg-tu-dien-trong-tam', nhom: 'Trọng tâm', ctx: 'tudien', kiem: ['centroid G B C D'], ve: 'G = trongtam(B, C, D)', cau: [
+      'Gọi «G» là trọng tâm tam giác «BCD».', 'Gọi «G» là trọng tâm của tam giác «BCD».', '«G» là trọng tâm của mặt «BCD».'] },
+    { id: 'kg-lang-tru-trung-diem', nhom: 'Trung điểm', ctx: 'langtru', kiem: ['mid M A\' B\''], ve: 'M = trungdiem(A\', B\')', cau: [
+      'Gọi «M» là trung điểm của «A\'B\'».', 'Gọi «M» là trung điểm cạnh «A\'B\'».', 'Gọi «M» là trung điểm «A\'B\'».'] },
+    { id: 'kg-lang-tru-giao', nhom: 'Giao điểm hai đường thẳng', ctx: 'langtru', kiem: ['inter I A B\' A\' B'], ve: 'I = giao(A, B\', A\', B)', cau: [
+      'Gọi «I» là giao điểm của «AB\'» và «A\'B».', 'Gọi «I = AB\' ∩ A\'B».', 'Gọi «I» là tâm của mặt bên «ABB\'A\'».'] },
+    { id: 'kg-doi-xung', nhom: 'Điểm đối xứng, tia đối', ctx: 'chop4', kiem: ['mid B A E'], ve: 'E = đối xứng của A qua B', cau: [
+      'Gọi «E» là điểm đối xứng của «A» qua «B».', 'Lấy «E» đối xứng với «A» qua «B».', 'Trên tia đối của tia «BA» lấy điểm «E» sao cho «BE = BA».',
+      'Gọi «E» là điểm sao cho «B» là trung điểm của «AE».'] },
+    { id: 'kg-song-song-qua-diem', nhom: 'Đường thẳng qua một điểm song song', ctx: 'chop4', nen: ['Gọi «M» là trung điểm của «SA».'], kiem: ['par M N A B', 'on N S B'], ve: 'N: MN ∥ AB, N ∈ SB', cau: [
+      'Qua «M» kẻ đường thẳng song song với «AB» cắt «SB» tại «N».', 'Qua «M» kẻ «MN ∥ AB» («N ∈ SB»).',
+      'Từ «M» kẻ đường thẳng song song với «AB», cắt «SB» tại «N».', 'Trong mặt phẳng «(SAB)», qua «M» kẻ «MN» song song với «AB» («N» thuộc «SB»).'] },
+
+    // ================= HÌNH PHẲNG =================
+    { id: 'ph-trung-diem', nhom: 'Trung điểm', ctx: 'tamgiac', kiem: ['mid M B C'], ve: 'M = trungdiem(B, C)', cau: [
+      'Gọi «M» là trung điểm của «BC».', 'Gọi «M» là trung điểm cạnh «BC».', 'Gọi «M» là trung điểm «BC».', 'Lấy «M» là trung điểm của đoạn thẳng «BC».',
+      'Cho «M» là trung điểm của «BC».', 'Điểm «M» là trung điểm của cạnh «BC».', 'Gọi «M» là trung điểm của cạnh «BC» của tam giác.'] },
+    { id: 'ph-hai-trung-diem', nhom: 'Trung điểm', ctx: 'tamgiac', kiem: ['mid M A B', 'mid N A C'], ve: 'M = trungdiem(A, B) ; N = trungdiem(A, C)', cau: [
+      'Gọi «M, N» lần lượt là trung điểm của «AB, AC».', 'Gọi «M» và «N» lần lượt là trung điểm của các cạnh «AB» và «AC».',
+      'Gọi «M» là trung điểm của «AB», «N» là trung điểm của «AC».', 'Cho «M, N» lần lượt là trung điểm các cạnh «AB, AC».'] },
+    { id: 'ph-chan-duong-cao', nhom: 'Đường cao, hình chiếu', ctx: 'tamgiac', kiem: ['foot H A B C'], ve: 'H = chan(A, B, C)', cau: [
+      'Kẻ đường cao «AH» («H ∈ BC»).', 'Gọi «AH» là đường cao của tam giác «ABC».', 'Từ «A» kẻ «AH ⊥ BC» tại «H».', 'Kẻ «AH» vuông góc với «BC» («H» thuộc «BC»).',
+      'Vẽ đường cao «AH» của tam giác «ABC».', 'Gọi «H» là chân đường cao hạ từ «A».', 'Gọi «H» là hình chiếu vuông góc của «A» trên «BC».',
+      'Kẻ «AH ⊥ BC» tại «H».', 'Đường cao «AH» của tam giác «ABC».', 'Kẻ đường cao «AH» của «ΔABC» («H» nằm trên «BC»).'] },
+    { id: 'ph-trung-tuyen', nhom: 'Trung tuyến', ctx: 'tamgiac', kiem: ['mid M B C'], ve: 'M = trungdiem(B, C) ; doan AM', cau: [
+      'Kẻ trung tuyến «AM».', 'Gọi «AM» là đường trung tuyến của tam giác «ABC».', 'Gọi «M» là trung điểm của «BC», nối «AM».', 'Vẽ trung tuyến «AM» của tam giác «ABC».',
+      'Trung tuyến «AM» của tam giác «ABC» («M ∈ BC»).'] },
+    { id: 'ph-phan-giac', nhom: 'Phân giác', ctx: 'tamgiac', kiem: ['bis M A B C'], ve: 'M = phân giác từ A cắt BC', cau: [
+      'Kẻ tia phân giác «AM» của góc «BAC» («M ∈ BC»).', 'Gọi «AM» là đường phân giác trong của tam giác «ABC».', 'Tia phân giác của góc «A» cắt «BC» tại «M».',
+      'Kẻ phân giác «AM» của «ΔABC» («M» thuộc «BC»).', 'Tia phân giác góc «BAC» cắt cạnh «BC» tại «M».', 'Gọi «M» là chân đường phân giác kẻ từ «A».'] },
+    { id: 'ph-diem-chia', nhom: 'Điểm chia đoạn theo tỉ số', ctx: 'tamgiac', kiem: ['ratio D B C 0.6667'], ve: 'D = chia(B, C, 0.667)', cau: [
+      'Lấy điểm «D» thuộc cạnh «BC» sao cho «BD = 2DC».', 'Trên cạnh «BC» lấy điểm «D» sao cho «BD = 2DC».', 'Gọi «D» là điểm trên cạnh «BC» sao cho «BD = 2DC».',
+      'Gọi «D» là điểm thuộc đoạn «BC» sao cho «BD = 2/3 BC».', 'Điểm «D» nằm trên cạnh «BC» sao cho «DC = BD/2».', 'Lấy «D» trên «BC» sao cho «BD/BC = 2/3».',
+      'Gọi «D» là điểm trên cạnh «BC» sao cho «BD : DC = 2 : 1».', 'Lấy điểm «D» trên cạnh «BC» sao cho «→BD = 2→DC».'] },
+    { id: 'ph-diem-tuy-y', nhom: 'Điểm thuộc cạnh (vị trí tuỳ ý)', ctx: 'tamgiac', kiem: ['in D B C'], ve: 'D = chia(B, C, 0.4)', cau: [
+      'Lấy điểm «D» bất kì trên cạnh «BC».', 'Gọi «D» là điểm thuộc cạnh «BC» («D ≠ B, C»).', 'Trên cạnh «BC» lấy điểm «D» («D» khác «B» và «C»).',
+      'Gọi «D» là một điểm nằm giữa «B» và «C».', 'Điểm «D» nằm giữa hai điểm «B» và «C».', 'Cho «D» là điểm trên đoạn «BC».'] },
+    { id: 'ph-song-song', nhom: 'Đường thẳng qua một điểm song song', ctx: 'tamgiac', nen: ['Gọi «M» là trung điểm của «AB».'], kiem: ['par M N B C', 'on N A C'], ve: 'N: MN ∥ BC, N ∈ AC', cau: [
+      'Qua «M» kẻ đường thẳng song song với «BC» cắt «AC» tại «N».', 'Từ «M» kẻ «MN ∥ BC» («N ∈ AC»).', 'Qua «M» kẻ «MN» song song với «BC» («N» thuộc «AC»).',
+      'Kẻ «MN» song song với «BC» với «N» thuộc cạnh «AC».', 'Qua «M» vẽ đường thẳng song song «BC», cắt cạnh «AC» tại «N».'] },
+    { id: 'ph-giao-diem', nhom: 'Giao điểm hai đường thẳng', ctx: 'tamgiac', nen: ['Gọi «M» là trung điểm của «AB».', 'Gọi «N» là trung điểm của «AC».'], kiem: ['inter I B N C M'], ve: 'I = giao(B, N, C, M)', cau: [
+      'Gọi «I» là giao điểm của «BN» và «CM».', 'Gọi «I = BN ∩ CM».', '«BN» cắt «CM» tại «I».', 'Hai đường thẳng «BN» và «CM» cắt nhau tại «I».', 'Gọi «I» là giao của «BN» và «CM».'] },
+    { id: 'ph-trong-tam', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['centroid G A B C'], ve: 'G = trongtam(A, B, C)', cau: [
+      'Gọi «G» là trọng tâm tam giác «ABC».', 'Gọi «G» là trọng tâm của «ΔABC».', 'Cho «G» là trọng tâm tam giác «ABC».', '«G» là trọng tâm của tam giác «ABC».'] },
+    { id: 'ph-truc-tam', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['ortho H A B C'], ve: 'H = trực tâm', cau: [
+      'Gọi «H» là trực tâm tam giác «ABC».', 'Gọi «H» là trực tâm của «ΔABC».', 'Cho «H» là trực tâm của tam giác «ABC».'] },
+    { id: 'ph-tam-ngoai-tiep', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['circ O A B C'], ve: 'O = tâm ngoại tiếp', cau: [
+      'Gọi «O» là tâm đường tròn ngoại tiếp tam giác «ABC».', 'Gọi «O» là tâm đường tròn ngoại tiếp «ΔABC».', 'Gọi «(O)» là đường tròn ngoại tiếp tam giác «ABC».'] },
+    { id: 'ph-noi-tiep', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'trong', kiem: ['circ O A B C'], ve: 'đường tròn ngoại tiếp tam giác', cau: [
+      'Cho tam giác «ABC» nội tiếp đường tròn «(O)».', 'Cho tam giác «ABC» nội tiếp đường tròn tâm «O».', 'Cho đường tròn «(O)» ngoại tiếp tam giác «ABC».', 'Tam giác «ABC» nội tiếp đường tròn «(O; R)».'] },
+    { id: 'ph-hinh-chieu-hai', nhom: 'Đường cao, hình chiếu', ctx: 'tamgiac', nen: ['Gọi «M» là điểm bất kì trên cạnh «BC».'], kiem: ['foot H M A B', 'foot K M A C'], ve: 'H = chan(M, A, B) ; K = chan(M, A, C)', cau: [
+      'Gọi «H, K» lần lượt là hình chiếu của «M» trên «AB, AC».', 'Kẻ «MH ⊥ AB» tại «H», «MK ⊥ AC» tại «K».', 'Gọi «H» và «K» lần lượt là hình chiếu vuông góc của «M» lên «AB» và «AC».'] },
+    { id: 'ph-doi-xung', nhom: 'Điểm đối xứng, tia đối', ctx: 'tamgiac', nen: ['Gọi «M» là trung điểm của «BC».'], kiem: ['mid M A D'], ve: 'D = đối xứng của A qua M', cau: [
+      'Gọi «D» là điểm đối xứng của «A» qua «M».', 'Lấy «D» đối xứng với «A» qua «M».', 'Trên tia đối của tia «MA» lấy điểm «D» sao cho «MD = MA».', 'Kéo dài «AM» một đoạn «MD = MA».'] },
+    { id: 'ph-tia-doi', nhom: 'Điểm đối xứng, tia đối', ctx: 'tamgiac', kiem: ['mid B A D'], ve: 'D: B là trung điểm AD', cau: [
+      'Trên tia đối của tia «BA» lấy điểm «D» sao cho «BD = BA».', 'Lấy «D» thuộc tia đối của tia «BA» sao cho «BD = BA».', 'Kéo dài «AB» về phía «B» một đoạn «BD = AB».'] },
+    { id: 'ph-vuong', nhom: 'Dạng tam giác đặc biệt', ctx: 'trong', kiem: ['perp A B A C'], ve: 'tam giác vuông tại A', cau: [
+      'Cho tam giác «ABC» vuông tại «A».', 'Cho «ΔABC» vuông tại «A».', 'Cho tam giác «ABC» có «\\widehat{A} = 90°».', 'Tam giác «ABC» vuông ở «A».',
+      'Cho tam giác «ABC» có góc «A» bằng «90°».', 'Cho tam giác vuông «ABC» ( «\\widehat{A} = 90°» ).', 'Cho tam giác «ABC» có «AB ⊥ AC».',
+      'Cho tam giác «ABC» vuông tại «A» có «AB = 3 cm», «AC = 4 cm».', 'Cho «ΔABC» có «\\widehat{BAC} = 90°».'] },
+    { id: 'ph-can', nhom: 'Dạng tam giác đặc biệt', ctx: 'trong', kiem: ['eqlen A B A C'], ve: 'tam giác cân tại A', cau: [
+      'Cho tam giác «ABC» cân tại «A».', 'Cho «ΔABC» cân ở «A».', 'Cho tam giác «ABC» có «AB = AC».', 'Cho tam giác cân «ABC» (cân tại «A»).', 'Cho tam giác «ABC» cân tại «A» có «AB = AC = 5 cm».'] },
+    { id: 'ph-vuong-can', nhom: 'Dạng tam giác đặc biệt', ctx: 'trong', kiem: ['perp A B A C', 'eqlen A B A C'], ve: 'tam giác vuông cân tại A', cau: [
+      'Cho tam giác «ABC» vuông cân tại «A».', 'Cho «ΔABC» vuông cân tại «A».', 'Cho tam giác «ABC» vuông tại «A» và «AB = AC».'] },
+    { id: 'ph-deu', nhom: 'Dạng tam giác đặc biệt', ctx: 'trong', kiem: ['eqlen A B B C', 'eqlen B C C A'], ve: 'tam giác đều', cau: [
+      'Cho tam giác đều «ABC» cạnh «a».', 'Cho «ΔABC» đều cạnh «a».', 'Cho tam giác «ABC» đều có cạnh bằng «6 cm».', 'Cho tam giác «ABC» có «AB = BC = CA = a».'] },
+    { id: 'ph-goc-60', nhom: 'Dạng tam giác đặc biệt', ctx: 'trong', kiem: ['ang A B C 60'], ve: 'góc B = 60°', cau: [
+      'Cho tam giác «ABC» có «\\widehat{B} = 60°».', 'Cho tam giác «ABC» có góc «B» bằng «60°».', 'Cho «ΔABC» có «\\widehat{ABC} = 60°».', 'Cho tam giác «ABC» có «\\widehat{ABC} = 60°» và «AB = 5 cm».'] },
+    { id: 'ph-hbh', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['par A B D C', 'par A D B C'], ve: 'hình bình hành ABCD', cau: [
+      'Cho hình bình hành «ABCD».', 'Cho hình bình hành «ABCD» có «AB = 6 cm», «AD = 4 cm».', 'Cho tứ giác «ABCD» là hình bình hành.', 'Cho hình bình hành «ABCD» tâm «O».',
+      'Cho tứ giác «ABCD» có «AB ∥ CD» và «AD ∥ BC».'] },
+    { id: 'ph-hcn', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['perp A B A D', 'par A B D C', 'par A D B C'], ve: 'hình chữ nhật ABCD', cau: [
+      'Cho hình chữ nhật «ABCD» có «AB = 8 cm», «BC = 6 cm».', 'Cho hình chữ nhật «ABCD».', 'Cho tứ giác «ABCD» là hình chữ nhật.', 'Cho hình chữ nhật «ABCD» có «AB = 2a», «AD = a».'] },
+    { id: 'ph-hv', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['perp A B A D', 'eqlen A B A D', 'par A B D C'], ve: 'hình vuông ABCD', cau: [
+      'Cho hình vuông «ABCD» cạnh «a».', 'Cho hình vuông «ABCD» có cạnh bằng «4 cm».', 'Cho tứ giác «ABCD» là hình vuông cạnh «a».'] },
+    { id: 'ph-thang', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['par A B D C'], ve: 'hình thang ABCD (AB ∥ CD)', cau: [
+      'Cho hình thang «ABCD» («AB ∥ CD»).', 'Cho hình thang «ABCD» có hai đáy «AB» và «CD».', 'Cho hình thang «ABCD» có «AB // CD».', 'Cho hình thang «ABCD» với đáy lớn «AB», đáy nhỏ «CD».'] },
+    { id: 'ph-thang-vuong', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['par A B D C', 'perp A B A D'], ve: 'hình thang vuông tại A, D', cau: [
+      'Cho hình thang vuông «ABCD» vuông tại «A» và «D».', 'Cho hình thang «ABCD» («AB ∥ CD») vuông tại «A» và «D».', 'Cho hình thang «ABCD» vuông tại «A» và «D» có «AB = 2a», «CD = a».'] },
+    { id: 'ph-duong-kinh', nhom: 'Đường tròn', ctx: 'trong', kiem: ['mid O A B'], ve: 'đường tròn đường kính AB', cau: [
+      'Cho đường tròn «(O)» đường kính «AB».', 'Cho đường tròn tâm «O» đường kính «AB».', 'Cho nửa đường tròn tâm «O» đường kính «AB».', 'Cho đường tròn «(O; R)» có đường kính «AB».'] },
+    { id: 'ph-diem-tren-tron', nhom: 'Đường tròn', ctx: 'trong', kiem: ['mid O A B', 'circ O A B C'], ve: 'C thuộc đường tròn', cau: [
+      'Cho đường tròn «(O)» đường kính «AB». Gọi «C» là điểm thuộc đường tròn «(O)».', 'Cho đường tròn «(O)» đường kính «AB». Lấy điểm «C» trên đường tròn («C ≠ A, B»).',
+      'Cho nửa đường tròn tâm «O» đường kính «AB». Lấy điểm «C» thuộc nửa đường tròn đó.'] },
+    { id: 'ph-tiep-tuyen', nhom: 'Đường tròn', ctx: 'trong', kiem: ['perp O A A D', 'on D B C'], ve: 'tiếp tuyến tại A cắt BC tại D', cau: [
+      'Cho tam giác «ABC» nội tiếp đường tròn «(O)». Tiếp tuyến tại «A» của «(O)» cắt «BC» tại «D».',
+      'Cho tam giác «ABC» nội tiếp đường tròn «(O)». Tiếp tuyến của «(O)» tại «A» cắt đường thẳng «BC» tại «D».'] },
+    { id: 'ph-goc-xoy', nhom: 'Góc, tia', ctx: 'trong', kiem: ['eqlen O A O B'], ve: 'OA = OB', cau: [
+      'Cho góc «xOy» khác góc bẹt. Trên «Ox» lấy điểm «A», trên «Oy» lấy điểm «B» sao cho «OA = OB».',
+      'Cho góc «xOy». Lấy «A» thuộc tia «Ox», «B» thuộc tia «Oy» sao cho «OA = OB».'] },
+  ];
+
+  // ---------- đổi tên điểm mới và dựng dạng chữ thường / LaTeX ----------
+  const DOI_TEN = [
+    { M: 'M', N: 'N', P: 'P', I: 'I', E: 'E', H: 'H', K: 'K', G: 'G', O: 'O', F: 'F', Q: 'Q' },
+    { M: 'K', N: 'L', P: 'Q', I: 'F', E: 'T', H: 'E', K: 'N', G: 'J', O: 'O', F: 'U', Q: 'V' },
+  ];
+  // mọi tên điểm nằm trong «…»; chữ ngoài «…» (Gọi, Lấy, Trên…) không bị đổi
+  const doiTen = (s, map) => s.replace(/«([^»]*)»/g, (m, x) => '«' + x.replace(/[A-Z]/g, (c) => map[c] || c) + '»');
+  const toLatex = (x) => x
+    .replace(/→([A-Z]'*(?:[A-Z]'*)?)/g, '\\overrightarrow{$1}').replace(/\\widehat/g, '\\widehat')
+    .replace(/⊥/g, '\\perp ').replace(/∥|\/\//g, '\\parallel ').replace(/∈/g, '\\in ').replace(/≠/g, '\\neq ').replace(/∩/g, '\\cap ').replace(/Δ/g, '\\Delta ')
+    .replace(/(\d)\s*°/g, '$1^\\circ').replace(/(\d+)\s*\/\s*(\d+)/g, '\\frac{$1}{$2}').replace(/√(\d+)/g, '\\sqrt{$1}').replace(/\s+/g, ' ').trim();
+  // dạng chữ thường (chép từ khung chat, không có $…$) hoặc dạng LaTeX ($…$ như AI hay trả)
+  function viet(mau, dang, map) {
+    const s = doiTen(mau, map || DOI_TEN[0]);
+    if (dang === 'latex') return s.replace(/«([^»]*)»/g, (m, x) => '$' + toLatex(x) + '$');
+    return s.replace(/«([^»]*)»/g, (m, x) => x.replace(/\\widehat\{([^{}]*)\}/g, 'góc $1').replace(/→/g, 'vectơ '));
+  }
+  const tenKiem = (k, map) => k.split(/\s+/).map((t) => (/^[A-Z]'*$/.test(t) ? t.replace(/[A-Z]/g, (c) => (map || DOI_TEN[0])[c] || c) : t)).join(' ');
+
+  const api = { BANK, CTX, DOI_TEN, viet, doiTen, tenKiem, toLatex };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.NganHangHinh = api;
+})(typeof window !== 'undefined' ? window : globalThis);
