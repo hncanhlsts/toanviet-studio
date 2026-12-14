@@ -494,6 +494,7 @@
       // "chưa hiểu" chỉ tính trên phần đề (lời giải chỉ thêm điểm nếu hiểu được)
       return { r, de0: r0, lech: dc.lech, dung: !!(r1 && r === r1) };
     };
+    const giOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return gi < 0 ? '' : blk.slice(gi + 1).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim().slice(0, 2500); };
     const deOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return blk.slice(0, gi < 0 ? blk.length : gi).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim(); };
     for (const blk of blocks) {
       const f0 = fig;
@@ -628,7 +629,7 @@
           // khối tròn xoay: không kèm kịch bản → dùng hình mẫu (kind) của phần mềm
           const key = addFig(blk, at, 'space', sp.script ? { kind: sp.kind, script: sp.script, w: 360, h: 320 } : { kind: sp.kind, w: 360, h: 320 }, '', 0.75);
           notes['thêm hình không gian (đọc từ đề)'] = (notes['thêm hình không gian (đọc từ đề)'] || 0) + 1;
-          loi.push({ cau: nhan(blk), loai: 'không gian', chuaHieu: unk, thieu: [], diem: [], du: !unk.length, lech: vt.lech, key, de: deOf(blk) });
+          loi.push({ cau: nhan(blk), loai: 'không gian', chuaHieu: unk, thieu: [], diem: [], du: !unk.length, lech: vt.lech, key, de: deOf(blk), gi: giOf(blk) });
           unk.forEach((u) => { notes['hình không gian — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
           vt.lech.forEach((u) => { notes['hình không gian — lời giải nói "' + u + '" nhưng hình chưa đúng'] = 1; });
         }
@@ -767,7 +768,7 @@
           notes['thêm hình phẳng (đọc từ đề)'] = (notes['thêm hình phẳng (đọc từ đề)'] || 0) + 1;
           // mọi hình phẳng: kèm danh sách điểm đã dựng (giáo viên mô tả lại được điểm vẽ sai); du = vẽ đủ
           const du = !(d0.chuaHieu || []).length && !(d0.thieu || []).length && !(d0.tam || []).length;
-          loi.push({ cau: nhan(blk), loai: 'phẳng', chuaHieu: d0.chuaHieu || [], thieu: d0.thieu || [], diem: pl.diem || [], tam: d0.tam || [], du, lech: vt.lech, key, de: deOf(blk) });
+          loi.push({ cau: nhan(blk), loai: 'phẳng', chuaHieu: d0.chuaHieu || [], thieu: d0.thieu || [], diem: pl.diem || [], tam: d0.tam || [], du, lech: vt.lech, key, de: deOf(blk), gi: giOf(blk) });
           (d0.unknown || []).forEach((u) => { notes['hình phẳng — chưa hiểu: "' + u.slice(0, 90) + '"'] = 1; });
           vt.lech.forEach((u) => { notes['hình phẳng — lời giải nói "' + u + '" nhưng hình chưa đúng'] = 1; });
         }

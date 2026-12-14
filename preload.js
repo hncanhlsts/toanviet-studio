@@ -16,6 +16,7 @@ contextBridge.exposeInMainWorld('api', {
   lib: (o) => ipcRenderer.invoke('lib', o),
   shared: (o) => ipcRenderer.invoke('shared', o),
   report: (o) => ipcRenderer.invoke('report', o),
+  nhatKy: (o) => ipcRenderer.invoke('nhatKy', o || {}),
   about: () => ipcRenderer.send('about'),
   capture: (opts) => ipcRenderer.invoke('capture', opts),
   pdf: () => ipcRenderer.invoke('pdf'),

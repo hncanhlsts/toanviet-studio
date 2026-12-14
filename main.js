@@ -401,6 +401,21 @@ ipcMain.handle('report', async (_e, o) => {
   if (r.response === 1) { shell.showItemInFolder(base + '.txt'); shell.openExternal('mailto:canhld@gmail.com?subject=' + encodeURIComponent('[ToanViet ' + verLabel() + '] Báo lỗi / góp ý') + '&body=' + encodeURIComponent('Kính gửi thầy,\n\n' + String(o.summary || '') + '\n\n(Đính kèm tệp ' + path.basename(base + '.txt') + (png ? ' và ảnh màn hình' : '') + ' trên Desktop.)')); }
   return base + '.txt';
 });
+// Nhật ký lỗi vẽ hình (src/nhat-ky-hinh.js): mỗi dòng một lỗi, bỏ trùng, giữ tối đa 1500 dòng gần nhất
+const nkFile = () => path.join(app.getPath('userData'), 'nhat-ky-ve-hinh.jsonl');
+const nkDoc = () => { try { return require('./src/nhat-ky-hinh.js').docDong(fs.readFileSync(nkFile(), 'utf8')); } catch (e) { return []; } };
+ipcMain.handle('nhatKy', async (_e, o) => {
+  const NK = require('./src/nhat-ky-hinh.js');
+  if (o && o.ghi) {
+    const cu = nkDoc(), co = new Set(cu.map(NK.khoa)); let them = 0;
+    (o.ghi || []).forEach((r) => { if (r) r.ver = r.ver || verLabel(); if (r && r.de && !co.has(NK.khoa(r))) { cu.push(r); co.add(NK.khoa(r)); them++; } });
+    if (them) { try { fs.writeFileSync(nkFile(), cu.slice(-1500).map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8'); } catch (e) { /* không ghi được: bỏ qua */ } }
+    return { them, tong: cu.length };
+  }
+  if (o && o.mo) { const { shell } = require('electron'); if (fs.existsSync(nkFile())) shell.showItemInFolder(nkFile()); else shell.openPath(app.getPath('userData')); return nkFile(); }
+  if (o && o.xoa) { try { fs.unlinkSync(nkFile()); } catch (e) { /* chưa có */ } return { tong: 0 }; }
+  return { ds: nkDoc(), file: nkFile() };
+});
 ipcMain.handle('copyText', (_e, t) => { clipboard.writeText(String(t)); return true; });ipcMain.handle('confirm', async (_e, msg) => {
   if (process.env.TVS_AUTO) { fs.appendFileSync(process.env.TVS_AUTO, 'CONFIRM: ' + String(msg).replace(/\n+/g, ' / ') + '\n'); return true; }
   const r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Đồng ý', 'Huỷ'], defaultId: 0, cancelId: 1, message: msg });

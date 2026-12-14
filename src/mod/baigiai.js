@@ -112,6 +112,16 @@
       '<button type="button" class="bgaicopy">🤖 Chép lệnh nhờ AI dựng hình câu này</button> <span>dán cho ChatGPT / Gemini… — AI chỉ trả về khối hình (không giải bài); chép khối đó dán vào ô dưới:</span>' +
       '<div class="bglin"><textarea class="bgaiin" rows="2" spellcheck="false" placeholder="Dán câu trả lời của AI (khối mã ```toanviet … ```, hoặc bấm Copy ở khối mã rồi dán)"></textarea><button type="button" class="primary bgaiok">Dùng hình này</button></div></div>' : '');
     // khung hình chưa vẽ đủ: báo gọn câu nào, điểm nào (chưa dựng được / đặt tạm) — kèm nhờ AI dựng hình câu đó
+    // nhật ký lỗi vẽ hình: ghi các hình chưa vẽ đủ ý đề / lệch lời giải vào tệp (thư mục dữ liệu) để mỗi lần cập nhật tính năng vẽ hình
+    // chạy lại (node build/nhat-ky-hinh.js) và nhờ AI chỉnh phần đề cho ToanViet vẽ được
+    let nkTong = 0;
+    const ghiNhatKy = () => {
+      try {
+        const NK = window.NhatKyHinh; if (!NK || !window.api || !window.api.nhatKy) return;
+        const rs = NK.banGhi(loi, '');
+        if (rs.length) window.api.nhatKy({ ghi: rs }).then((r) => { if (r && r.tong != null) nkTong = r.tong; }).catch(() => {});
+      } catch (err) { /* nhật ký không bao giờ làm hỏng việc chuyển đổi */ }
+    };
     function loiHtml() {
       let h = '';
       const sai = loi.filter((L) => !L.du);
@@ -125,6 +135,7 @@
           if (!th.length && !tm.length && (L.chuaHieu || []).length) ds.push('chưa hiểu: ' + L.chuaHieu.map((c) => '“' + c + '”').join('; '));
           h += '<div class="bgloic">' + esc(L.cau || 'Hình') + ' <span>(hình ' + esc(L.loai) + ')</span> — ' + esc(ds.join(' · ')) + '</div>' + aiRow(L);
         });
+        h += '<div class="bgnk">📝 Các lỗi vẽ hình này được ghi vào <b>nhật ký</b> (mỗi lần cập nhật phần mềm sẽ chạy lại). <button type="button" class="nkai">📋 Chép lệnh nhờ AI chỉnh lại đề từ nhật ký</button> <button type="button" class="nkmo">Mở nhật ký</button></div>';
         h += '</div>';
       }
       // hình đã vẽ đủ mà chưa đúng ý: nhờ AI dựng lại cả hình
@@ -237,9 +248,19 @@
           (errs.length ? '<span class="bgerr">' + errs.length + ' công thức có mã LaTeX lỗi (tô đỏ ở phần xem trước) — sửa trong ô bên trái: ' + errs.slice(0, 3).map((x) => '<code>' + esc(x.slice(0, 40)) + '</code>').join(', ') + '</span> ' : '') +
           doiChieu() + (fixed.length ? '<span class="bgfix">Đã làm: ' + esc(fixed.join(' · ').replace(/ · hình (?:phẳng|không gian) — chưa hiểu: "[^"]*"/g, '')) + '</span>' : '');
         $('#bgloi').innerHTML = loiHtml();
+        ghiNhatKy();
       };
       // nhờ AI dựng hình: chép lệnh; dán khối AI trả về → thay hình của câu đó bằng hình theo kịch bản
       $('#bgloi').addEventListener('click', (e) => {
+        if (e.target.closest('.nkmo')) { window.api.nhatKy({ mo: true }); return; }
+        if (e.target.closest('.nkai')) {
+          window.api.nhatKy({}).then((r) => {
+            const NK = window.NhatKyHinh, ds = NK.gop(((r && r.ds) || []).filter((x) => x.chuaHieu.length || x.thieu.length || x.tam.length || x.lech.length || x.loiKB)).slice(-25);
+            if (!ds.length) { msg('Nhật ký chưa có lỗi nào'); return; }
+            chep(NK.lenhAI(ds, window.NganHangHinh)).then(() => msg('Đã chép lệnh nhờ AI chỉnh lại ' + ds.length + ' đề — dán (Ctrl+V) cho ChatGPT / Gemini, rồi thay phần đề bằng bản AI viết lại'));
+          });
+          return;
+        }
         const aiCopy = e.target.closest('.bgaicopy'), aiOk = e.target.closest('.bgaiok');
         if (aiCopy) { chep(LoiNhacAI.nhoDung(aiCopy.closest('.bgai').dataset.de)).then(() => msg('Đã chép lệnh nhờ AI dựng hình — dán (Ctrl+V) cho ChatGPT / Gemini, rồi chép khối hình AI trả về vào ô bên dưới')); return; }
         if (aiOk) {
