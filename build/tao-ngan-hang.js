@@ -101,8 +101,8 @@ md.push('Những cách ra đề dưới đây chưa được vẽ trọn vẹn (
 md.push('- Đường thẳng **d tự do** không đi qua hai điểm nào đã có (“Cho đường thẳng d và điểm A không thuộc d…”).');
 md.push('- “Dựng góc uAv bằng góc xOy” (sao chép góc); các đề **dựng bằng thước và compa theo từng bước** (chỉ vẽ kết quả, không vẽ các cung phụ).');
 md.push('- Điểm thoả hai điều kiện quỹ tích phức hợp (“M cách đều hai cạnh AB, AC và cách đều A, B”; “M thuộc d sao cho M cách đều B, C” khi d chỉ được mô tả bằng chữ).');
-md.push('- Hai điểm đầu bài rời rạc (“Cho hai điểm A, B. M nằm giữa A và B”) không kèm hình (tam giác, đường tròn…); hai đường tròn **đồng tâm**, hình vành khuyên, hình quạt tròn.');
-md.push('- Hình thang cân, hình thoi, tứ giác nội tiếp được vẽ khi đề nêu tên tứ giác, nhưng chưa có mục riêng trong từ điển này.');
+md.push('- Hai điểm đầu bài rời rạc (“Cho hai điểm A, B. M nằm giữa A và B”) không kèm hình (tam giác, đường tròn…); tô miền hình vành khuyên, hình quạt tròn (hiện chỉ vẽ hai bán kính, không tô).');
+md.push('- Hình thang đường cao AH, hai đường thẳng xx′ và yy′ chỉ được mô tả bằng chữ, “AB = k·AC” khi A, B, C không thẳng hàng; các đề **hệ trục Oxy / Oxyz** vẽ theo tọa độ điểm (xem phần tọa độ của ToanViet), chưa có bảng riêng ở đây.');
 md.push('- Điểm “nằm trong/ngoài (O)”, dây, góc ở tâm, đường thẳng cắt hay tiếp xúc (O) khi chưa biết các điểm khác: điểm được đặt tạm ở vị trí hợp lý trên hình.', '');
 const text = md.join('\n');
 if (process.argv.includes('--kiem-tra')) {

@@ -264,6 +264,33 @@
       'Gọi «M» là giao điểm ba đường trung tuyến của tam giác.', 'Gọi «M» là giao điểm của ba đường trung tuyến của tam giác «ABC».'] },
     { id: 'ph-ve-duong-kinh-tron', nhom: 'Đường tròn', ctx: 'tron', kiem: ['mid O M N', 'circ O M N A'], ve: 'M tuỳ ý trên (O), N = doixung(M, O)', cau: [
       'Vẽ đường kính «MN» của đường tròn «(O)».', 'Kẻ đường kính «MN» của «(O)».'] },
+
+    // ===== Bổ sung theo sổ tay từ điển lớp 6–12 (NotebookLM): tứ giác, nội tiếp, vectơ, Thalès, đồng dạng, đồng tâm =====
+    { id: 'ph-thang-can', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['par A B C D', 'eqlen A D B C', 'eqlen A C B D'], ve: 'hình thang cân ABCD (AB ∥ CD), B đối xứng A qua trung trực CD', cau: [
+      'Cho hình thang cân «ABCD» đáy «AB, CD» («AB ∥ CD»).', 'Cho hình thang cân «ABCD» có «AB ∥ CD».', 'Cho hình thang cân «ABCD» với hai đáy «AB» và «CD».'] },
+    { id: 'ph-thoi', nhom: 'Tứ giác đặc biệt', ctx: 'trong', kiem: ['eqlen A B B C', 'eqlen B C C D', 'perp A C B D', 'mid O A C'], ve: 'hình thoi ABCD tâm O: A, C đối xứng qua O; B, D đối xứng qua O; AC ⊥ BD', cau: [
+      'Cho hình thoi «ABCD» tâm «O».', 'Cho hình thoi «ABCD», hai đường chéo cắt nhau tại «O».'] },
+    { id: 'ph-tu-giac-noi-tiep', nhom: 'Đường tròn nội tiếp, ngoại tiếp', ctx: 'trong', kiem: ['circ O A B C', 'circ O A B D'], ve: 'đường tròn (O) rồi 4 điểm A, B, C, D theo thứ tự trên đường tròn', cau: [
+      'Cho tứ giác «ABCD» nội tiếp đường tròn «(O)».'] },
+    { id: 'ph-ngoai-tiep-hcn', nhom: 'Đường tròn nội tiếp, ngoại tiếp', ctx: 'trong', kiem: ['mid O A C', 'circ O A B C', 'circ O A B D'], ve: 'O = giao hai đường chéo, đường tròn (O; OA)', cau: [
+      'Cho hình chữ nhật «ABCD». Vẽ đường tròn tâm «O» ngoại tiếp hình chữ nhật «ABCD».', 'Cho hình chữ nhật «ABCD». Vẽ đường tròn ngoại tiếp hình chữ nhật «ABCD», tâm «O».'] },
+    { id: 'ph-ngoai-tiep-hv', nhom: 'Đường tròn nội tiếp, ngoại tiếp', ctx: 'trong', kiem: ['mid O A C', 'circ O A B C', 'circ O A B D'], ve: 'O = giao hai đường chéo, đường tròn (O; OA)', cau: [
+      'Cho hình vuông «ABCD» tâm «O». Vẽ đường tròn ngoại tiếp hình vuông.', 'Cho hình vuông «ABCD» có tâm «O». Vẽ đường tròn tâm «O» ngoại tiếp hình vuông «ABCD».'] },
+    { id: 'ph-vecto-trung-diem', nhom: 'Trung điểm', ctx: 'tamgiac', kiem: ['mid M B C'], ve: 'M = trungdiem(B, C)', cau: [
+      'Điểm «M» sao cho vectơ «MB» + vectơ «MC» = vectơ 0.', 'Điểm «M» thỏa mãn «MB» + «MC» = 0.'] },
+    { id: 'ph-vecto-trong-tam', nhom: 'Trọng tâm, trực tâm, tâm đường tròn', ctx: 'tamgiac', kiem: ['centroid M A B C'], ve: 'M = trongtam(A, B, C)', cau: [
+      'Điểm «M» sao cho vectơ «MA» + vectơ «MB» + vectơ «MC» = vectơ 0.', 'Điểm «M» thỏa mãn «MA» + «MB» + «MC» = 0.'] },
+    { id: 'ph-thales-duong-thang-cat', nhom: 'Đường thẳng qua một điểm song song', ctx: 'tamgiac', kiem: ['on M A B', 'on N A C', 'par M N B C'], ve: 'M thuộc AB, qua M kẻ đường thẳng ∥ BC cắt AC tại N', cau: [
+      'Đường thẳng «d» cắt «AB, AC» lần lượt tại «M, N» sao cho «MN ∥ BC».', 'Một đường thẳng cắt «AB, AC» lần lượt tại «M» và «N» sao cho «MN ∥ BC».'] },
+    { id: 'ph-dong-dang-ti-so', nhom: 'Hai tam giác bằng nhau', ctx: 'tamgiac', kiem: ["par A' B' A B", "par A' C' A C"], ve: "A'B'C' đồng dạng ABC tỉ số k: B' = A' + k·AB, C' = A' + k·AC (đặt bên phải)", cau: [
+      "Dựng tam giác «A'B'C'» đồng dạng với tam giác «ABC» theo tỉ số đồng dạng k = 2.", "Vẽ tam giác «A'B'C'» đồng dạng với tam giác «ABC» theo tỉ số k = 2."] },
+    { id: 'ph-hai-tron-dong-tam', nhom: 'Hai đường tròn', ctx: 'trong', kiem: [], ve: 'hai đường tròn cùng tâm O, bán kính tỉ lệ theo số liệu', cau: [
+      'Cho hai đường tròn đồng tâm «(O; 4)» và «(O; 2)».', 'Cho hai đường tròn «(O; 4)» và «(O; 2)» đồng tâm.'] },
+
+    { id: 'kg-tam-day', nhom: 'Giao điểm hai đường thẳng', ctx: 'chop4', kiem: ['inter O A C B D'], ve: 'O = giao(A, C, B, D)', cau: [
+      'Gọi «O» là tâm của hình bình hành «ABCD».', 'Gọi «O» là tâm đáy «ABCD».'] },
+    { id: 'kg-chan-duong-cao-xuong-day', nhom: 'Hình chiếu, đường vuông góc', ctx: 'chop4', kiem: ['perpPl S H plane:ABCD'], ve: 'H = hình chiếu vuông góc của S lên đáy', cau: [
+      'Gọi «H» là chân đường cao hạ từ «S» xuống đáy.', 'Kẻ đường cao «SH» của hình chóp xuống mặt đáy.', 'Gọi «H» là hình chiếu vuông góc của «S» trên mặt phẳng «(ABCD)».'] },
   ];
 
   // ---------- đổi tên điểm mới và dựng dạng chữ thường / LaTeX ----------

@@ -102,6 +102,15 @@
     const ds = (x) => x.match(/[A-Z]'*/g) || [];
     return s
       .replace(/vòng tròn/g, 'đường tròn')
+      // hai đường tròn đồng tâm (O; a) và (O; b) → một đường tròn rồi vẽ thêm đường tròn cùng tâm
+      .replace(re('(?:hai\\s+đường tròn\\s+(?:đồng tâm\\s+)?)\\(\\s*(PN)\\s*;\\s*([^)]*?)\\s*\\)\\s+và\\s+(?:đường tròn\\s*)?\\(\\s*\\1\\s*;\\s*([^)]*?)\\s*\\)(?:\\s+đồng tâm)?', 'g'), 'đường tròn ($1; $2). vẽ thêm đường tròn tâm $1 bán kính $3')
+      // "đường thẳng d cắt AB, AC tại D, E sao cho DE // BC" (Thalès)
+      .replace(re('(?:đường thẳng\\s+[a-z]\\s+|một\\s+đường thẳng\\s+)cắt\\s+(?:các\\s+cạnh\\s+)?(PN)(PN)\\s*,\\s*(PN)(PN)\\s+(?:lần lượt\\s+)?tại\\s+(PN)\\s*(?:,|và)\\s*(PN)\\s+sao cho\\s+\\5\\6\\s*(?:∥|\\/\\/|song song với)\\s*(PN)(PN)', 'g'), 'lấy $5 thuộc cạnh $1$2. qua $5 kẻ đường thẳng song song với $7$8 cắt $3$4 tại $6')
+      // MA + MB = 0 → trung điểm; GA + GB + GC = 0 → trọng tâm
+      .replace(re('(?:điểm\\s+)?(PN)\\s+(?:sao cho|thỏa mãn)\\s+(?:vectơ\\s+)?\\1(PN)\\s*\\+\\s*(?:vectơ\\s+)?\\1(PN)\\s*=\\s*(?:vectơ\\s+)?(?:0|\\\\vec\\s*0)(?!\\d)', 'g'), '$1 là trung điểm $2$3')
+      .replace(re('(?:điểm\\s+)?(PN)\\s+(?:sao cho|thỏa mãn)\\s+(?:vectơ\\s+)?\\1(PN)\\s*\\+\\s*(?:vectơ\\s+)?\\1(PN)\\s*\\+\\s*(?:vectơ\\s+)?\\1(PN)\\s*=\\s*(?:vectơ\\s+)?(?:0|\\\\vec\\s*0)(?!\\d)', 'g'), '$1 là trọng tâm tam giác $2$3$4')
+      // đường cao AH (H thuộc CD) → AH vuông góc CD tại H
+      .replace(re('đường cao\\s+(PN)(PN)\\s*\\(\\s*\\2\\s+(?:thuộc|∈)\\s+(?:đường thẳng\\s+|cạnh\\s+)?(PN)(PN)\\s*\\)', 'g'), '$1$2 vuông góc với $3$4 tại $2')
       // "M chia đôi BC" = trung điểm; "đối xứng … qua tâm M" = qua điểm M; "ba điểm A, B, C không thẳng hàng" = tam giác
       .replace(re('(?<![A-Za-z])(PN)\\s+chia đôi\\s+(?:đoạn\\s+(?:thẳng\\s+)?|cạnh\\s+)?(PN)(PN)(?![A-Za-z])', 'g'), '$1 là trung điểm $2$3')
       .replace(re('(?<=đối xứng\\s+(?:của|với)\\s+(?:PN)\\s+qua\\s+)tâm\\s+(?=PN)', 'g'), 'điểm ')
@@ -140,7 +149,19 @@
       // hai đường cao BD ⊥ AC và CE ⊥ AB cắt nhau tại H
       .replace(re('(PN)(PN)\\s*⊥\\s*(?:cạnh\\s+)?(?:PN)(?:PN)\\s*(?:\\([^)]*\\))?\\s*(?:,|và)\\s*(PN)(PN)\\s*⊥\\s*(?:cạnh\\s+)?(?:PN)(?:PN)\\s*(?:\\([^)]*\\))?\\s*cắt nhau\\s+tại\\s+(?:điểm\\s+)?(PN)', 'g'), '$& . gọi $5 là giao điểm của $1$2 và $3$4 ');
   }
-  function dongNghiaKg(s) {
+  function dongNghiaKg(s0) {
+    // tên đáy: "đáy ABCD" hoặc "S.ABCD"
+    const day = (/đáy\s+([A-Z]{3,4})(?![A-Za-z])/.exec(s0) || /(?<![A-Za-z])[A-Z]\.([A-Z]{3,4})(?![A-Za-z])/.exec(s0) || [])[1];
+    let s = s0;
+    if (day && day.length === 4) {
+      // O là tâm của hình vuông / chữ nhật / bình hành / thoi (đáy) → giao điểm hai đường chéo
+      s = s.replace(re('(PN)\\s+là\\s+tâm\\s+(?:của\\s+)?(?:hình\\s+(?:vuông|chữ nhật|bình hành|thoi)|đáy|mặt đáy)(?:\\s+[A-Z]{4})?', 'g'), (m0, o) => o + ' là giao điểm của ' + day[0] + day[2] + ' và ' + day[1] + day[3]);
+    }
+    if (day) {
+      // chân đường cao hạ từ S xuống đáy / kẻ đường cao SH xuống đáy → hình chiếu vuông góc
+      s = s.replace(re('(PN)\\s+là\\s+chân\\s+đường cao\\s+(?:của\\s+hình chóp\\s+)?(?:hạ|kẻ)\\s+từ\\s+(PN)\\s+(?:xuống|trên|lên)\\s+(?:mặt phẳng\\s+)?(?:đáy|mặt đáy|\\([A-Z]{3,4}\\))', 'g'), (m0, h, d) => h + ' là hình chiếu vuông góc của ' + d + ' trên mặt phẳng (' + day + ')')
+       .replace(re('(?:kẻ|vẽ)\\s+đường cao\\s+(PN)(PN)\\s+(?:của\\s+hình chóp\\s+)?(?:xuống|trên|lên|của)\\s*(?:mặt phẳng\\s+)?(?:đáy|mặt đáy|\\([A-Z]{3,4}\\))?', 'g'), (m0, d, h) => 'gọi ' + h + ' là hình chiếu vuông góc của ' + d + ' trên mặt phẳng (' + day + ')');
+    }
     return s
       .replace(re('(?:hai\\s+)?(?:đường chéo|đường thẳng)\\s+((?:PN){2})\\s+(?:và|với)\\s+((?:PN){2})\\s+cắt nhau\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)', 'g'), 'gọi $3 là giao điểm của $1 và $2')
       .replace(re('(?:đường chéo|đường thẳng)\\s+((?:PN){2})\\s+cắt\\s+(?:đường chéo\\s+|đường thẳng\\s+)?((?:PN){2})\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g'), 'gọi $3 là giao điểm của $1 và $2');
@@ -1261,6 +1282,34 @@
           const [A0, U, V, n] = [q[1], q[2], q[3], q[4]]; if (isDef(n) || !isDef(A0) || !isDef(U) || !isDef(V)) continue;
           const h = helper(), h2 = helper(); hidden.push(h, h2);
           add(n, [A0, U, V], h + ' = phangiacgoc(' + U + ', ' + A0 + ', ' + V + ')\n' + h2 + ' = quay(' + h + ', ' + A0 + ', 90)\n' + n + ' = giao(' + A0 + ', ' + h2 + ', ' + U + ', ' + V + ')', 'phân giác ngoài cắt ' + U + V, ['doan ' + A0 + n]); hit = true;
+        }
+      }
+      // vẽ thêm đường tròn tâm O bán kính b (đồng tâm); đường tròn ngoại tiếp hình chữ nhật / hình vuông; hình quạt; tam giác đồng dạng theo tỉ số k
+      {
+        const rcc = re('(?:vẽ|dựng)\\s+thêm\\s+đường tròn\\s+tâm\\s+(PN)\\s+bán kính\\s+([^.;,]*)', 'g');
+        while ((q = rcc.exec(snt))) {
+          const O0 = q[1]; if (!isDef(O0) || circReg[O0] === undefined) continue;
+          const nb = (x) => { const m = /(\d+(?:[.,]\d+)?)/.exec(x || ''); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+          const a0 = (re('\\(\\s*' + escRe(O0) + '\\s*;\\s*([^)]*)\\)').exec(t) || [])[1];
+          const va = nb(a0), vb = nb(q[2]); const rr = va && vb && vb < va ? (3 * vb / va).toFixed(3).replace(/0+$/, '').replace(/\.$/, '') : '1.8';
+          cons.push({ name: '', need: [O0], line: '', src: '', more: ['duongtron ' + O0 + ' ' + rr] }); hit = true;
+        }
+        const rnq = re('đường tròn(?:\\s+tâm\\s+(PN))?\\s+ngoại tiếp\\s+(?:hình chữ nhật|hình vuông)(?:\\s+(?:PN){4})?', 'g');
+        while ((q = rnq.exec(snt))) {
+          if (base.k !== 'quad' || baseNames.length !== 4) continue;
+          const n = q[1] || 'O'; if (isDef(n)) { cons.push({ name: '', need: [n, baseNames[0]], line: '', src: '', more: ['duongtron ' + n + ' ' + baseNames[0]] }); hit = true; continue; }
+          add(n, [baseNames[0], baseNames[2]], n + ' = trungdiem(' + baseNames[0] + ', ' + baseNames[2] + ')', 'tâm đường tròn ngoại tiếp (giao hai đường chéo)', ['duongtron ' + n + ' ' + baseNames[0], 'diem ' + n]); hit = true;
+        }
+        const rqt = re('hình quạt(?:\\s+tròn)?[^.;]*?cung\\s+(PN)(PN)', 'g');
+        while ((q = rqt.exec(snt))) { const Oq = lastC; if (!Oq) continue; cons.push({ name: '', need: [Oq, q[1], q[2]], line: '', src: '', more: ['doan ' + Oq + q[1], 'doan ' + Oq + q[2]] }); hit = true; }
+        const rsm = re('tam giác\\s+(PN)(PN)(PN)\\s+đồng dạng\\s+(?:với\\s+)?tam giác\\s+(PN)(PN)(PN)\\s+(?:theo\\s+)?tỉ số(?:\\s+đồng dạng)?\\s*(?:k\\s*=\\s*)?(\\d+(?:[.,]\\d+)?)', 'g');
+        while ((q = rsm.exec(snt))) {
+          const [A1, B1, C1, A0, B0, C0] = [q[1], q[2], q[3], q[4], q[5], q[6]], k0 = Math.min(4, Math.max(0.3, parseFloat(q[7].replace(',', '.'))));
+          if (![A0, B0, C0].every(isDef) || [A1, B1, C1].some(isDef)) continue;
+          const x = helper(), y = helper(), z = helper(); hidden.push(x, y, z);
+          add(A1, [A0, B0, C0], x + ' = chia(' + B0 + ', ' + C0 + ', ' + (1 + 1.4 * Math.max(1, k0)).toFixed(2) + ')\n' + A1 + ' = tinhtien(' + A0 + ', ' + B0 + ', ' + x + ')', 'tam giác đồng dạng đặt bên phải, tỉ số ' + k0, ['diem ' + A1]);
+          add(B1, [A1, A0, B0], y + ' = chia(' + A0 + ', ' + B0 + ', ' + k0 + ')\n' + B1 + ' = tinhtien(' + y + ', ' + A0 + ', ' + A1 + ')', 'B′ = A′ + k·AB', ['diem ' + B1]);
+          add(C1, [A1, A0, C0], z + ' = chia(' + A0 + ', ' + C0 + ', ' + k0 + ')\n' + C1 + ' = tinhtien(' + z + ', ' + A0 + ', ' + A1 + ')', 'C′ = A′ + k·AC', ['diem ' + C1, 'dagiac ' + A1 + B1 + C1]); hit = true;
         }
       }
       // đường tròn (O) / đường kính BC cắt AB, AC lần lượt tại E, F: mỗi giao điểm là giao điểm khác điểm đã nằm trên đường tròn
@@ -2547,7 +2596,7 @@
         if (hh2.length) { if (ai >= 0) lines[ai] = 'an ' + [...new Set(hh2)].join(' '); else lines.push('an ' + [...new Set(hh2)].join(' ')); }
       } catch (err) { /* giữ nguyên */ }
     }
-    if (lines.filter((l) => /^[A-Z]/.test(l)).length < 2) return null;
+    if (lines.filter((l) => /^[A-Z]/.test(l)).length < 2 && !(lines.filter((l) => /^duongtron /.test(l)).length >= 2)) return null;
     if (base.k === 'oxy' && !lines.some((l) => /^(doan|dagiac|vecto|duongtron|duongthang) /.test(l))) return null; // chỉ có điểm: không cần hình
     // Oxy: khung trục phủ cả các điểm dựng thêm (khi có src/plane.js để tính)
     if (base.k === 'oxy' && root.Plane && root.Plane.points) {
