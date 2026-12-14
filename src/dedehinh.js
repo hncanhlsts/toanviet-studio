@@ -41,6 +41,9 @@
       // qua M kẻ MN ∥ AB (N ∈ XY) · kẻ MN song song với AB với N thuộc cạnh XY → qua M kẻ đường thẳng song song với AB cắt XY tại N
       .replace(re('(?:(?:qua|từ)\\s+(?:điểm\\s+)?(PN)\\s*,?\\s*)?(?:kẻ|vẽ|dựng)\\s+(?:đường thẳng\\s+)?(PN)(PN)\\s*(?:∥|song song với)\\s*(?:đường thẳng\\s+)?((?:PN){2})\\s*,?\\s*\\(?\\s*(?:với\\s+|và\\s+)?(?:điểm\\s+)?(PN)\\s*(?:∈|thuộc)\\s+(?:cạnh\\s+|đoạn\\s+|đường thẳng\\s+)?((?:PN){2})\\s*\\)?', 'g'),
         (m0, M0, M1, N1, ab, N2, xy) => (N1 === N2 && (!M0 || M0 === M1) ? 'qua ' + M1 + ' kẻ đường thẳng song song với ' + ab + ' cắt ' + xy + ' tại ' + N1 : m0))
+      .replace(/nằm bên ngoài/g, 'nằm ngoài')
+      .replace(/tiếp xúc\s+(ngoài|trong)\s+với\s+nhau/g, 'tiếp xúc $1 nhau')
+      .replace(re('(?:đường thẳng\\s+)?qua\\s+(PN)\\s+và\\s+(song song|vuông góc)\\s+với', 'g'), 'qua $1 kẻ đường thẳng $2 với')
       // I = BN ∩ CM → I là giao điểm của BN và CM
       .replace(re('(PN)\\s*=\\s*((?:PN){2})\\s*∩\\s*((?:PN){2})(?![A-Za-z\'])', 'g'), '$1 là giao điểm của $2 và $3')
       .replace(re('(?:gọi\\s+)?(PN)\\s+là\\s+chân\\s+đường\\s+cao\\s+(?:hạ|kẻ|vẽ|xuất phát)\\s+từ\\s+(?:đỉnh\\s+)?(PN)(?![A-Za-z\'])', 'g'), 'kẻ đường cao $2$1')
@@ -520,6 +523,15 @@
   // Cùng nội dung với bảng "Từ ngữ chỉ vị trí" trong lời nhắc cho AI (src/loi-nhac-ai.js).
   const KHONG_CHU = "(?![A-Za-z'\\d])";
   const VI_TRI = [
+    // OB ∥ O'C (B thuộc (O), C thuộc (O')): bán kính song song; cùng phía (cùng chiều) hoặc ngược chiều theo đề
+    { rx: '(?<![A-Za-z])(PN)(PN)\\s*∥\\s*(PN)@(?![A-Za-z])',
+      mk: (q, c) => { const k = c.c2 && c.c2[q[3]] && c.c2[q[1]] ? c.c2[q[3]][2] / c.c2[q[1]][2] : null; return k && c.co(q[1], q[2], q[3]) && { kb: 'tohop(1, ' + q[3] + ', ' + (c.cungChieu ? '' : '-') + k.toFixed(4) + ', ' + q[2] + ', ' + (c.cungChieu ? '-' : '') + k.toFixed(4) + ', ' + q[1] + ')', cach: 'bán kính ' + q[3] + c.n + ' song song ' + q[1] + q[2], chac: true, more: ['doan ' + q[3] + c.n, 'doan ' + q[1] + q[2]] }; } },
+    // hai tiếp tuyến PA, PB (của đường tròn tâm O): P là giao hai tiếp tuyến, nằm ngoài đường tròn (vị trí tuỳ ý, không phải đặt tạm)
+    { rx: 'tiếp tuyến\\s+(?:@(PN)|(PN)@)\\s+và\\s+(?:@(PN)|(PN)@)(?![A-Za-z])',
+      mk: (q, c) => c.co('O') && { kb: 'tron(O, r*2.3, 40)', cach: 'giao điểm hai tiếp tuyến, nằm ngoài đường tròn', chac: true, more: [] } },
+    // điểm cách tâm một khoảng cho trước: "AO = 5 cm" (O là tâm đường tròn đã có) → A nằm ngoài đường tròn, cách O đúng khoảng đó
+    { rx: '(?<![A-Za-z])(?:@(O\'?)|(O\'?)@)\\s*=\\s*(\\d+(?:[.,]\\d+)?)(?:\\s*cm)?(?![A-Za-z\\d])',
+      mk: (q, c) => { const O = q[1] || q[2]; return c.co(O) && { kb: 'tron(' + O + ', ' + q[3].replace(',', '.') + ', ' + (20 + 40 * (c.k % 3)) + ')', cach: 'cách tâm ' + O + ' đúng ' + q[3] + ' cm', chac: true, more: [] }; } },
     // AH ⊥ BC, AH vuông góc với Oy (H là chân)
     { rx: '(?<![A-Za-z])(PN)@\\s*(?:⊥|vuông góc(?:\\s+với)?)\\s*(?:đường thẳng\\s+|cạnh\\s+|tia\\s+)?((?:PN){2})(?![A-Za-z])',
       mk: (q, c) => { const [U, V] = namesIn(q[2]); return c.co(q[1], U, V) && { kb: 'chan(' + q[1] + ', ' + U + ', ' + V + ')', cach: 'chân đường vuông góc kẻ từ ' + q[1] + ' xuống ' + c.hien(U + V), more: ['doan ' + q[1] + c.n + ' ' + U + c.n, 'vuong ' + q[1] + c.n + U] }; } },
@@ -809,6 +821,8 @@
           if (l2 && !l1) l1 = hy && hy > l2 ? Math.sqrt(hy * hy - l2 * l2) : ANG[Z] ? l2 * Math.tan(ANG[Z] * Math.PI / 180) : ANG[Y] ? l2 / Math.tan(ANG[Y] * Math.PI / 180) : l2 / 1.5;
           if (!l1 && !l2) { if (hy) { l1 = 0.55 * hy; l2 = Math.sqrt(hy * hy - l1 * l1); } else { l1 = 3.6; l2 = 5.4; } }
         }
+        // "(AB > AC)": hai cạnh góc vuông cho so sánh (không cho độ dài) → vẽ đúng lớn hơn / nhỏ hơn
+        { const g = re('(PN)(PN)\\s*([<>])\\s*(PN)(PN)(?!\\s*[<>])').exec(t); if (g && !getL(X, Y) && !getL(X, Z) && l1 && l2) { const k = (u, v) => [u, v].sort().join(''), lo = g[3] === '>' ? [k(g[1], g[2]), k(g[4], g[5])] : [k(g[4], g[5]), k(g[1], g[2])]; if (lo[0] === k(X, Y) && lo[1] === k(X, Z) && l1 < l2) { const w = l1; l1 = l2; l2 = w; } else if (lo[0] === k(X, Z) && lo[1] === k(X, Y) && l2 < l1) { const w = l1; l1 = l2; l2 = w; } } }
         const alt = re('đường cao\\s+' + X + '[A-Z]|' + X + '[A-Z]\\s*(?:⊥|vuông góc với)\\s*(?:' + Y + Z + '|' + Z + Y + ')|hình chiếu\\s+(?:vuông góc\\s+)?(?:của\\s+)?(?:điểm\\s+)?' + X + '\\s+(?:trên|lên|xuống)').test(t);
         if (alt) { const h = Math.hypot(l1, l2); P[Y] = [0, 0]; P[Z] = [h, 0]; P[X] = [l1 * l1 / h, l1 * l2 / h]; }
         else { P[X] = [0, 0]; P[Y] = [0, l1]; P[Z] = [l2, 0]; }
@@ -958,7 +972,12 @@
       tpl = 'doan'; notes.push('đoạn thẳng ' + base.a + base.b);
     } else if (base.k === 'cir2') {
       // (O) bán kính 3 ở gốc, (O') bán kính nhỏ hơn bên phải, khoảng cách tâm theo vị trí tương đối
-      const r1 = 3, rel = base.rel, inner = /trong|đựng/.test(rel), r2v = inner ? 1.8 : 2.2;
+      const rel = base.rel, inner = /trong|đựng/.test(rel);
+      // bán kính cho trong đề: (O; 3 cm), R = 3, R' = 1 → vẽ đúng tỉ lệ (R lớn nhất = 3 đơn vị)
+      const bk = (nm, fb) => { const a1 = re('\\(\\s*' + escRe(nm) + "\\s*;\\s*(\\d+(?:[.,]\\d+)?)").exec(t); const a2 = fb && fb.exec(t); const v = a1 ? a1[1] : a2 ? a2[1] : null; return v ? parseFloat(v.replace(',', '.')) : null; };
+      const Ra = bk(base.o1, /(?<![A-Za-z'])R\s*=\s*(\d+(?:[.,]\d+)?)/), Rb = bk(base.o2, /R'\s*=\s*(\d+(?:[.,]\d+)?)/);
+      let r1 = 3, r2v = inner ? 1.8 : 2.2;
+      if (Ra && Rb) { const big = Math.max(Ra, Rb); r1 = 3 * Ra / big; r2v = 3 * Rb / big; }
       const d = /tiếp xúc ngoài|^tiếp xúc$/.test(rel) ? r1 + r2v : /tiếp xúc trong/.test(rel) ? r1 - r2v : /đựng/.test(rel) ? 0.6 : /ngoài nhau|không giao/.test(rel) ? r1 + r2v + 2 : 4;
       const O1 = base.o1, O2 = base.o2;
       P[O1] = [0, 0]; P[O2] = [d, 0]; dots.add(O1); dots.add(O2);
@@ -1085,6 +1104,24 @@
       // nhưng giữ các chú thích "(với AD là đường kính…)"
       const cutAt = snt0.search(/(?:^|\s)(?:chứng minh|suy ra|từ đó|chứng tỏ)(?:\s|$)/i);
       const snt = cutAt < 0 ? snt0 : snt0.slice(0, cutAt) + ' ' + (snt0.slice(cutAt).match(/\(\s*với[^()]*(?:\([^()]*\)[^()]*)*\)|với\s+mọi\s+điểm[^.;]*/g) || []).join(' ');
+      // các tiếp tuyến với (O) tại A và B cắt nhau tại M
+      const rtt = re('tiếp tuyến\\s+(?:của\\s+|với\\s+)?(?:đường tròn\\s*)?\\(\\s*(PN)\\s*(?:;[^)]*)?\\)\\s+tại\\s+(?:hai điểm\\s+)?(PN)\\s*(?:,|và)\\s*(PN)\\s+cắt nhau\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      while ((q = rtt.exec(snt))) {
+        const O = q[1], A0 = q[2], B0 = q[3], M0 = q[4]; if (isDef(M0)) continue;
+        const ta = tanAt(A0, O), tb = tanAt(B0, O);
+        add(M0, [A0, B0, O], M0 + ' = giao(' + A0 + ', ' + ta[0] + ', ' + B0 + ', ' + tb[0] + ')', 'hai tiếp tuyến cắt nhau', ['doan ' + A0 + M0 + ' ' + B0 + M0]); hit = true;
+      }
+      // kẻ dây BC vuông góc với OA tại H: H là chân đường vuông góc hạ từ B xuống OA, C đối xứng với B qua H (cả hai trên đường tròn)
+      const rdv = re('dây\\s+(?:cung\\s+)?(PN)(PN)\\s+vuông góc với\\s+(?:đường thẳng\\s+|bán kính\\s+)?(PN)(PN)(?:\\s+tại\\s+(?:điểm\\s+)?(PN))?', 'g');
+      while ((q = rdv.exec(snt))) {
+        const e1 = q[1], e2 = q[2], X = q[3], Y = q[4];
+        const first = (isDef(e1) || onC.has(e1)) ? e1 : e2, other = first === e1 ? e2 : e1;
+        if (isDef(other) || !lastC) continue;
+        let H = q[5];
+        if (!H || isDef(H)) { H = helper(); hidden.push(H); }
+        add(H, [first, X, Y], H + ' = chan(' + first + ', ' + X + ', ' + Y + ')', 'trung điểm của dây (chân đường vuông góc)', ['doan ' + first + H], ['vuong ' + first + H + X]);
+        add(other, [first, H], other + ' = doixung(' + first + ', ' + H + ')', 'đầu kia của dây', ['doan ' + first + other]); onC.add(other); hit = true;
+      }
       // đường kính XY (X đã có): Y đối xứng với X qua tâm; "AD là đường kính của (O)"
       const rdk = re('(?:(?:kẻ|vẽ)\\s+)?đường kính\\s+(PN)(PN)(?![A-Za-z])(?:\\s+của\\s+(?:đường tròn\\s*)?\\(\\s*(PN))?|(PN)(PN)\\s+là\\s+(?:một\\s+)?đường kính(?:\\s+của\\s+(?:đường tròn\\s*)?\\(\\s*(PN))?', 'g');
       while ((q = rdk.exec(snt))) {
@@ -1096,6 +1133,22 @@
       // đường tròn tâm O đường kính AH (đường tròn phụ, có tên tâm)
       const rdt = re('đường tròn\\s+tâm\\s+(PN)\\s*,?\\s*đường kính\\s+(PN)(PN)', 'g');
       while ((q = rdt.exec(snt))) { if (!isDef(q[1])) { add(q[1], [q[2], q[3]], q[1] + ' = trungdiem(' + q[2] + ', ' + q[3] + ')', 'tâm đường tròn', ['duongtron ' + q[1] + ' ' + q[2], 'diem ' + q[1]]); circReg[q[1]] = q[2]; circOn[q[1]] = [q[2], q[3]]; lastC = q[1]; hit = true; } }
+      // đường tròn đường kính CD (đường tròn (O)) cắt AC ở E (E ≠ C): một giao điểm, khác điểm đã nằm trên đường tròn
+      const rc1 = re('(?<!(?:của|với)\\s+)đường tròn\\s*(?:\\(\\s*(PN)\\s*(?:;[^)]*)?\\)|đường kính\\s+(PN)(PN))\\s+cắt\\s+(?:cạnh\\s+|đường thẳng\\s+|đoạn thẳng\\s+|tia\\s+)?(PN)(PN)\\s+(?:tại|ở)\\s+(?:điểm\\s+)?(PN)(?![A-Za-z])(?!\\s*(?:,|và)\\s*PN)', 'g');
+      while ((q = rc1.exec(snt))) {
+        let O = q[1] || lastC;
+        if (q[2]) {
+          const k = [q[2], q[3]].sort().join('');
+          if (!diaReg[k]) { const h = helper(); hidden.push(h); cons.push({ name: h, need: [q[2], q[3]], line: h + ' = trungdiem(' + q[2] + ', ' + q[3] + ')', src: '', more: ['duongtron ' + h + ' ' + q[2]] }); diaReg[k] = h; circReg[h] = q[2]; circOn[h] = [q[2], q[3]]; }
+          O = diaReg[k]; lastC = O;
+        }
+        const U = q[4], V = q[5], n = q[6];
+        if (!O || circReg[O] === undefined || isDef(n)) continue;
+        const on = (c) => (circOn[O] || []).includes(c) || (O === (cir && cir.o) && onC.has(c));
+        const ex = on(U) ? U : (on(V) ? V : U);
+        add(n, [U, V, O], n + ' = giaotronkhac(' + U + ', ' + V + ', ' + O + ', ' + circReg[O] + ', ' + ex + ')', 'giao với đường tròn', ['doan ' + U + n + ' ' + V + n]);
+        (circOn[O] = circOn[O] || []).push(n); hit = true;
+      }
       // đường tròn (này) cắt các cạnh AB và AC lần lượt tại D và E (khác A)
       // đường tròn (này / (O) / đường kính BC) cắt AB, AC lần lượt tại E và D: giao điểm khác điểm đã nằm trên đường tròn
       const rcc = re('đường tròn\\s*(?:này|\\(\\s*(PN)\\s*\\)|đường kính\\s+(PN)(PN))?\\s+cắt\\s+(?:các\\s+)?(?:cạnh\\s+|đường thẳng\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s*(?:,|và)\\s*(?:cạnh\\s+)?(PN)(PN)\\s+(?:lần lượt\\s+)?tại\\s+(?:các\\s+điểm\\s+|điểm\\s+)?(PN)\\s*(?:,|và)\\s*(PN)', 'g');
@@ -1140,7 +1193,7 @@
         add(n, [q[3], q[4], O], line, 'điểm trên cung'); onC.add(n); hit = true;
       }
       // đường thẳng XY cắt đường tròn (O) tại (điểm thứ hai) N (N khác X); "N là giao điểm của đường thẳng EF và (O)"
-      const rxc = re('(?:(?:đoạn thẳng|đường thẳng|tia)\\s+)?(?<![A-Za-z])(PN)(PN)\\s+cắt\\s+(?:lại\\s+)?(?:đường tròn\\s*)?(\\(\\s*PN\\s*(?:;[^)]*)?\\)|đường tròn(?:\\s+này)?)\\s+tại\\s+(?:điểm\\s+)?(?:thứ hai\\s+)?(?:là\\s+)?(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
+      const rxc = re('(?<!(?:song song|vuông góc) với\\s+(?:đường thẳng\\s+|cạnh\\s+)?)(?:(?:đoạn thẳng|đường thẳng|tia)\\s+)?(?<![A-Za-z])(PN)(PN)\\s+cắt\\s+(?:lại\\s+)?(?:đường tròn\\s*)?(\\(\\s*PN\\s*(?:;[^)]*)?\\)|đường tròn(?:\\s+này)?)\\s+tại\\s+(?:điểm\\s+)?(?:thứ hai\\s+)?(?:là\\s+)?(?:điểm\\s+)?(PN)(?![A-Za-z])', 'g');
       const rxg = re('(PN)\\s+là\\s+giao điểm\\s+(?:thứ hai\\s+)?của\\s+(?:đường thẳng\\s+|tia\\s+|đoạn thẳng\\s+)?(PN)(PN)\\s+(?:và|với)\\s+(?:đường tròn\\s*)?(\\(\\s*PN\\s*(?:;[^)]*)?\\))', 'g');
       const lineCirc = (X, Y, cs, n) => {
         const O = cOf(cs); if (!O || isDef(n) || !isDef(X) || !isDef(Y)) return false;
@@ -2076,7 +2129,7 @@
     {
       const gtTxt = sentences.map((s) => s.replace(/#[A-Z]+\d*\b[^.]*\.?/g, ' ')).map((s) => { const c = s.search(/(?:^|\s)(?:chứng minh|chứng tỏ|suy ra|từ đó|tính|so sánh|tìm|xác định)(?=\s|$)/i); return c < 0 ? s : s.slice(0, c); }).join(' . ');
       // R, R' là bán kính ("(O;R)", "R = 5 cm", "OA = 2R"), không phải điểm
-      const gtTen = gtTxt.replace(/;\s*R'?(?=\s*\))/g, ';').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*=\s*[\d.,]+)/g, ' ').replace(/(\d)\s*R'?(?![A-Za-zÀ-ỹ'])/g, '$1');
+      const gtTen = gtTxt.replace(/;\s*R'?(?=\s*\))/g, ';').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*=\s*[\d.,]+)/g, ' ').replace(/(\d)\s*R'?(?![A-Za-zÀ-ỹ'])/g, '$1').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*[<>≥≤])|(?<=[<>≥≤]\s*)R'?(?![A-Za-zÀ-ỹ'])/g, ' ');
       const ten = [...new Set(namesIn(gtTen.replace(re('(?<![A-Za-zÀ-ỹ])(?:PN){2,}', 'g'), (m0) => ' ' + m0 + ' ')))].filter((n) => !lcLabel[n] && !lcHide.includes(n) && !made.has(n) && !cons.some((c) => c.name === n))
         // chữ O của "Oxy", "Ox" (dính chữ thường) không phải điểm cần đặt
         .filter((n) => re('(?<![A-Za-zÀ-ỹ])(?:PN)*' + escRe(n) + '(?:PN)*(?![a-zà-ỹ\'\\d])').test(gtTxt))
@@ -2086,13 +2139,13 @@
       ten.forEach((n) => {
         const N = escRe(n);
         const co = (...xs) => xs.every((x) => made.has(x) || cons.some((c) => c.name === x));
-        let line = '', cach = '', vung = false;
+        let line = '', cach = '', vung = false, chacChan = false; // chacChan: vị trí đề đã cho đủ (không phải đặt tạm)
         // bảng từ ngữ chỉ vị trí: mẫu câu nói về điểm n → phép dựng hợp lý
         for (const v of VI_TRI) {
           const q = re(v.rx.replace(/@/g, N)).exec(gtTxt);
-          const r = q && v.mk(q, { n, co, hien, lcLabel, k: tam.length });
+          const r = q && v.mk(q, { n, co, hien, lcLabel, k: tam.length, c2: base && base.c2, cungChieu: /cùng phía|cùng chiều/.test(gtTxt) });
           if (!r) continue;
-          line = n + ' = ' + r.kb; cach = r.cach; (r.more || []).forEach((x) => after.push(x)); if (r.seg) onSeg[n] = r.seg;
+          line = n + ' = ' + r.kb; cach = r.cach; chacChan = !!r.chac; (r.more || []).forEach((x) => after.push(x)); if (r.seg) onSeg[n] = r.seg;
           // đề cho điểm tuỳ ý trong một vùng (trên cạnh, trong góc, trong tam giác, khác phía…): vị trí nào trong vùng cũng đúng — không báo đặt tạm
           vung = /^(?:nằm giữa|trên (?!phần)|trong |ngoài |khác phía|cùng phía)/.test(cach);
           break;
@@ -2116,7 +2169,7 @@
         cons.push({ name: n, need: namesIn(line.replace(/^[^=]*=/, '')).filter((x) => x !== n), line, src: 'đặt tạm', more: [] });
         dots.add(n);
         if (vung) return;
-        tam.push({ ten: n, cach, cau: sentences.filter((x) => re('(?<![A-Za-z])' + N + '(?![a-z\'])').test(x)).map((x) => hien(x.trim()))[0] || '' });
+        if (!chacChan) tam.push({ ten: n, cach, cau: sentences.filter((x) => re('(?<![A-Za-z])' + N + '(?![a-z\'])').test(x)).map((x) => hien(x.trim()))[0] || '' });
         notes.push('điểm ' + n + ': đề chưa cho đủ vị trí, đặt tạm ' + cach);
       });
       if (cons.length) dung(); // dựng các điểm vừa đặt (kể cả điểm trong vùng không báo đặt tạm)
@@ -2200,7 +2253,7 @@
     const thieu = [];
     {
       // bỏ nhãn của định dạng Bài giải (#C Câu 2., #G, #H1…) — không phải tên điểm
-      const gt = sentences.map((s) => s.replace(/#[A-Z]+\d*\b[^.]*\.?/g, ' ')).map((s) => { const c = s.search(/(?:^|\s)(?:chứng minh|chứng tỏ|suy ra|từ đó|tính|so sánh|tìm|xác định)(?=\s|$)/i); return c < 0 ? s : s.slice(0, c); }).join(' ').replace(/;\s*R'?(?=\s*\))/g, ';').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*=\s*[\d.,]+)/g, ' ').replace(/(\d)\s*R'?(?![A-Za-zÀ-ỹ'])/g, '$1');
+      const gt = sentences.map((s) => s.replace(/#[A-Z]+\d*\b[^.]*\.?/g, ' ')).map((s) => { const c = s.search(/(?:^|\s)(?:chứng minh|chứng tỏ|suy ra|từ đó|tính|so sánh|tìm|xác định)(?=\s|$)/i); return c < 0 ? s : s.slice(0, c); }).join(' ').replace(/;\s*R'?(?=\s*\))/g, ';').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*=\s*[\d.,]+)/g, ' ').replace(/(\d)\s*R'?(?![A-Za-zÀ-ỹ'])/g, '$1').replace(/(?<![A-Za-zÀ-ỹ])R'?(?=\s*[<>≥≤])|(?<=[<>≥≤]\s*)R'?(?![A-Za-zÀ-ỹ'])/g, ' ');
       const all = [...new Set(namesIn(gt.replace(re('(?<![A-Za-zÀ-ỹ])(?:PN){2,}', 'g'), (m0) => ' ' + m0 + ' ')))].filter((n) => !lcLabel[n] && !lcHide.includes(n))
         // tên góc đánh số ("góc A1 = 65°"): không phải điểm
         .filter((n) => !(/^[A-Z]\d$/.test(n) && !re('(?<!góc\\s)(?<![A-Za-zÀ-ỹ])' + n + '(?![\\d\'])').test(gt.replace(/góc\s+góc/g, 'góc'))))

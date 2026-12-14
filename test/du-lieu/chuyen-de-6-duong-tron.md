@@ -1,0 +1,75 @@
+# Chuyên đề 6: Hình học phẳng – Đường tròn và Tiếp tuyến (Toán 9 – Ôn tập Cuối HK1)
+
+## Công thức trọng tâm
+$$AB = AC; \quad OA \perp BC; \quad AB^2 = AH \cdot AO; \quad S_{\text{viên phân}} = S_{\text{quạt}} - S_{\Delta OBC}$$
+
+## I. Kiến thức cần nhớ
+1. **Tính chất hai tiếp tuyến cắt nhau:** Nếu hai tiếp tuyến của đường tròn $(O)$ cắt nhau tại điểm $A$ thì điểm đó cách đều hai tiếp điểm ($AB = AC$); tia kẻ từ điểm đó đi qua tâm là tia phân giác của góc tạo bởi hai tiếp tuyến; tia kẻ từ tâm đi qua điểm đó là tia phân giác của góc tạo bởi hai bán kính đi qua các tiếp điểm.
+2. **Đường trung trực của dây cung:** Từ $AB = AC$ và $OB = OC = R$ luôn suy ra được $OA$ là đường trung trực của đoạn thẳng $BC$ ($OA \perp BC$ tại trung điểm $H$).
+3. **Lưu ý chuẩn CTGDPT 2018 (Học kì I):** Khi chứng minh tam giác nội tiếp đường tròn có một cạnh là đường kính là tam giác vuông (ví dụ $\Delta CDE$ có đường kính $CE$), phải trình bày bằng định lí đường trung tuyến ứng với cạnh huyền ($DO = OC = OE = \frac{1}{2}CE$), không dùng góc nội tiếp chắn nửa đường tròn.
+
+## II. Ví dụ minh họa
+**Ví dụ 1:** Từ điểm $A$ nằm ngoài $(O; R)$ sao cho $OA = 2R$, kẻ hai tiếp tuyến $AB, AC$. Chứng minh $OA$ là đường trung trực của $BC$ và tính $\widehat{BAC}$.
+*Lời giải:* Do $AB = AC$ và $OB = OC = R$ nên $OA$ là đường trung trực của $BC$. Trong $\Delta ABO$ vuông tại $B$ có $\sin\widehat{OAB} = \frac{R}{2R} = \frac{1}{2} \Rightarrow \widehat{OAB} = 30^\circ \Rightarrow \widehat{BAC} = 60^\circ$.
+
+## III. Bài tập luyện tập
+
+**Câu 1:** [Tự luận] Cho đường tròn $(O)$ và dây $AB$ không đi qua tâm. Qua $O$ kẻ đường thẳng vuông góc với $AB$, cắt tiếp tuyến tại $A$ của đường tròn ở điểm $C$. a) Chứng minh $CB$ là tiếp tuyến của $(O)$. b) Cho bán kính đường tròn bằng $15\text{ cm}$ và $AB = 24\text{ cm}$. Tính độ dài $OC$.
+**Đáp án:** b) $OC = 25\text{ cm}$
+**Lời giải:** a) Gọi $H$ là giao điểm của $OC$ và $AB$. Vì $OC \perp AB$ nên $H$ là trung điểm $AB$, suy ra $OC$ là đường trung trực của $AB \Rightarrow CA = CB$. Suy ra $\Delta OAC = \Delta OBC\text{ (c.c.c)} \Rightarrow \widehat{OBC} = \widehat{OAC} = 90^\circ$, nên $CB$ là tiếp tuyến của $(O)$. b) $AH = 12\text{ cm} \Rightarrow OH = \sqrt{15^2 - 12^2} = 9\text{ cm}$. Hệ thức lượng trong $\Delta OAC$ vuông tại $A$: $OA^2 = OH \cdot OC \Rightarrow OC = \frac{225}{9} = 25\text{ cm}$.
+
+**Câu 2:** [Tự luận] Cho đường tròn $(O; 3\text{ cm})$. Hai điểm $B, C$ thuộc $(O)$ sao cho $\widehat{BOC} = 120^\circ$. Tiếp tuyến của $(O)$ tại $B$ và $C$ cắt nhau tại $A$, đoạn thẳng $OA$ cắt $BC$ tại $H$. a) Chứng minh $OA$ là đường trung trực của $BC$ và bốn điểm $A, B, O, C$ cùng thuộc một đường tròn. b) Kẻ đường kính $CE$ của $(O)$; $AE$ cắt $(O)$ tại $D$ ($D \ne E$). Chứng minh $AC^2 = AD \cdot AE$. c) Tính diện tích hình viên phân giới hạn bởi dây $BC$ và cung nhỏ $BC$ (làm tròn đến hàng phần trăm).
+**Đáp án:** c) Khoảng $5,53\text{ cm}^2$
+**Lời giải:** a) $AB = AC$ và $OB = OC \Rightarrow OA$ là trung trực của $BC$. Gọi $I$ là trung điểm $OA$, hai tam giác vuông $ABO, ACO$ có trung tuyến $IB = IC = \frac{OA}{2}$ nên $A, B, O, C$ cùng thuộc đường tròn đường kính $OA$. b) $\Delta CDE$ có trung tuyến $DO = \frac{CE}{2}$ nên vuông tại $D \Rightarrow CD \perp AE$. Tam giác $ACE$ vuông tại $C$ có đường cao $CD$ nên $AC^2 = AD \cdot AE$. c) $S_q = \frac{\pi \cdot 3^2 \cdot 120}{360} = 3\pi\text{ cm}^2$; $S_{\Delta OBC} = \frac{1}{2} \cdot 3\sqrt{3} \cdot 1,5 = \frac{9\sqrt{3}}{4}\text{ cm}^2$. Diện tích hình viên phân: $3\pi - \frac{9\sqrt{3}}{4} \approx 5,53\text{ cm}^2$.
+
+**Câu 3:** [Tự luận] Cho đường tròn $(O)$ và điểm $A$ nằm ngoài $(O)$. Kẻ các tiếp tuyến $AM, AN$ với đường tròn ($M, N$ là các tiếp điểm). a) Chứng minh $OA \perp MN$. b) Vẽ đường kính $NC$ của $(O)$. Chứng minh $MC \parallel AO$. c) Tính độ dài các cạnh của tam giác $AMN$, biết $OM = 3\text{ cm}$, $OA = 5\text{ cm}$.
+**Đáp án:** c) $AM = AN = 4\text{ cm}$, $MN = 4,8\text{ cm}$
+**Lời giải:** a) $AM = AN$ và $OM = ON \Rightarrow OA$ là trung trực của $MN \Rightarrow OA \perp MN$. b) $\Delta MNC$ có trung tuyến $MO = \frac{NC}{2}$ nên vuông tại $M \Rightarrow MC \perp MN$, kết hợp $AO \perp MN \Rightarrow MC \parallel AO$. c) $AM = AN = \sqrt{5^2 - 3^2} = 4\text{ cm}$. Đường cao $MH = \frac{OM \cdot MA}{OA} = 2,4\text{ cm} \Rightarrow MN = 2MH = 4,8\text{ cm}$.
+
+**Câu 4:** [Tự luận] Từ một điểm $A$ nằm ngoài đường tròn $(O; R)$, kẻ hai tiếp tuyến $AB, AC$ với $(O; R)$ ($B, C$ là các tiếp điểm). a) Chứng minh $OA$ vuông góc với $BC$ tại $H$ và $AB^2 = AH \cdot AO$. b) Vẽ đường kính $BD$. Qua $O$ vẽ đường thẳng vuông góc với $AD$ tại $G$ và cắt tia $BC$ tại $E$. Chứng minh $DE$ là tiếp tuyến của $(O)$. c) Cho $OA = 6\text{ cm}$ và $R = 3\text{ cm}$. Tính diện tích phần mặt phẳng giới hạn bởi $AB, AC$ và cung nhỏ $BC$ (làm tròn đến hàng phần mười).
+**Đáp án:** c) Khoảng $6,2\text{ cm}^2$
+**Lời giải:** a) $OA$ là trung trực của $BC \Rightarrow OA \perp BC$ tại $H$. Tam giác $ABO$ vuông tại $B$ đường cao $BH$ nên $AB^2 = AH \cdot AO$. b) $\Delta OHE \backsim \Delta OGA\text{ (g.g)} \Rightarrow OG \cdot OE = OH \cdot OA = R^2 = OD^2 \Rightarrow \Delta OGD \backsim \Delta ODE\text{ (c.g.c)} \Rightarrow \widehat{ODE} = 90^\circ$, nên $DE$ là tiếp tuyến. c) $AB = 3\sqrt{3}\text{ cm}$, $\widehat{BOC} = 120^\circ$. Diện tích cần tìm: $S_{ABOC} - S_q = 9\sqrt{3} - 3\pi \approx 6,2\text{ cm}^2$.
+
+**Câu 5:** [Tự luận] Cho tam giác $ABC$ vuông tại $A$ ($AB > AC$), đường cao $AH$; gọi $O$ là tâm đường tròn ngoại tiếp tam giác. Các tiếp tuyến với $(O)$ tại $A$ và $B$ cắt nhau tại $M$. Đoạn thẳng $CM$ cắt $AH$ tại $I$, $OM$ cắt $AB$ tại $J$. a) Chứng minh $\Delta MOB \backsim \Delta CAH$. b) Chứng minh $I$ là trung điểm của $AH$. c) Cho $BC = 2R$ và $OM = x$ ($x > R > 0$). Tính $AB, AH$ theo $R$ và $x$.
+**Đáp án:** c) $AB = \frac{2R\sqrt{x^2-R^2}}{x}$; $AH = \frac{2R^2\sqrt{x^2-R^2}}{x^2}$
+**Lời giải:** a) $O$ là trung điểm $BC$, $OM$ là trung trực của $AB \Rightarrow OM \perp AB \Rightarrow OM \parallel AC \Rightarrow \widehat{MOB} = \widehat{ACH}$. Suy ra $\Delta MOB \backsim \Delta CAH\text{ (g.g)}$. b) Kéo dài $CA$ cắt $BM$ tại $N$, $M$ là trung điểm $BN$. Áp dụng hệ quả định lí Thalès với $AH \parallel BN$ suy ra $IH = IA$. c) $BM = \sqrt{x^2-R^2}$, $BJ = \frac{R\sqrt{x^2-R^2}}{x} \Rightarrow AB = \frac{2R\sqrt{x^2-R^2}}{x}$; $AC = 2OJ = \frac{2R^2}{x} \Rightarrow AH = \frac{AB \cdot AC}{BC} = \frac{2R^2\sqrt{x^2-R^2}}{x^2}$.
+
+**Câu 6:** [Tự luận] Từ điểm $A$ nằm ngoài đường tròn $(O; R)$ với $OA = 2R$, kẻ tiếp tuyến $AB$ với $(O; R)$ ($B$ là tiếp điểm). Kẻ dây $BC$ vuông góc với $OA$ tại $H$, kẻ đường kính $CD$. a) Chứng minh $DB \parallel OA$ và $AB^2 = AH \cdot AO$. b) Chứng minh $AC$ là tiếp tuyến của $(O)$. c) Cho $R = 5\text{ cm}$. Tính phần diện tích mặt phẳng giới hạn bởi $AB, AC$ và cung nhỏ $BC$ (làm tròn đến chữ số thập phân thứ nhất).
+**Đáp án:** c) Khoảng $17,1\text{ cm}^2$
+**Lời giải:** a) $\Delta BCD$ có trung tuyến $BO = \frac{CD}{2}$ nên vuông tại $B \Rightarrow DB \perp BC$, mà $OA \perp BC \Rightarrow DB \parallel OA$. $\Delta ABH \backsim \Delta AOB\text{ (g.g)} \Rightarrow AB^2 = AH \cdot AO$. b) $OA$ là trung trực $BC \Rightarrow AB = AC \Rightarrow \Delta ABO = \Delta ACO\text{ (c.c.c)} \Rightarrow \widehat{ACO} = 90^\circ$. c) Với $R = 5\text{ cm}$: $AB = 5\sqrt{3}\text{ cm}$, $\widehat{BOC} = 120^\circ$. Diện tích: $25\sqrt{3} - \frac{25\pi}{3} \approx 17,1\text{ cm}^2$.
+
+**Câu 7:** [Tự luận] Cho $\Delta ABC$ vuông tại $A$, $AH$ là đường cao, $AB = 8\text{ cm}$, $BC = 16\text{ cm}$. Gọi $D$ là điểm đối xứng với $B$ qua $H$. Vẽ đường tròn đường kính $CD$ cắt $AC$ ở $E$ ($E \ne C$). a) Chứng minh rằng $HE$ là tiếp tuyến của đường tròn đường kính $CD$. b) Tính độ dài đoạn thẳng $HE$.
+**Đáp án:** b) $HE = 4\sqrt{3} \approx 6,93\text{ cm}$
+**Lời giải:** a) Gọi $O$ là trung điểm $CD$. Tính được $\widehat{C} = 30^\circ$, $\widehat{B} = 60^\circ$, $BH = HD = 4\text{ cm}$, $CD = 8\text{ cm}$, $OC = OE = 4\text{ cm}$, $OH = 8\text{ cm}$. $\Delta CED$ vuông tại $E$ có $CE = 4\sqrt{3}\text{ cm}$, suy ra $E$ là trung điểm $AC$, nên $HE = \frac{AC}{2} = 4\sqrt{3}\text{ cm}$. Vì $OE^2 + HE^2 = 16 + 48 = 64 = OH^2$ nên $HE \perp OE$, suy ra $HE$ là tiếp tuyến. b) $HE = 4\sqrt{3} \approx 6,93\text{ cm}$.
+
+**Câu 8:** [Tự luận] Cho đường tròn $(O)$ và điểm $M$ nằm bên ngoài $(O)$. Từ $M$ kẻ tiếp tuyến $MA$ với $(O)$ ($A$ là tiếp điểm). Đường thẳng qua $A$ và vuông góc với $MO$ cắt $(O)$ tại $B$ ($B \ne A$). a) Chứng minh rằng $MB$ là tiếp tuyến của $(O)$. b) Tính $OM$ và diện tích phần của tam giác $AMB$ nằm bên ngoài $(O)$, biết bán kính của $(O)$ bằng $3\text{ cm}$ và $\widehat{MAB} = 60^\circ$.
+**Đáp án:** b) $OM = 6\text{ cm}$; Diện tích cần tìm bằng $9\sqrt{3} - 3\pi \approx 6,16\text{ cm}^2$
+**Lời giải:** a) $MO \perp AB$ tại $H$ nên $MO$ là phân giác góc $\widehat{AOB} \Rightarrow \Delta AOM = \Delta BOM\text{ (c.g.c)} \Rightarrow \widehat{OBM} = 90^\circ$, nên $MB$ là tiếp tuyến. b) $\Delta MAB$ đều cạnh $AM = 3\sqrt{3}\text{ cm}$, $\widehat{AOB} = 120^\circ \Rightarrow \widehat{AOM} = 60^\circ \Rightarrow OM = \frac{3}{\cos 60^\circ} = 6\text{ cm}$. Diện tích cần tìm: $S_{AOBM} - S_q = 9\sqrt{3} - 3\pi \approx 6,16\text{ cm}^2$.
+
+**Câu 9:** [Tự luận] Cho tam giác $ABC$ vuông tại $A$ biết $AB = 8\text{ cm}$, $\widehat{C} = 30^\circ$. a) Giải tam giác vuông $ABC$. b) Vẽ đường tròn tâm $O$ đường kính $AC$ cắt $BC$ tại $H$. Chứng tỏ $AB$ là tiếp tuyến của đường tròn tâm $O$. c) Tính độ dài cung nhỏ $AH$.
+**Đáp án:** a) $\widehat{B} = 60^\circ$, $BC = 16\text{ cm}$, $AC = 8\sqrt{3}\text{ cm}$; c) $l = \frac{4\sqrt{3}\pi}{3} \approx 7,26\text{ cm}$
+**Lời giải:** a) $\widehat{B} = 60^\circ$, $BC = \frac{8}{\sin 30^\circ} = 16\text{ cm}$, $AC = 8\sqrt{3}\text{ cm}$. b) $AB \perp OA$ tại $A \in (O)$ nên $AB$ là tiếp tuyến của $(O)$. c) Bán kính $R = 4\sqrt{3}\text{ cm}$. $\Delta OHC$ cân tại $O$ có $\widehat{C} = 30^\circ \Rightarrow \widehat{HOC} = 120^\circ \Rightarrow \widehat{AOH} = 60^\circ$. Độ dài cung $AH$: $l = \frac{\pi \cdot 4\sqrt{3} \cdot 60}{180} = \frac{4\sqrt{3}\pi}{3} \approx 7,26\text{ cm}$.
+
+**Câu 10:** [Tự luận] Từ điểm $P$ nằm ngoài đường tròn $(O)$, kẻ hai tiếp tuyến $PA$ và $PB$ đến $(O)$ ($A, B$ là các tiếp điểm). a) Chứng minh rằng $PO \perp AB$. b) Gọi $C$ là điểm đối xứng với $A$ qua $O$. Chứng minh rằng $BC \parallel PO$. c) Tính độ dài các cạnh của tam giác $PAB$, biết $OA = 3\text{ cm}$ và $OP = 5\text{ cm}$.
+**Đáp án:** c) $PA = PB = 4\text{ cm}$, $AB = 4,8\text{ cm}$
+**Lời giải:** a) $PA = PB$ và $OA = OB \Rightarrow PO$ là trung trực của $AB \Rightarrow PO \perp AB$. b) $AC$ là đường kính nên $\Delta ABC$ vuông tại $B \Rightarrow BC \perp AB$, suy ra $BC \parallel PO$. c) $PA = PB = \sqrt{5^2 - 3^2} = 4\text{ cm}$. Đường cao $AH = \frac{3 \cdot 4}{5} = 2,4\text{ cm} \Rightarrow AB = 2AH = 4,8\text{ cm}$.
+
+**Câu 11:** [Tự luận] Cho đường tròn $(O; R)$ và điểm $A$ nằm ngoài $(O)$. Từ $A$ vẽ hai tiếp tuyến $AB, AC$ của $(O)$ ($B, C$ là hai tiếp điểm), $OA$ cắt $BC$ tại $H$. Vẽ đường kính $BD$ của $(O)$, đường thẳng $AD$ cắt $(O)$ tại $E$ ($E \ne D$). a) Chứng minh $OA \perp BC$ tại $H$. b) Chứng minh $\widehat{ABE} = \widehat{ADB}$ và $AE \cdot AD = AB^2$. c) Cho $R = 6\text{ cm}$, $OA = 12\text{ cm}$. Tính diện tích hình quạt tròn giới hạn bởi bán kính $OC, OD$ và cung nhỏ $CD$.
+**Đáp án:** c) $6\pi \approx 18,85\text{ cm}^2$
+**Lời giải:** a) $AB = AC, OB = OC \Rightarrow OA$ là trung trực của $BC \Rightarrow OA \perp BC$ tại $H$. b) $\Delta BED$ vuông tại $E \Rightarrow BE \perp AD$. Tam giác $ABD$ vuông tại $B$ đường cao $BE$ nên $\widehat{ABE} = \widehat{ADB}$ và $AE \cdot AD = AB^2$. c) $\cos\widehat{AOB} = \frac{6}{12} = \frac{1}{2} \Rightarrow \widehat{AOB} = 60^\circ \Rightarrow \widehat{BOC} = 120^\circ \Rightarrow \widehat{COD} = 60^\circ$. Diện tích quạt: $S = \frac{\pi \cdot 6^2 \cdot 60}{360} = 6\pi \approx 18,85\text{ cm}^2$.
+
+**Câu 12:** [Tự luận] Cho tam giác vuông $ABC$ ($\widehat{A} = 90^\circ$) có $\widehat{C} = 30^\circ$ và $AB = 3\text{ cm}$. Đường phân giác của góc $B$ cắt $AC$ tại $D$. a) Chứng minh rằng đường tròn $(D; DA)$ tiếp xúc với cạnh $BC$. b) Tính độ dài cung nằm trong góc $BDC$ của đường tròn $(D; DA)$ và diện tích hình quạt tròn tương ứng. c) Tính diện tích hình vành khuyên tạo bởi hai đường tròn $(D; DA)$ và $(D; DC)$.
+**Đáp án:** b) $l = \frac{2\sqrt{3}}{3}\pi\text{ cm}$, $S_q = \pi\text{ cm}^2$; c) $S_{vk} = 9\pi\text{ cm}^2$
+**Lời giải:** a) Kẻ $DK \perp BC$ tại $K$. Vì $D$ thuộc phân giác góc $B$ nên $DK = DA \Rightarrow K \in (D; DA)$ và $BC \perp DK \Rightarrow BC$ tiếp xúc với $(D; DA)$. b) $\widehat{DBC} = 30^\circ \Rightarrow \widehat{BDC} = 120^\circ$, $DA = 3\tan 30^\circ = \sqrt{3}\text{ cm}$. Suy ra $l = \frac{120}{180}\pi\sqrt{3} = \frac{2\sqrt{3}}{3}\pi\text{ cm}$ và $S_q = \frac{120}{360}\pi(\sqrt{3})^2 = \pi\text{ cm}^2$. c) $DC = DB = \frac{3}{\cos 30^\circ} = 2\sqrt{3}\text{ cm} \Rightarrow S_{vk} = \pi[(2\sqrt{3})^2 - (\sqrt{3})^2] = 9\pi\text{ cm}^2$.
+
+**Câu 13:** [Tự luận] Cho hai tiếp tuyến $PA$ và $PB$ của đường tròn $(O; R)$ ($A$ và $B$ là hai tiếp điểm). a) Chứng minh rằng $OP \perp AB$. b) Tính $PA$ và $PB$, biết $R = 2\text{ cm}$ và $PO = 4\text{ cm}$.
+**Đáp án:** b) $PA = PB = 2\sqrt{3}\text{ cm}$
+**Lời giải:** a) Theo tính chất hai tiếp tuyến cắt nhau, $PA = PB$; lại có $OA = OB = R$ nên $OP$ là đường trung trực của $AB$, suy ra $OP \perp AB$. b) Tam giác $OAP$ vuông tại $A$ nên $PA = \sqrt{PO^2 - OA^2} = \sqrt{4^2 - 2^2} = 2\sqrt{3}\text{ cm}$, suy ra $PB = 2\sqrt{3}\text{ cm}$.
+
+**Câu 14:** [Tự luận] Cho hai đường tròn $(O; R)$ và $(O'; R')$ tiếp xúc ngoài với nhau tại $A$, hai điểm $B \in (O)$ và $C \in (O')$ sao cho $B$ và $C$ nằm cùng phía đối với đường thẳng $OO'$ và $OB \parallel O'C$. a) Chứng minh góc $BAC$ là góc vuông. b) Cho biết $R = 3\text{ cm}$, $R' = 1\text{ cm}$ và $BC$ cắt $OO'$ tại $D$. Tính độ dài đoạn $OD$.
+**Đáp án:** b) $OD = 6\text{ cm}$
+**Lời giải:** a) $O, A, O'$ thẳng hàng. Do $OB \parallel O'C$ nên $\widehat{AOB} + \widehat{AO'C} = 180^\circ$. Hai tam giác $OAB, O'AC$ cân tại $O, O'$ nên $\widehat{OAB} + \widehat{O'AC} = 90^\circ \Rightarrow \widehat{BAC} = 90^\circ$. b) $OO' = 3 + 1 = 4\text{ cm}$. Áp dụng hệ quả định lí Thalès với $O'C \parallel OB$: $\frac{DO'}{DO} = \frac{O'C}{OB} = \frac{1}{3} \Rightarrow \frac{DO - 4}{DO} = \frac{1}{3} \Rightarrow DO = 6\text{ cm}$.
+
+**Câu 15:** [Tự luận] Cho đường tròn $(O; 3\text{ cm})$ và điểm $A$ có $AO = 5\text{ cm}$. Kẻ các tiếp tuyến $AB, AC$ với đường tròn ($B, C$ là các tiếp điểm), gọi $H$ là giao điểm của $AO$ và $BC$. a) Tính độ dài $OH$. b) Qua điểm $M$ bất kì thuộc cung nhỏ $BC$, kẻ tiếp tuyến với đường tròn cắt $AB$ và $AC$ lần lượt tại $D$ và $E$. Tính chu vi tam giác $ADE$.
+**Đáp án:** a) $OH = 1,8\text{ cm}$; b) Chu vi $\Delta ADE$ bằng $8\text{ cm}$
+**Lời giải:** a) $OA \perp BC$ tại $H$. Hệ thức lượng trong $\Delta OBA$ vuông tại $B$: $OB^2 = OH \cdot OA \Rightarrow OH = \frac{9}{5} = 1,8\text{ cm}$. b) Theo tính chất hai tiếp tuyến cắt nhau: $DM = DB, EM = EC$. Chu vi $\Delta ADE = AD + DM + ME + EA = AB + AC = 2\sqrt{5^2 - 3^2} = 8\text{ cm}$.
