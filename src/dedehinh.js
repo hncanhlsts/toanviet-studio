@@ -634,6 +634,49 @@
 
   function plane(text) {
     let t = norm(text);
+    // bài toán thực tế: "hai trạm A và B cách nhau 24 km cùng xác định vị trí máy bay T; góc giữa hướng AB và AT là 46°…" → tam giác ABT
+    t = t.replace(re('hai\\s+(?:[a-zà-ỹ]+\\s+){1,3}?(PN)\\s+và\\s+(PN)\\s+cách nhau\\s+(\\d+(?:[.,]\\d+)?)\\s*([a-z]{1,3})?[^.]*?(?:một|vị trí)\\s+(?:[a-zà-ỹ]+\\s+){0,3}?(PN)\\s*\\.', 'g'), (m0, a1, b1, d1, u1, c1) => 'cho tam giác ' + a1 + b1 + c1 + ' có ' + a1 + b1 + ' = ' + d1 + ' ' + (u1 || '') + ' .')
+      .replace(re('góc giữa hướng\\s+(PN)(PN)\\s+và\\s+\\1(PN)\\s+là\\s+', 'g'), 'góc $2$1$3 = ');
+    // tàu B cách tàu A một khoảng d theo hướng N45°E, B đi về hướng đông (vận tốc v1), A đi để gặp B tại C (vận tốc v2): tam giác ABC
+    {
+      const mt = re('tàu\\s+(PN)\\s+ban đầu\\s+cách\\s+tàu\\s+(PN)\\s+một khoảng\\s+(\\d+(?:[.,]\\d+)?)(?:\\s*√\\(\\s*(\\d+)\\s*\\))?[^.]*?hướng\\s+([NS])\\s*(\\d+(?:[.,]\\d+)?)°\\s*([EW])').exec(t);
+      const mv = /về hướng đông[^.]*?vận tốc\s+(\d+(?:[.,]\d+)?)/.exec(t), mw = /(?:tàu\s+[A-Z]\s+)chuyển động thẳng đều với vận tốc\s+(\d+(?:[.,]\d+)?)[^.]*?gặp\s+tàu\s+[A-Z]\s+tại\s+(?:điểm\s+)?([A-Z])/.exec(t);
+      if (mt && mv && mw) {
+        const [Bn, An] = [mt[1], mt[2]], Cn = mw[2], num = (x) => parseFloat(String(x).replace(',', '.'));
+        const d = num(mt[3]) * (mt[4] ? Math.sqrt(num(mt[4])) : 1), th = num(mt[6]) * Math.PI / 180, v1 = num(mv[1]), v2 = num(mw[1]);
+        const bx = d * Math.sin(th) * (mt[7] === 'W' ? -1 : 1), by = d * Math.cos(th) * (mt[5] === 'S' ? -1 : 1);
+        // (bx + v1 t)² + by² = (v2 t)²  → (v1² − v2²) t² + 2 bx v1 t + bx² + by² = 0
+        const qa = v1 * v1 - v2 * v2, qb = 2 * bx * v1, qc = bx * bx + by * by; let tt = null;
+        const ds = qb * qb - 4 * qa * qc;
+        if (Math.abs(qa) > 1e-9 && ds >= 0) { const r1 = (-qb + Math.sqrt(ds)) / (2 * qa), r2 = (-qb - Math.sqrt(ds)) / (2 * qa); tt = [r1, r2].filter((x) => x > 0).sort((x, y) => x - y)[0] || null; }
+        if (tt) {
+          const k = 6 / Math.max(d, v2 * tt), f = (x) => Math.round(x * 1000) / 1000, cx = bx + v1 * tt;
+          const L = [An + ' = (0, 0)', Bn + ' = (' + f(bx * k) + ', ' + f(by * k) + ')', Cn + ' = (' + f(cx * k) + ', ' + f(by * k) + ')', 'dagiac ' + An + Bn + Cn, 'ghi ' + An + Bn + ' = ' + f(d) + '\\,\\text{km}', 'ghi ' + Bn + Cn + ' = ' + f(v1 * tt) + '\\,\\text{km}', 'ghi ' + An + Cn + ' = ' + f(v2 * tt) + '\\,\\text{km}'];
+          return { kind: 'tamgiac', script: L.join('\n'), notes: ['tàu ' + Bn + ' đi về hướng đông, tàu ' + An + ' đuổi theo gặp ở ' + Cn + ' (giải phương trình gặp nhau)'], unknown: [], chuaHieu: [], thieu: [], diem: [An, Bn, Cn], tam: [] };
+        }
+      }
+    }
+    // tứ giác ABCD biết ba cạnh AB, BC, CD và hai góc ABC, BCD (mảnh đất, hình thang…): dựng bằng toạ độ
+    {
+      const mq = re('tứ giác(?:\\s+lồi)?\\s+(PN)(PN)(PN)(PN)(?![A-Za-z\'])').exec(t);
+      if (mq && [mq[1], mq[2], mq[3], mq[4]].every((x) => x.length === 1)) {
+        const [A0, B0, C0, D0] = [mq[1], mq[2], mq[3], mq[4]], len0 = {};
+        const rch = /(?<![A-Za-z])((?:[A-Z]{2}\s*=\s*)+)(\d+(?:[.,]\d+)?)(?!\s*°|\d)\s*(m|cm|km|dm|mm)?/g; let mm, don = '';
+        while ((mm = rch.exec(t))) { (mm[1].match(/[A-Z]{2}/g) || []).forEach((nm) => { len0[nm] = parseFloat(mm[2].replace(',', '.')); len0[nm[1] + nm[0]] = len0[nm]; }); if (mm[3]) don = mm[3]; }
+        const gc = (X, Y, Z) => { const m = new RegExp('góc\\s+' + X + Y + Z + '\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*°').exec(t) || new RegExp('góc\\s+' + Z + Y + X + '\\s*=\\s*(\\d+(?:[.,]\\d+)?)\\s*°').exec(t); return m ? parseFloat(m[1].replace(',', '.')) : null; };
+        const ab = len0[A0 + B0], bc = len0[B0 + C0], cd = len0[C0 + D0], gB = gc(A0, B0, C0), gC = gc(B0, C0, D0);
+        if (ab && bc && cd && gB && gC && gB < 180 && gC < 180) {
+          const k = 6 / Math.max(ab, bc, cd), f = (x) => Math.round(x * 1000) / 1000, rad = Math.PI / 180;
+          const Cx = bc * k, Ax = ab * k * Math.cos(gB * rad), Ay = ab * k * Math.sin(gB * rad), Dx = Cx + cd * k * Math.cos((180 - gC) * rad), Dy = cd * k * Math.sin((180 - gC) * rad);
+          const u = don ? '\\,\\text{' + don + '}' : '';
+          const L = [B0 + ' = (0, 0)', C0 + ' = (' + f(Cx) + ', 0)', A0 + ' = (' + f(Ax) + ', ' + f(Ay) + ')', D0 + ' = (' + f(Dx) + ', ' + f(Dy) + ')', 'dagiac ' + A0 + B0 + C0 + D0];
+          if (Math.abs(gB - 90) < 1e-6) L.push('vuong ' + A0 + B0 + C0); else L.push('goc ' + A0 + B0 + C0 + ' = ' + gB + '^{\\circ}');
+          if (Math.abs(gC - 90) < 1e-6) L.push('vuong ' + B0 + C0 + D0); else L.push('goc ' + B0 + C0 + D0 + ' = ' + gC + '^{\\circ}');
+          L.push('ghi ' + A0 + B0 + ' = ' + ab + u, 'ghi ' + B0 + C0 + ' = ' + bc + u, 'ghi ' + C0 + D0 + ' = ' + cd + u);
+          return { kind: 'tugiac', script: L.join('\n'), notes: ['tứ giác dựng theo ba cạnh và hai góc'], unknown: [], chuaHieu: [], thieu: [], diem: [A0, B0, C0, D0], tam: [] };
+        }
+      }
+    }
     // đề kiểm tra: bỏ điểm số "(0,5đ)", "(1 điểm)"; chữ đầu ý nhỏ sau "a)", "b)" viết thường như đầu câu ("b) Vẽ …" → "b) vẽ …")
     t = t.replace(/\(\s*\d+(?:[.,]\d+)?\s*(?:đ|điểm)\s*\)/gi, ' ')
       .replace(/((?:^|[\s.;:])[a-zđ]\)\s*)(Vẽ|Kẻ|Gọi|Lấy|Trên|Qua|Cho|Từ|Chứng|Biết|Tính|Dựng|Nối|Tìm|So sánh|Xác định)/g, (m0, p, w) => p + w.toLowerCase());
