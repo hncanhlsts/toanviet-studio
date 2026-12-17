@@ -558,6 +558,28 @@
       if (oTrong().some((b) => b.classList.contains('ML__selected') && hit(b))) return;
     }
   });
+  // Ô trống đang nhập: MathLive chỉ tô khối xanh đặc (không có con trỏ), riêng ô dưới dấu mũ góc / cung thì glyph thành trắng
+  // nên ô biến mất hẳn. Vẽ đè lên ô đó một khung viền xanh có vạch con trỏ nhấp nháy để thấy mình đang gõ vào đâu.
+  const oDangGo = document.createElement('div');
+  oDangGo.id = 'mfO'; oDangGo.hidden = true; oDangGo.append(document.createElement('i'));
+  $('#fMathBox').append(oDangGo);
+  let oRaf = 0;
+  const veO = () => {
+    if (oRaf) return;
+    oRaf = requestAnimationFrame(() => {
+      oRaf = 0;
+      const el = dlg.open && fMode === 'v' && mf.shadowRoot ? oTrong().find((b) => b.classList.contains('ML__selected')) : null;
+      oDangGo.hidden = !el;
+      if (!el) return;
+      const r = el.getBoundingClientRect(), g = $('#fMathBox').getBoundingClientRect(), host = $('#fMathBox');
+      Object.assign(oDangGo.style, { left: (r.left - g.left - host.clientLeft + host.scrollLeft) + 'px', top: (r.top - g.top - host.clientTop + host.scrollTop) + 'px', width: r.width + 'px', height: r.height + 'px' });
+      oDangGo.classList.toggle('co', document.activeElement === mf);
+    });
+  };
+  if (mf.shadowRoot) new MutationObserver(veO).observe(mf.shadowRoot, { subtree: true, childList: true, attributes: true, characterData: true });
+  for (const ev of ['selection-change', 'input', 'focus', 'blur', 'focusin', 'focusout']) mf.addEventListener(ev, veO);
+  mf.addEventListener('scroll', veO, true);
+  new ResizeObserver(veO).observe(mf);
   mf.addEventListener('mode-change', () => setTimeout(syncTM, 0));
   mf.addEventListener('selection-change', syncTM);
   // Bắt phím ở tầng cửa sổ (pha bắt sự kiện), trước khi MathLive nhận: MathLive xử lý phím thật trước mọi bộ xử lý gắn trên

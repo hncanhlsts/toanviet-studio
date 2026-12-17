@@ -254,6 +254,27 @@
     ok('Esc đóng hộp soạn, không vào chế độ mã LaTeX', !document.getElementById('fxdlg').open && mf.mode !== 'latex', mf.mode);
   });
 
+  // lỗi 2.12.0: nhấp vào ô trống chỉ thấy khối xanh đặc; ô dưới dấu mũ góc thì biến mất → phải có khung + con trỏ tại ô
+  await step('Hộp soạn công thức: thấy con trỏ trong ô trống vừa nhấp', async () => {
+    const B = String.fromCharCode(92), O = B + 'placeholder{}';
+    __clear(); await w(100);
+    window.__run('ins-formula'); await w(700);
+    const mf = document.getElementById('mf'), khung = document.getElementById('mfO');
+    const tex = B + 'sqrt{3}+' + B + 'frac{' + O + '}{' + O + '}' + B + 'widehat{' + O + '}';
+    const boxes = () => [...mf.shadowRoot.querySelectorAll('span')].filter((s) => !s.children.length && s.textContent === '▢');
+    const ten = ['mẫu số', 'tử số', 'dấu mũ góc']; // thứ tự MathLive dựng các ô
+    for (let i = 0; i < 3; i++) {
+      mf.setValue(tex); mf.focus(); mf.executeCommand('moveToMathfieldStart'); await w(700);
+      const r = boxes()[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      await window.api.testClick(x, y); await w(600);
+      const k = khung.getBoundingClientRect();
+      ok('nhấp ô ' + ten[i] + ': có khung con trỏ đúng tại ô', !khung.hidden && khung.classList.contains('co') && x > k.left && x < k.right && y > k.top && y < k.bottom, JSON.stringify([khung.hidden, khung.className, x, y]));
+    }
+    mf.setValue('x+1'); mf.executeCommand('moveToMathfieldEnd'); await w(300);
+    ok('không còn ô trống: khung con trỏ tự ẩn', khung.hidden);
+    mf.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true })); await w(400);
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {

@@ -83,6 +83,12 @@ dialog::backdrop { background: rgba(20, 30, 45, .35); }
 #palette button:hover { background: #e2ecfa; border-color: #7fa6de; }
 #mf { display: block; margin: 10px 12px 6px; padding: 10px; font-size: 26px; min-height: 84px; border: 1.5px solid #1f5fbf; border-radius: 6px; background: #fff; }
 #mf::part(virtual-keyboard-toggle), #mf::part(menu-toggle) { display: none; }
+#fMathBox { position: relative; }
+#mfO { position: absolute; z-index: 5; pointer-events: none; box-sizing: border-box; background: #e8f1ff; border: 2px solid #1f5fbf; border-radius: 5px; box-shadow: 0 0 0 3px rgba(31, 95, 191, .18); display: flex; align-items: center; justify-content: center; }
+#mfO[hidden] { display: none; }
+#mfO i { display: none; width: 2px; height: 68%; background: #1f5fbf; border-radius: 1px; animation: mfO-nhay 1.06s steps(1) infinite; }
+#mfO.co i { display: block; }
+@keyframes mfO-nhay { 50% { opacity: 0; } }
 .texrow { display: flex; align-items: center; gap: 8px; margin: 0 12px; color: #4a5868; font-size: 12px; }
 .texrow input { flex: 1; padding: 5px 7px; border: 1px solid #bcc6d2; border-radius: 4px; font: 13px Consolas, monospace; }
 .dlg-foot { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
