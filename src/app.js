@@ -2201,7 +2201,15 @@
       if (info.error) { msg(info.error, true); return info; }
       if (info.misaligned) await canLaiWord(true);
       msg('Đang xuất PDF «' + info.name + '»…');
-      const r = await api.pubRun();
+      let veil = null;
+      if (OFFICE && OFFICE.mode === 'convert') {
+        veil = document.createElement('div');
+        veil.id = 'convveil';
+        veil.innerHTML = '<div><b>ToanViet Studio</b><p>Đang lưu và xuất PDF, thường mất dưới 2 phút.<br>Không cần bấm gì thêm — xong sẽ tự hiện link.</p></div>';
+        document.body.appendChild(veil);
+      }
+      let r;
+      try { r = await api.pubRun(); } finally { if (veil) veil.remove(); }
       if (r.ok) msg(r.text); else msg(r.error, true);
       return r;
     } finally { dangPub = false; }

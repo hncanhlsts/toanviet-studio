@@ -668,6 +668,22 @@ ipcMain.handle('pubLink', async () => {
   if (!file || !fs.existsSync(file)) return { error: 'Tài liệu này chưa được cập nhật lần nào. Bấm «Lưu & cập nhật» trước.' };
   return Object.assign({ ok: true, text: file }, await showLink(file, d.pdf));
 });
+function xuatPdf(job, stamp) {
+  const ps = stamp + '.ps1', jf = stamp + '.json';
+  fs.writeFileSync(ps, '\ufeff' + require('./xuat-pdf'), 'utf8');
+  fs.writeFileSync(jf, JSON.stringify(job), 'utf8');
+  const quaGio = 420000;
+  return new Promise((done) => {
+    require('child_process').execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', ps], { env: Object.assign({}, process.env, { TVS_JOB: jf }), timeout: quaGio, windowsHide: true, encoding: 'utf8' }, (err, out) => {
+      for (const f of [ps, jf]) fs.unlink(f, () => {});
+      const last = String(out || '').trim().split(/\r?\n/).pop() || '';
+      if (/^OK:\d+$/.test(last)) return done({ n: +last.slice(3) });
+      // quá giờ: đóng đúng phiên Word riêng do lệnh xuất này mở (theo số tiến trình nó ghi lại)
+      try { if (err && err.killed) process.kill(+fs.readFileSync(job.pidFile, 'utf8')); } catch (e) { /* đã đóng */ }
+      done({ error: last.startsWith('ERR:') ? last.slice(4) : err && err.killed ? 'Xuất PDF quá ' + quaGio / 60000 + ' phút chưa xong nên đã dừng. Bản PDF cũ giữ nguyên.' : 'Không xuất được PDF: ' + (err ? err.message : last) });
+    });
+  });
+}
 // change = true: chọn lại thư mục và kiểu xuất cho tài liệu đang mở
 ipcMain.handle('pubInfo', async (e, change) => {
   pubJob = null;
@@ -703,7 +719,11 @@ ipcMain.handle('pubInfo', async (e, change) => {
 ipcMain.handle('pubRun', async () => {
   const j = pubJob; pubJob = null;
   if (!j) return { error: 'Chưa chọn tài liệu' };
-  const r = await viaJson('publish', j);
+  const stamp = path.join(app.getPath('temp'), 'toanviet-xuat-' + Date.now());
+  Object.assign(j, { copy: stamp + '.docx', pidFile: stamp + '.pid' });
+  let r = await viaJson('publish', j);
+  if (!r.error) r = await xuatPdf(j, stamp);
+  for (const f of [j.copy, j.copy + '.pdf', j.pidFile]) fs.unlink(f, () => {});
   if (r.error) return r;
   const text = 'Đã cập nhật «' + j.pdf + '»' + (r.n ? ' và ' + r.n + ' ảnh trang' : '') + ' vào:\n' + j.folder;
   return Object.assign({ ok: true, text }, await showLink(path.join(j.folder, j.pdf), text));

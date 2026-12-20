@@ -25,7 +25,7 @@
   },
   "build": {
     "appId": "vn.toanviet.studio",
-    "buildNumber": "14",
+    "buildNumber": "15",
     "productName": "ToanViet Studio",
     "files": [
       "main.js",
@@ -34,7 +34,8 @@
       "package.json",
       "office-bridge.js",
       "docx-writer.js",
-      "docx-canlai.js"
+      "docx-canlai.js",
+      "xuat-pdf.js"
     ],
     "directories": {
       "output": "cai-dat"
