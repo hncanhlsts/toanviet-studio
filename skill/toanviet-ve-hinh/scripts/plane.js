@@ -87,7 +87,13 @@
     const kiemDe = (line, rest) => {
       const t = rest.split(/\s+/).filter(Boolean), hai = (s) => { const n = names(s); if (n.length !== 2) throw new Error('cần một đoạn, ví dụ AB'); return n; };
       const bang = rest.split('=');
-      if (bang.length > 1) { const ds = bang.map((s) => hai(s.trim())); if (!bangNhau(ds)) sai(line, ds.map((s) => s.join('') + ' = ' + so2(dai(s))).join(', ')); return; }
+      if (bang.length > 1) {
+        // mỗi vế là một đoạn (OA) hoặc một độ dài (r, 3): "kiem OA = r" là A thuộc đường tròn bán kính r
+        const ve = bang.map((s) => { const x = s.trim(); if (/^[a-z0-9_.*\/+\- ]+$/.test(x)) return { ten: x, d: num(x) }; const n = hai(x); return { ten: n.join(''), d: dai(n), doan: true }; });
+        if (!ve.some((v) => v.doan)) throw new Error('cần ít nhất một đoạn, ví dụ OA = r');
+        if (ve.some((v) => Math.abs(v.d - ve[0].d) > 0.02 * Math.max(v.d, ve[0].d))) sai(line, ve.map((v) => v.ten + ' = ' + so2(v.d)).join(', '));
+        return;
+      }
       if (t[1] === 'vuonggoc' || t[1] === 'ssong') { const a = hai(t[0]), b = hai(t[2] || ''); if (!(t[1] === 'ssong' ? songSong(a, b) : vuongGoc(a, b))) sai(line, a.join('') + (t[1] === 'ssong' ? ' không song song với ' : ' không vuông góc với ') + b.join('')); return; }
       if (t[1] === 'thang') {
         const x = names(t[0])[0], [a, b] = hai(t[2] || ''), d = sub(pt(b), pt(a));
@@ -97,7 +103,8 @@
       if (t[1] === 'tren') {
         const x = names(t[0])[0], [a, b] = hai(t[2] || ''), d = sub(pt(b), pt(a)), k = dot(sub(pt(x), pt(a)), d) / dot(d, d);
         const lech = Math.abs(cross(d, sub(pt(x), pt(a)))) / (len(d) || 1);
-        if (lech > 0.02 * len(d) || k < -0.01 || k > 1.01) sai(line, x + ' không nằm trên đoạn ' + a + b);
+        const thang = lech <= 0.02 * len(d);
+        if (!thang || k < -0.01 || k > 1.01) sai(line, x + ' không nằm trên đoạn ' + a + b + (thang ? ' mà ở phần kéo dài (đề nói đường thẳng hoặc tia thì viết kiem ' + x + ' thang ' + a + b + ')' : ''));
         return;
       }
       if (t[1] === 'cung') {

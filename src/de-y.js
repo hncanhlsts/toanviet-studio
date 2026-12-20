@@ -157,6 +157,45 @@
         s.ve('noi ' + A + K + X); s.kiem(X + ' thang ' + A + K); s.kiem('O' + X + ' = O' + K);
       }
     }],
+    // đường tròn (O; R) và một điểm trên đó; tiếp tuyến Ax tại điểm ấy
+    [re('cho (?:đường tròn )(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: và|,) (?:một )?(?:điểm )?X (?:cố định )?(?:thuộc|nằm trên|ở trên) (?:đường tròn)?(?: \\( O \\))?'), (s, [A]) => {
+      if (s.tron || s.tamGiac) return false;
+      s.tron = true;
+      s.dung('r', 'r = 3'); s.dung('O', 'O = (0, 0)'); s.dung(A, A + ' = tron(O, r, 90)');
+      s.ve('duongtron O r'); s.ve('diem O'); s.ve('doan O' + A);
+    }],
+    [re('(?:từ X )?(?:qua X )?(?:kẻ |vẽ |dựng )?(?:tia )?tiếp tuyến W([a-z])(?: (?:với|của) (?:đường tròn )?(?:\\( O(?: ; R)? \\))?)?'), (s, [tu, qua, A, x]) => {
+      if (!s.tron || !s.co(A) || !s.co('O') || (s.tia && s.tia[A + x]) || (tu && tu !== A)) return false;
+      const Z = phu(s, 'quay(O, ' + A + ', 90)');
+      (s.tia = s.tia || {})[A + x] = [A, x, Z];
+    }],
+    [re('(?:và )?trên (?:tia |tiếp tuyến )?W([a-z]) (?:, )?(?:ta )?(?:lấy |xác định |vẽ )?(?:điểm )?X sao cho XY = (\\d*) ?R'), (s, [A, x, M, c, d, k]) => {
+      const tia = s.tia && s.tia[A + x], so = +k || 1;
+      if (!tia || !tia[2] || s.co(M) || ![c, d].includes(M) || ![c, d].includes(A)) return false;
+      s.dung(M, M + ' = dat(' + A + ', ' + tia[2] + ', ' + 3 * so + ')');
+      const cuoi = phu(s, 'dat(' + A + ', ' + tia[2] + ', ' + (3 * so + 1.2) + ')', false);
+      s.ve('doan ' + A + ' ' + cuoi); s.ve('nhan ' + cuoi + ' = ' + x); s.ve('vuong O' + A + M);
+      s.kiem(A + M + ' = ' + 3 * so); s.kiem('O' + A + ' vuonggoc ' + A + M);
+    }],
+    // dây từ một điểm trên đường tròn, vuông góc với một đường thẳng đã có
+    [re('(?:kẻ|vẽ|dựng) dây XY (?:của (?:đường tròn )?(?:\\( O \\) )?)?vuông góc (?:với )?XY tại X'), (s, [A, B, p, q, H]) => {
+      if (!s.tron || !s.co(A) || s.co(B) || s.co(H) || !s.co(p) || !s.co(q) || (p !== 'O' && q !== 'O')) return false;
+      s.dung(H, H + ' = chan(' + A + ', ' + p + ', ' + q + ')'); s.dung(B, B + ' = doixung(' + A + ', ' + H + ')');
+      s.ve('doan ' + A + B); s.ve('doan ' + p + q); s.ve('doan O' + B); s.ve('vuong ' + A + H + 'O');
+      s.kiem('O' + B + ' = O' + A); s.kiem(A + B + ' vuonggoc ' + p + q); s.kiem(H + ' thang ' + p + q);
+    }],
+    // đường vuông góc hạ từ một điểm, có tên chân: "từ B kẻ BI ⊥ MA tại I"
+    [re('(?:(?:từ|qua) X )?(?:kẻ |vẽ |dựng )?XY (?:⊥ |vuông góc (?:với )?)XY tại X'), (s, [tu, A, I, a, b, tai]) => {
+      if (tai !== I || (tu && tu !== A) || !s.co(A) || !s.co(a) || !s.co(b) || s.co(I)) return false;
+      s.dung(I, I + ' = chan(' + A + ', ' + a + ', ' + b + ')');
+      s.ve('doan ' + A + I); s.ve('noi ' + a + b + I); s.ve('vuong ' + A + I + (I === a ? b : a)); s.kiem(A + I + ' vuonggoc ' + a + b); s.kiem(I + ' thang ' + a + b);
+    }],
+    // đường thẳng qua M vuông góc với đường thẳng HI tại K (K có thể ở phần kéo dài)
+    [re('(?:(?:từ|qua) X )?(?:kẻ |vẽ |dựng )?(?:một )?đường thẳng vuông góc (?:với )?(?:đường thẳng )?XY tại X'), (s, [M, a, b, K]) => {
+      if (!M || !s.co(M) || !s.co(a) || !s.co(b) || s.co(K)) return false;
+      s.dung(K, K + ' = chan(' + M + ', ' + a + ', ' + b + ')');
+      s.ve('noi ' + a + b + K); s.ve('doan ' + M + K); s.ve('vuong ' + M + K + a); s.kiem(M + K + ' vuonggoc ' + a + b); s.kiem(K + ' thang ' + a + b);
+    }],
     // ===== lớp 9: nội tiếp, đường cao, đường kính, tiếp tuyến =====
     [re('(?:\\( XY [<>] XY \\) )?(?:, )?(?:không cân )?(?:, )?(?:\\( XY [<>] XY \\) )?nội tiếp (?:trong )?(?:đường tròn )?(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: \\( XY [<>] XY \\))?'), (s) => {
       const t = s.tamGiac;
@@ -381,7 +420,7 @@
       .replace(/tam giác\s+tam giác/g, 'tam giác')
       .replace(/(^|[.;]\s*)([Cc]ho)\s+([A-Z]{3})(?=\s+(?:vuông|cân|đều|nhọn|có\s+ba\s+góc|nội tiếp))/g, '$1$2 tam giác $3') // ký hiệu ∆ bị rơi khi chép từ PDF
       .replace(/(tam giác\s+[A-Z]{3})\s+(?:có\s+)?(?:ba|cả ba)\s+góc\s+(?:đều\s+)?(?:là\s+góc\s+)?nhọn/g, '$1 nhọn')
-      .replace(/([A-Z])\s*(?:ˆ|A(?=\s*=\s*\d))(?![a-zà-ỹ])/g, 'góc $1')
+      .replace(/([A-Z])(?:\s*ˆ|\s+A(?=\s*=\s*\d+\s*°))(?![a-zà-ỹ])/g, 'góc $1')
       .replace(/(tam giác\s+([A-Z]{3})(?:\s+nhọn)?)\s*,?\s*có\s*:?\s*(?:góc\s+)?([A-Z])\s*=\s*90\s*°/g, (m, dau, t, v) => (t.includes(v) ? dau + ' vuông tại ' + v : m))
       .replace(/(tam giác\s+([A-Z]{3})(?:\s+nhọn)?)\s*,?\s*có\s*:?\s*(?:góc\s+)?([A-Z])\s*=\s*(?:góc\s+)?([A-Z])(?![A-Za-z=])/g, (m, dau, t, x, y) => { const v = t.split('').find((c) => c !== x && c !== y); return t.includes(x) && t.includes(y) && x !== y ? dau + ' cân tại ' + v : m; })
       .replace(/có\s*:\s*/g, 'có ').replace(/(tam giác\s+[A-Z]{3})\s*,\s*(?=có\s)/g, '$1 ');
@@ -498,7 +537,7 @@
   // lệnh chép cho AI: lời nhắc dựng hình + bảng ý; kèm lỗi nếu đã có kịch bản chưa đạt
   function lenhAI(goc, de, script) {
     const ten = { ve: 'đã đọc', chua: 'CHƯA ĐỌC ĐƯỢC', khong_ve: 'phải chứng minh, không vẽ' };
-    let s = goc + '\n## Đọc đề theo từng ý\n\nToanViet đã tách đề trên thành các ý dưới đây. Hãy dựng hình đúng với MỌI ý đề cho. Với mỗi ý [CHƯA ĐỌC ĐƯỢC], sau phần dựng hãy viết các dòng kiem đo đúng điều ý đó nói, cuối mỗi dòng ghi "# ý n" (n là số của ý), ví dụ: kiem AM = CM  # ý 3. Thuộc đường tròn tâm O viết kiem OA = OB; tiếp tuyến viết kiem OA vuonggoc AB. Không vẽ sẵn điều phải chứng minh.\n\n' +
+    let s = goc + '\n## Đọc đề theo từng ý\n\nToanViet đã tách đề trên thành các ý dưới đây. Hãy dựng hình đúng với MỌI ý đề cho. Với mỗi ý [CHƯA ĐỌC ĐƯỢC], sau phần dựng hãy viết các dòng kiem đo đúng điều ý đó nói, cuối mỗi dòng ghi "# ý n" (n là số của ý), ví dụ: kiem AM = CM  # ý 3. Thuộc đường tròn tâm O viết kiem OA = r; tiếp tuyến viết kiem OA vuonggoc AB; trên đường thẳng hoặc tia viết kiem K thang HI. Không vẽ sẵn điều phải chứng minh.\n\n' +
       bangY(docAnToan(de)).map((x) => 'Ý ' + x.n + ' [' + ten[x.ketQua] + ']: ' + x.cau).join('\n') + '\n';
     if (script) {
       const loi = kiemAI(de, script).loi;

@@ -302,6 +302,8 @@ a | xanh
 
 ## 8. Trước khi gửi, tự kiểm tra
 
+Mọi điểm phải nằm trên một nét vẽ. Điểm ở phần kéo dài (chân đường vuông góc rơi ngoài đoạn, giao điểm của hai đường thẳng) thì vẽ nét tới nó bằng thanghang H I K.
+
 BẮT BUỘC: cuối kịch bản hình phẳng, mỗi điều kiện vị trí của đề viết thêm một dòng kiem (không vẽ gì, ToanViet đo lại trên hình và báo nếu sai):
 
 | Viết | Đề nói |
@@ -309,6 +311,8 @@ BẮT BUỘC: cuối kịch bản hình phẳng, mỗi điều kiện vị trí 
 | kiem C tren MB | C nằm trên đoạn (dây) MB; D nằm giữa O và Q: kiem D tren OQ |
 | kiem M cung AP O | M trên cung nhỏ AP của đường tròn tâm O |
 | kiem AM = CM | hai đoạn bằng nhau |
+| kiem OA = r | A thuộc đường tròn tâm O bán kính r |
+| kiem K thang HI | K trên đường thẳng HI hoặc trên tia, có thể ở ngoài đoạn ("tren" chỉ dùng khi chắc chắn nằm giữa H và I) |
 | kiem AB vuonggoc PQ | vuông góc (song song: kiem AB ssong CD) |
 
 - Mọi điểm dùng trong một dòng đã được dựng ở dòng trước. Tên phép dựng, tên lệnh viết đúng như bảng (không dấu, chữ thường).

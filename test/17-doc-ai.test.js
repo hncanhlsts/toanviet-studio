@@ -90,3 +90,29 @@ nhom('Đề của Gemini: đường tròn đường kính BC cắt hai cạnh');
     bang([r.dat, r.loi], [true, []]);
   });
 }
+
+nhom('Kịch bản AI: thuộc đường tròn, điểm trên phần kéo dài');
+{
+  const kb = 'r = 3\nO = (0, 0)\nA = tron(O, r, 90)\nduongtron O r\nP = quay(O, A, 90)\nM = dat(A, P, 6)\nH = chan(A, M, O)\nI = (2.4, 3)\nK = chan(M, H, I)\n';
+  thu('"kiem OA = r" hiểu được: đúng thì im, sai thì báo', () => {
+    bang([Plane.loi(kb + 'kiem OA = r'), Plane.loi(kb + 'kiem OA = 2').length, Plane.loi(kb + 'kiem OM = r')[0].startsWith('Hình sai với đề')], [[], 1, true]);
+  });
+  thu('điểm ở phần kéo dài viết "tren": báo kèm cách viết đúng cho AI', () => {
+    bang([/kiem K thang HI/.test(Plane.loi(kb + 'kiem K tren HI')[0]), Plane.loi(kb + 'kiem K thang HI')], [true, []]);
+  });
+  thu('lời dặn AI có đủ: thang, bằng bán kính, phải vẽ nét tới điểm trên phần kéo dài', () => {
+    const l = LoiNhacAI.text();
+    bang([/kiem \w thang [A-Z]{2}/.test(l), /kiem O\w = r/.test(l), /phần kéo dài[^\n]*thanghang/.test(l)], [true, true, true]);
+  });
+}
+
+nhom('Bài 23: tiếp tuyến Ax, MA = 2R, hai đường thẳng kéo dài');
+{
+  const de = 'Bài 23. Cho đường tròn (O;R) và điểm A thuộc đường tròn. Từ A vẽ tia tiếp tuyến Ax với đường tròn. Trên tia Ax, lấy điểm M sao cho MA = 2R. Dựng dây AB vuông góc với MO tại H.\na) Chứng minh MA = MB.\nb) Chứng minh MB là tiếp tuyến của (O).\nc) Từ B vẽ BI ⊥ MA tại I. Qua M dựng đường thẳng vuông góc với đường thẳng HI tại K. Đường thẳng MK cắt đường thẳng AO tại T. Chứng minh tam giác MTO cân.';
+  thu('"MA = 2R" giữ nguyên, không thành "góc M"', () => bang(/MA = 2R/.test(DeY.lenhAI('', DeHinh.norm(de))), true));
+  thu('mọi ý đọc được; hình đúng từng điều kiện; K, T có nét nối tới', () => {
+    const r = DeHinh.plane(de), P = Plane.points(r.script || ''), d = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]);
+    const k = 'kiem MA = 6\nkiem OA = r\nkiem OB = r\nkiem OA vuonggoc AM\nkiem AB vuonggoc MO\nkiem H thang MO\nkiem BI vuonggoc MA\nkiem I thang MA\nkiem MK vuonggoc HI\nkiem K thang HI\nkiem T thang MK\nkiem T thang AO';
+    bang([!!r.y, Plane.loi(r.script + '\n' + k), /thanghang H I K|thanghang H K I|doan HK|doan .*\bHK\b/.test(r.script), /O A T|A O T|thanghang \w \w T/.test(r.script), d('M', 'B') > 1], [true, [], true, true, true]);
+  });
+}
