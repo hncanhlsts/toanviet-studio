@@ -110,11 +110,17 @@ namespace ToanViet
                 "<button id=\"tvTex2Tv\" label=\"LaTeX → ToanViet\" imageMso=\"EquationInsertGallery\" onAction=\"OnTex2Tv\" screentip=\"Chuyển mã LaTeX trong tài liệu sang công thức ToanViet\" supertip=\"Dành cho nội dung dán từ các trợ lí AI: mọi đoạn $...$, $$...$$, \\(...\\), \\[...\\] được thay bằng công thức ToanViet. Hoàn tác bằng Ctrl+Z.\"/>" +
                 "<button id=\"tvTv2Tex\" label=\"ToanViet → LaTeX\" imageMso=\"EquationOptions\" onAction=\"OnTv2Tex\" screentip=\"Chuyển toàn bộ công thức ToanViet thành mã LaTeX\" supertip=\"Thay mọi công thức ToanViet trong tài liệu bằng mã LaTeX đặt giữa hai dấu $. Hoàn tác bằng Ctrl+Z.\"/>" +
                 "</group>";
+            string share = ppt ? "" :
+                "<group id=\"tvShare\" label=\"Chia sẻ cho học sinh\">" +
+                "<button id=\"tvPub\" label=\"Lưu &amp; cập nhật\" size=\"large\" imageMso=\"FileSaveAsPdfOrXps\" onAction=\"OnPub\" screentip=\"Lưu và cập nhật bản PDF\" supertip=\"Lưu tệp Word, xuất PDF (và ảnh từng trang) vào thư mục Drive riêng của tài liệu này.\"/>" +
+                "<button id=\"tvPubDir\" label=\"Đổi thư mục\" size=\"large\" imageMso=\"FileOpen\" onAction=\"OnPubDir\" screentip=\"Chọn lại thư mục chia sẻ\" supertip=\"Chọn lại thư mục Drive và kiểu xuất cho tài liệu đang mở.\"/>" +
+                "<button id=\"tvLink\" label=\"Link chia sẻ\" size=\"large\" imageMso=\"HyperlinkInsert\" onAction=\"OnLink\" screentip=\"Link xem và mã nhúng web\" supertip=\"Sao chép link xem hoặc mã nhúng web của bản PDF đã cập nhật.\"/>" +
+                "</group>";
             return "<customUI xmlns=\"http://schemas.microsoft.com/office/2009/07/customui\"><ribbon><tabs>" +
                 "<tab id=\"tvTab\" label=\"ToanViet\"><group id=\"tvGroup\" label=\"ToanViet Studio\">" +
                 "<button id=\"tvNew\" label=\"Công thức mới\" keytip=\"Q\" size=\"large\" imageMso=\"EquationInsertGallery\" onAction=\"OnNew\" screentip=\"Công thức mới (Ctrl+Alt+Q)\" supertip=\"Mở ToanViet Studio để soạn công thức. Ctrl+Enter chèn và tự đóng, Esc đóng không chèn. Sửa công thức đã có: nhấp đúp vào nó hoặc bấm Ctrl+Alt+E.\"/>" +
                 "<button id=\"tvFull\" label=\"Đồ thị, bảng, hình\" size=\"large\" imageMso=\"ChartInsert\" onAction=\"OnFull\" screentip=\"Đồ thị, bảng biến thiên, miền nghiệm, hình không gian (Ctrl+Alt+G)\" supertip=\"Mở đầy đủ ToanViet Studio để dựng hình rồi chèn vào tài liệu.\"/>" +
-                "</group>" + conv + "</tab></tabs></ribbon><contextMenus>" + menus + "</contextMenus></customUI>";
+                "</group>" + share + conv + "</tab></tabs></ribbon><contextMenus>" + menus + "</contextMenus></customUI>";
         }
 
         private static bool IsOurs(string alt) { return alt != null && alt.StartsWith("TVS1:", StringComparison.Ordinal); }
@@ -147,6 +153,9 @@ namespace ToanViet
         }
 
         public void OnNew(object control) { Launch("new"); }
+        public void OnPub(object control) { Launch("convert", " --op=capnhat"); }
+        public void OnPubDir(object control) { Launch("convert", " --op=capnhatdoi"); }
+        public void OnLink(object control) { Launch("convert", " --op=linkchiase"); }
         public void OnCan(object control) { Launch("convert", " --op=canword"); }
         public void OnMt2Tv(object control) { Launch("convert", " --op=mt2tv"); }
         public void OnTv2Mt(object control) { Launch("convert", " --op=tv2mt"); }

@@ -1,7 +1,7 @@
 {
   "name": "toanviet-studio",
   "productName": "ToanViet Studio",
-  "version": "2.13.0",
+  "version": "2.14.0",
   "description": "Soan cong thuc Toan, do thi, bang bien thien, mien nghiem, hinh khong gian cho Toan pho thong Viet Nam",
   "main": "main.js",
   "scripts": {
@@ -25,7 +25,7 @@
   },
   "build": {
     "appId": "vn.toanviet.studio",
-    "buildNumber": "13",
+    "buildNumber": "14",
     "productName": "ToanViet Studio",
     "files": [
       "main.js",

@@ -12,7 +12,7 @@ if (process.env.TVS_USERDATA) app.setPath('userData', process.env.TVS_USERDATA);
 const shotArg = process.argv.find((a) => a.startsWith('--shot='));
 // Chế độ gọi từ add-in Word/PowerPoint: --office=word|ppt --mode=new|edit|full
 const argVal = (name) => { const a = process.argv.find((t) => t.startsWith(name + '=')); return a ? a.slice(name.length + 1) : ''; };
-const office = /^(word|ppt)$/.test(argVal('--office')) ? { app: argVal('--office'), mode: /^(new|edit|full|convert)$/.test(argVal('--mode')) ? argVal('--mode') : 'new', op: /^(mt2tv|tv2mt|eq2tv|tv2eq|tex2tv|tv2tex|canword)$/.test(argVal('--op')) ? argVal('--op') : '' } : null;
+const office = /^(word|ppt)$/.test(argVal('--office')) ? { app: argVal('--office'), mode: /^(new|edit|full|convert)$/.test(argVal('--mode')) ? argVal('--mode') : 'new', op: /^(mt2tv|tv2mt|eq2tv|tv2eq|tex2tv|tv2tex|canword|capnhat|capnhatdoi|linkchiase)$/.test(argVal('--op')) ? argVal('--op') : '' } : null;
 
 // Nhật ký khởi động (thư mục dữ liệu: %APPDATA%\ToanViet Studio\khoi-dong.log): ghi lúc mở, lúc cửa sổ sẵn sàng và mọi lỗi
 // làm phần mềm thoát — để biết vì sao "bấm trong Word mà không thấy ToanViet mở" trên máy người dùng.
@@ -624,6 +624,89 @@ ipcMain.handle('canPick', async (e, liveOnly) => {
   }
   try { canJob = Object.assign(require('./docx-canlai').scan(fs.readFileSync(file)), { path: file }); } catch (err) { return { error: 'Không đọc được tệp: ' + err.message }; }
   return { name: path.basename(file), count: canJob.jobs.length, list: canJob.list };
+});
+// Lưu & cập nhật: tài liệu Word đang mở → PDF (và ảnh từng trang) vào thư mục chia sẻ riêng của tài liệu đó
+let pubJob = null;
+async function viaJson(act, input) {
+  const file = path.join(app.getPath('temp'), 'toanviet-pub-' + Date.now() + '.json');
+  if (input) fs.writeFileSync(file, JSON.stringify(input), 'utf8');
+  try {
+    const out = await runOffice(input ? { TVS_ACT: act, TVS_JOB: file } : { TVS_ACT: act, TVS_OUT: file });
+    if (!out.startsWith('OK:')) return { error: out === 'ERR:NOAPP' ? 'Chưa mở tài liệu Word nào.' : out.slice(4) };
+    return input ? { n: +out.slice(3) } : JSON.parse(fs.readFileSync(file, 'utf8'));
+  } finally { fs.unlink(file, () => {}); }
+}
+// Link xem tệp: Google Drive cho máy tính ghi mã tệp vào luồng phụ "user.drive.id" của tệp trên ổ Drive, nên không cần
+// đăng nhập Google. Tệp mới phải đợi đồng bộ vài giây mới có mã; ghi đè nội dung thì mã (và link) giữ nguyên.
+async function driveId(file, wait) {
+  for (let t = 0; ; t += 2) {
+    let id = '';
+    try { id = fs.readFileSync(file + ':user.drive.id', 'utf8').trim(); } catch (e) { /* chưa có / không phải ổ Drive */ }
+    if (/^[\w-]{10,}$/.test(id) && !id.startsWith('local')) return id;
+    if (t >= wait) return '';
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+}
+async function showLink(file, head) {
+  const id = await driveId(file, process.env.TVS_PUB_DIR ? 0 : 30);
+  const link = id ? 'https://drive.google.com/file/d/' + id + '/view' : '';
+  const embed = id ? '<iframe src="https://drive.google.com/file/d/' + id + '/preview" width="100%" height="800" allow="autoplay"></iframe>' : '';
+  if (!process.env.TVS_PUB_DIR) {
+    const detail = id ? link + '\n\nNgười khác chỉ xem được khi thư mục đã đặt «Bất kỳ ai có đường liên kết: Người xem». Link giữ nguyên qua các lần cập nhật.' : 'Chưa lấy được link: thư mục không nằm trên Google Drive, hoặc Drive chưa đồng bộ xong (bấm «Link chia sẻ» lại sau ít phút).';
+    for (;;) {
+      const r = await dialog.showMessageBox(win, { type: 'info', title: 'Link chia sẻ', message: head, detail, buttons: id ? ['Sao chép link xem', 'Sao chép mã nhúng web', 'Mở thử', 'Đóng'] : ['Đóng'], defaultId: id ? 0 : 0, cancelId: id ? 3 : 0, noLink: true });
+      if (!id || r.response === 3) break;
+      if (r.response === 2) require('electron').shell.openExternal(link); else clipboard.writeText(r.response === 0 ? link : embed);
+    }
+  }
+  return { link, embed };
+}
+ipcMain.handle('pubLink', async () => {
+  const d = await viaJson('pubinfo');
+  if (d.error) return d;
+  const file = d.folder && d.pdf ? path.join(d.folder, d.pdf) : '';
+  if (!file || !fs.existsSync(file)) return { error: 'Tài liệu này chưa được cập nhật lần nào. Bấm «Lưu & cập nhật» trước.' };
+  return Object.assign({ ok: true, text: file }, await showLink(file, d.pdf));
+});
+// change = true: chọn lại thư mục và kiểu xuất cho tài liệu đang mở
+ipcMain.handle('pubInfo', async (e, change) => {
+  pubJob = null;
+  const d = await viaJson('pubinfo');
+  if (d.error) return d;
+  if (!d.saved) return { error: 'Tài liệu chưa được lưu lần nào. Hãy lưu tệp Word (Ctrl+S) rồi bấm lại.' };
+  const first = change || !d.folder || !fs.existsSync(d.folder);
+  let folder = d.folder, images = d.images;
+  if (first) {
+    folder = process.env.TVS_PUB_DIR || '';
+    if (!folder) {
+      const drive = ['G:\\My Drive', 'H:\\My Drive'].find((p) => fs.existsSync(p));
+      const r = await dialog.showOpenDialog(win, { title: 'Chọn thư mục Drive để chia sẻ «' + d.name + '»', defaultPath: d.folder && fs.existsSync(d.folder) ? d.folder : drive || app.getPath('documents'), properties: ['openDirectory', 'createDirectory'] });
+      if (r.canceled || !r.filePaths[0]) return { canceled: true };
+      folder = r.filePaths[0];
+    }
+    images = process.env.TVS_PUB_IMG || '';
+    if (!images) {
+      const r = await dialog.showMessageBox(win, { type: 'question', title: 'Lưu & cập nhật', message: 'Ngoài PDF, có tạo thêm ảnh từng trang (để đăng mạng xã hội) không?', detail: 'Thư mục: ' + folder + '\nLựa chọn này được nhớ cho riêng tài liệu «' + d.name + '».', buttons: ['PDF và ảnh', 'Chỉ PDF', 'Huỷ'], defaultId: 1, cancelId: 2 });
+      if (r.response === 2) return { canceled: true };
+      images = r.response === 0 ? '1' : '0';
+    }
+  }
+  const pdf = d.name.replace(/\.[^.\\/]+$/, '') + '.pdf', target = path.join(folder, pdf);
+  // tệp PDF cùng tên đã có mà không phải do tài liệu này tạo ra: hỏi trước khi ghi đè
+  if (fs.existsSync(target) && (first ? !(d.pdf === pdf && d.folder === folder) : d.pdf !== pdf) && !process.env.TVS_PUB_DIR) {
+    const r = await dialog.showMessageBox(win, { type: 'warning', title: 'Lưu & cập nhật', message: 'Thư mục đã có sẵn tệp «' + pdf + '». Ghi đè?', detail: target, buttons: ['Ghi đè', 'Huỷ'], defaultId: 1, cancelId: 1 });
+    if (r.response !== 0) return { canceled: true };
+  }
+  pubJob = { full: d.full, name: d.name, folder, images, pdf };
+  return { name: d.name, misaligned: d.misaligned };
+});
+ipcMain.handle('pubRun', async () => {
+  const j = pubJob; pubJob = null;
+  if (!j) return { error: 'Chưa chọn tài liệu' };
+  const r = await viaJson('publish', j);
+  if (r.error) return r;
+  const text = 'Đã cập nhật «' + j.pdf + '»' + (r.n ? ' và ' + r.n + ' ảnh trang' : '') + ' vào:\n' + j.folder;
+  return Object.assign({ ok: true, text }, await showLink(path.join(j.folder, j.pdf), text));
 });
 // các hàng có nét của ảnh PNG: hàng đầu, hàng cuối, chiều cao (điểm ảnh)
 function inkRows(png) {

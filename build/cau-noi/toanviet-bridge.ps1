@@ -243,6 +243,62 @@ try {
       }
     } finally { $a.ScreenUpdating = $true; try { if ($ur) { $ur.EndCustomRecord() } } catch {} }
     "OK:$n"
+  } elseif ($act -eq 'pubinfo') {
+    # Lưu & cập nhật: tài liệu đang mở và lựa chọn (thư mục chia sẻ, có tạo ảnh) đã ghi trong chính tài liệu đó
+    $a = WordApp
+    if (-not $a -or $a.Documents.Count -eq 0) { 'ERR:NOAPP'; return }
+    $doc = $a.ActiveDocument
+    $v = @{}; foreach ($k in 'TVS_ThuMuc', 'TVS_Anh', 'TVS_PDF') { try { $v[$k] = "$($doc.Variables.Item($k).Value)" } catch { $v[$k] = '' } }
+    $lech = $false
+    foreach ($s in $doc.InlineShapes) { try { if ("$($s.AlternativeText)".StartsWith('TVS1:') -and $s.Range.Font.Subscript -ne 0) { $lech = $true; break } } catch {} }
+    $o = @{ name = "$($doc.Name)"; full = "$($doc.FullName)"; saved = [bool]"$($doc.Path)"; folder = $v.TVS_ThuMuc; images = $v.TVS_Anh; pdf = $v.TVS_PDF; misaligned = $lech }
+    [IO.File]::WriteAllText($env:TVS_OUT, ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+    'OK:1'
+  } elseif ($act -eq 'publish') {
+    # ghi lựa chọn vào tài liệu, lưu, xuất PDF đúng như Word hiển thị, ghi đè vào thư mục chia sẻ, (tuỳ chọn) mỗi trang một ảnh PNG
+    $a = WordApp
+    if (-not $a) { 'ERR:NOAPP'; return }
+    $job = [IO.File]::ReadAllText($env:TVS_JOB, [Text.Encoding]::UTF8) | ConvertFrom-Json
+    $doc = $null; foreach ($d in $a.Documents) { if ("$($d.FullName)" -ceq "$($job.full)") { $doc = $d } }
+    if (-not $doc) { 'ERR:Tài liệu đã bị đóng trước khi kịp cập nhật.'; return }
+    foreach ($p in @(@('TVS_ThuMuc', "$($job.folder)"), @('TVS_Anh', "$($job.images)"), @('TVS_PDF', "$($job.pdf)"))) {
+      try { $doc.Variables.Item($p[0]).Value = $p[1] } catch { try { [void]$doc.Variables.Add($p[0], $p[1]) } catch {} }
+    }
+    try { $doc.Saved = $false; $doc.Save() } catch { 'ERR:Không lưu được tệp Word (tệp chỉ đọc?): ' + $_.Exception.Message; return }
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('toanviet-' + [Guid]::NewGuid().ToString('N') + '.pdf')
+    $doc.ExportAsFixedFormat($tmp, 17)
+    $pdf = Join-Path "$($job.folder)" "$($job.pdf)"
+    # ghi đè nội dung tệp cũ (không xoá rồi tạo lại) để Google Drive giữ nguyên đường liên kết của tệp
+    try { [IO.File]::WriteAllBytes($pdf, [IO.File]::ReadAllBytes($tmp)) } catch { 'ERR:Không ghi được ' + $pdf + ' (tệp đang mở ở chương trình khác?)'; return }
+    Remove-Item -LiteralPath $tmp -ErrorAction SilentlyContinue
+    $n = 0
+    if ("$($job.images)" -eq '1') {
+      try {
+        Add-Type -AssemblyName System.Runtime.WindowsRuntime
+        [void][Windows.Storage.StorageFile, Windows.Storage, ContentType = WindowsRuntime]
+        [void][Windows.Data.Pdf.PdfDocument, Windows.Data.Pdf, ContentType = WindowsRuntime]
+        [void][Windows.Storage.Streams.InMemoryRandomAccessStream, Windows.Storage.Streams, ContentType = WindowsRuntime]
+        $ms = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 }
+        $mOp = $ms | Where-Object { $_.GetParameters()[0].ParameterType.Name -like 'IAsyncOperation?1' } | Select-Object -First 1
+        $mAc = $ms | Where-Object { $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncAction' } | Select-Object -First 1
+        function Cho($op, $t) { $k = $mOp.MakeGenericMethod($t).Invoke($null, @($op)); $k.Wait(); $k.Result }
+        $f = Cho ([Windows.Storage.StorageFile]::GetFileFromPathAsync($pdf)) ([Windows.Storage.StorageFile])
+        $pd = Cho ([Windows.Data.Pdf.PdfDocument]::LoadFromFileAsync($f)) ([Windows.Data.Pdf.PdfDocument])
+        $dir = Join-Path "$($job.folder)" ([IO.Path]::GetFileNameWithoutExtension("$($job.pdf)") + ' (ảnh)')
+        [void][IO.Directory]::CreateDirectory($dir)
+        for ($i = 0; $i -lt $pd.PageCount; $i++) {
+          $page = $pd.GetPage($i); $st = New-Object Windows.Storage.Streams.InMemoryRandomAccessStream
+          $opt = New-Object Windows.Data.Pdf.PdfPageRenderOptions; $opt.DestinationWidth = 1600
+          $mAc.Invoke($null, @($page.RenderToStreamAsync($st, $opt))).Wait()
+          $in = [System.IO.WindowsRuntimeStreamExtensions]::AsStreamForRead($st.GetInputStreamAt(0))
+          $out = [IO.File]::Create((Join-Path $dir ('trang-{0:d2}.png' -f ($i + 1))))
+          $in.CopyTo($out); $out.Close(); $in.Close(); $st.Dispose(); $page.Dispose(); $n++
+        }
+        # bản mới ít trang hơn: bỏ ảnh trang thừa do chính lệnh này tạo trước đó
+        Get-ChildItem -LiteralPath $dir -Filter 'trang-*.png' | Where-Object { $_.Name -match '^trang-(\d+)\.png$' -and [int]$Matches[1] -gt $n } | Remove-Item
+      } catch { "ERR:Đã cập nhật PDF, nhưng không tạo được ảnh: $($_.Exception.Message)"; return }
+    }
+    "OK:$n"
   } elseif ($act -eq 'buildexam') {
     # dựng đề kiểm tra thành một tài liệu Word mới: chữ thường + công thức Equation, hình chèn sau theo chỗ đánh dấu
     $a = $null; try { $a = WordApp } catch {}

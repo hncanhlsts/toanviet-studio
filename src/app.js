@@ -1829,6 +1829,9 @@
     lib: () => openLib(),
     exam: () => openExam(),
     canword: () => canLaiWord(),
+    capnhat: () => capNhat(),
+    capnhatdoi: () => capNhat(true),
+    linkchiase: () => linkChiaSe(),
     baigiai: () => openBaiGiai(),
     chuyende: () => openBaiGiai('de'),
     'mo-md': () => openBaiGiai('md'),
@@ -2187,7 +2190,41 @@
   }
   window.__canWord = () => canLaiWord(); // kiểm thử
 
+  // Lưu & cập nhật: Word → PDF (và ảnh) trong thư mục chia sẻ riêng của tài liệu; công thức lệch thì căn lại trước
+  let dangPub = false;
+  async function capNhat(change) {
+    if (!api || !api.pubInfo || dangPub) return null;
+    dangPub = true;
+    try {
+      const info = await api.pubInfo(!!change);
+      if (info.canceled) return null;
+      if (info.error) { msg(info.error, true); return info; }
+      if (info.misaligned) await canLaiWord(true);
+      msg('Đang xuất PDF «' + info.name + '»…');
+      const r = await api.pubRun();
+      if (r.ok) msg(r.text); else msg(r.error, true);
+      return r;
+    } finally { dangPub = false; }
+  }
+  window.__capNhat = (c) => capNhat(c); // kiểm thử
+  async function linkChiaSe() {
+    if (!api || !api.pubLink) return null;
+    const r = await api.pubLink();
+    if (r.ok) msg(r.link ? 'Link xem: ' + r.link : 'Chưa lấy được link của ' + r.text, !r.link); else msg(r.error, true);
+    return r;
+  }
+
   async function runConvert() {
+    if (OFFICE.op === 'capnhat' || OFFICE.op === 'capnhatdoi') {
+      const r = await capNhat(OFFICE.op === 'capnhatdoi');
+      if (r && r.error) await api.info(r.error);
+      return api.quit();
+    }
+    if (OFFICE.op === 'linkchiase') {
+      const r = await linkChiaSe();
+      if (r && r.error) await api.info(r.error);
+      return api.quit();
+    }
     if (OFFICE.op === 'canword') { // nút "Căn công thức" trên thẻ ToanViet trong Word
       const r = await canLaiWord(true);
       if (r) await api.info(r.text || r.error);
