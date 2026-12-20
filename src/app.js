@@ -1160,7 +1160,7 @@
     props.innerHTML = '';
     if (many()) return multiProps();
     if (!o) {
-      props.innerHTML = `<div class="help"><b>Bắt đầu nhanh</b><br>• Chọn <b>môn</b> (Toán, Vật lí, Hoá học, Sinh học, Tiểu học) và <b>giao diện cơ bản</b> ở góc dưới bên phải: thanh công cụ chỉ còn các nút cần dùng.<br>• Bấm <b>Công thức</b> (Ctrl+M) để soạn công thức, nhấp đúp để sửa.<br>• <b>Gõ chữ</b>: nhấp đúp vào chỗ trống bất kỳ trên trang (hoặc bấm <b>Văn bản</b> rồi nhấp vào trang) và gõ tiếng Việt ngay tại đó; <b>Ctrl+M</b> khi đang gõ để chèn công thức tại con trỏ.<br>• <b>Sửa lại công thức</b>: nhấp đúp vào công thức (kể cả công thức nằm trong dòng chữ), hoặc chọn rồi nhấn Enter/F2.<br>• <b>Đồ thị</b>, <b>Biến thiên</b>, <b>Xét dấu</b>, <b>Miền nghiệm</b>: nhập biểu thức ở khung này, hình tự cập nhật.<br>• <b>Hình không gian</b>: chọn loại hình rồi bấm <b>Chèn hình</b>; nét khuất tự vẽ đứt.<br>• Kéo để di chuyển, kéo ô vuông ở góc để co giãn.<br>• <b>Ctrl+C</b> rồi dán vào Word/PowerPoint dưới dạng ảnh nét cao.<br><br><b>Cú pháp biểu thức</b><br><code>x^3-3x+1</code>, <code>(2x+1)/(x-1)</code>, <code>sqrt(x)</code>, <code>|x|</code>, <code>sin x</code>, <code>ln(x)</code>, <code>log(x)</code>, <code>e^x</code>, <code>2^x</code>, <code>pi</code></div>`;
+      props.innerHTML = '';
       return;
     }
     const add = (el) => { props.appendChild(el); return el; };
@@ -1197,7 +1197,7 @@
     const quickEd = (dim) => {
       const sel = ptSel(o), N = sel.length, Q = (t) => t, PLS = dim === 3 ? plSel(o) : [], NP = PLS.length;
       h4('Dựng nhanh');
-      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp vào các chấm tròn trên hình để chọn (nhấp lại để bỏ): <b>1</b> điểm, <b>2</b> điểm = đoạn thẳng, <b>3</b> điểm = góc / tam giác (đỉnh góc ở giữa), <b>4</b> điểm = tứ giác. Đường kẻ được sẽ hiện ngay bên dưới. Chấm xanh dương: kéo để đổi toạ độ; chấm xanh lá: kéo để đổi thông số (a, h, góc…); chấm rỗng: điểm dựng từ điểm khác. Giữ <b>Alt</b> khi kéo: thả hẳn điểm khỏi ràng buộc.');
+      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp các chấm tròn trên hình để chọn điểm');
       const td = mk('label'); td.style.cssText = 'display:flex;gap:6px;align-items:center;margin:2px 0 6px;font-size:12px';
       td.title = 'Đỉnh đi theo chuột, không giữ dạng hình thang, tam giác đều… của mẫu. Điểm dựng (trung điểm, giao điểm) vẫn bám theo.';
       td.innerHTML = '<input type="checkbox" id="keotudo"' + (o.tudo ? ' checked' : '') + '> <b>Kéo tự do các đỉnh</b> (tứ giác bất kỳ…)';
