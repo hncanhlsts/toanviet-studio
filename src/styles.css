@@ -454,7 +454,12 @@ body.capturing dialog::backdrop { display: none !important; background: transpar
 .obj.sh-conn.sel > .handle { display: none; } /* đoạn / mũi tên: kéo nút đầu mút thay cho ô co giãn */
 /* môn Vật lí / Hoá học / Sinh học (app.js: setMon): chỉ hiện nhóm nút của môn đó */
 body.mon-khtn .r-hinh { display: none !important; }
-body.mon-hoa .g-dai, body.mon-sinh .g-dai { display: none !important; }
+body.mon-hoa .g-dai, body.mon-sinh .g-dai, body.mon-tin .g-dai { display: none !important; }
+/* ký hiệu SGK là của Lí, Hoá, Sinh, Tin: môn Toán và Tiểu học không hiện */
+body:not(.mon-khtn) .r-kyhieu { display: none !important; }
+/* nút chỉ hợp với một số môn */
+body.mon-tin #ribbon [data-cmd="maytinh"], body.tieuhoc #ribbon [data-cmd="maytinh"], body.tieuhoc #ribbon [data-cmd="exam"] { display: none !important; }
+body.mon-sinh #ribbon [data-cmd="ins-sb-dinhly"], body.mon-tin #ribbon [data-cmd="ins-sb-dinhly"] { display: none !important; }
 body.mon-li .g-dai button:not([data-cmd="ins-graph"]) { display: none !important; }
 /* giao diện cơ bản (app.js: setCoBan): ẩn các nút ít dùng */
 body.coban #ribbon .nc { display: none !important; }

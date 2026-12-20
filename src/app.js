@@ -1764,12 +1764,23 @@
       $('#khLbl').textContent = tin ? 'Mẫu' : M.kyhieu ? M.ten : 'Thống kê';
       $('#gMonLbl').textContent = M.kyhieu ? 'Sơ đồ, đối tượng ' + M.ten : 'Thống kê – xác suất';
     }
-    const lb = $('#gHinhLbl'); if (lb) lb.textContent = M.kyhieu ? 'Ký hiệu ' + M.ten : 'Hình học và ký hiệu Lí – Hoá – Sinh';
+    const lb = $('#gHinhLbl'); if (lb) { lb.textContent = M.kyhieu ? 'Ký hiệu ' + M.ten : 'Hình học'; lb.closest('.grp').dataset.ten = lb.textContent; }
+    locSoanBai(m);
     fitRibbon(); // danh sách mới làm đổi bề rộng các nhóm: thu gọn lại thanh công cụ
     const ld = document.querySelector('.g-dai > span'); if (ld) { ld.textContent = m === 'li' ? 'Đồ thị' : 'Đại số & Giải tích'; ld.dataset.ngan = m === 'li' ? 'Đồ thị' : 'Đại số'; }
     const b = $('#modeBadge'); if (b && b.value !== m) b.value = m;
     try { localStorage.setItem('tvs-mon', m); localStorage.removeItem('tvs-tieuhoc'); } catch (e) { /* bỏ qua */ }
     if (!quiet) msg(M.loi);
+  }
+  // danh sách Thẻ đề mục theo môn: hình, bảng toán học chỉ có ở môn Toán; môn Tin giữ đồ thị đỉnh – cạnh; thẻ soạn bài dùng chung
+  let sbNhom = null;
+  function locSoanBai(m) {
+    const s = $('#sbKind');
+    if (!s || !sbNhom) return;
+    const cu = s.value;
+    s.replaceChildren(...sbNhom.filter((og) => !og.dataset.mon || og.dataset.mon === m));
+    s.value = cu;
+    if (!s.value && s.options.length) s.selectedIndex = 0;
   }
   // ô Mẫu của Tin học: các mẫu thuộc chủ đề đang chọn ở ô Chủ đề
   function dienMauTin() {
@@ -2068,7 +2079,7 @@
     ];
     const tenKhac = { 'x:ins-gtkl': 'Bảng GT – KL (dán đề, tự tách)', 'x:ins-dathuc': 'Đa thức theo cột (cộng, trừ, nhân, chia)' };
     theo.forEach(([nhom, ds]) => {
-      const og = document.createElement('optgroup'); og.label = nhom;
+      const og = document.createElement('optgroup'); og.label = nhom; og.dataset.mon = 'toan';
       ds.forEach((v) => { const op = document.createElement('option'); op.value = v; op.textContent = tenKhac[v] || HinhSGK.KINDS[v.slice(2)].ten; og.appendChild(op); });
       sbk.appendChild(og);
     });
@@ -2083,6 +2094,10 @@
       }
       sbk.appendChild(og);
     });
+    const tin = document.createElement('optgroup'); tin.label = 'Đồ thị'; tin.dataset.mon = 'tin';
+    const op = document.createElement('option'); op.value = 'h:dothiG'; op.textContent = HinhSGK.KINDS.dothiG.ten; tin.appendChild(op);
+    sbNhom = [...sbk.children, tin];
+    locSoanBai(monHien);
   }
 
   // ---------- Chụp ảnh (gọi từ tiến trình chính) ----------

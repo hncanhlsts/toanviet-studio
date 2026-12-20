@@ -423,6 +423,23 @@
     }
   });
 
+  await step('Thanh công cụ theo môn', async () => {
+    const mon = document.getElementById('modeBadge');
+    const hien = (sel) => { const e = document.querySelector('#ribbon ' + sel); return !!e && e.getClientRects().length > 0; };
+    const ds = () => [...document.querySelectorAll('#sbKind option')].map((o) => o.value);
+    const chon = async (v) => { mon.value = v; mon.dispatchEvent(new Event('change', { bubbles: true })); await w(350); };
+    await chon('toan');
+    ok('Toán: không có ô ký hiệu Lí – Hoá – Sinh – Tin', !hien('#symKind') && hien('#solidKind') && ds().includes('h:gauss'));
+    await chon('tin');
+    ok('Tin: ký hiệu Tin, không có đại số, máy tính, hình toán', hien('#symKind') && !hien('.g-dai') && !hien('[data-cmd="maytinh"]') && !hien('#solidKind') && ds().includes('h:dothiG') && !ds().includes('h:gauss'));
+    await chon('li');
+    ok('Lí: không có hình, bảng toán trong Thẻ đề mục', !ds().some((v) => /^[hx]:/.test(v)) && ds().includes('khainiem'));
+    await chon('tieuhoc');
+    ok('Tiểu học: không có soạn đề THPT, máy tính, ký hiệu, hình THCS – THPT', !hien('[data-cmd="exam"]') && !hien('[data-cmd="maytinh"]') && !hien('#symKind') && !ds().some((v) => /^[hx]:/.test(v)));
+    await chon('toan');
+    ok('trở lại Toán: đủ công cụ', hien('.g-dai') && hien('[data-cmd="maytinh"]') && ds().includes('h:gauss'));
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {
