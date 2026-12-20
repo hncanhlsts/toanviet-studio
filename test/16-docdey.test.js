@@ -28,3 +28,16 @@ nhom('Đọc đề từng ý → hình đã kiểm');
     dung(!d.dat && d.y.some((x) => x.ketQua === 'chua'), JSON.stringify(d.y));
   });
 }
+{
+  const doc = (de) => DeY.doc(DeHinh.norm(de));
+  thu('lớp 7, 8, 9: tia đối, hình bình hành, tam giác nội tiếp, chữ toán nghiêng chép từ PDF', () => {
+    const sai = [
+      'Cho tam giác ABC, M là trung điểm của BC. Trên tia đối của tia MA lấy điểm D sao cho MD = MA. Chứng minh AB = CD.',
+      'Cho tam giác ABC cân tại A, kẻ AH vuông góc với BC tại H.',
+      'Cho hình bình hành ABCD. Gọi O là giao điểm của AC và BD.',
+      'Cho tam giác ABC nhọn nội tiếp đường tròn (O), các đường cao AD, BE, CF cắt nhau tại H. Kẻ đường kính AK.',
+      'Cho tam giác 𝐴𝐵𝐶 vuông tại 𝐴, đường cao 𝐴𝐻.',
+    ].filter((de) => !doc(de).dat);
+    bang(sai.join(' || '), '');
+  });
+}

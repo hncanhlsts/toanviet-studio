@@ -11,13 +11,34 @@
   // đường thẳng có tên (m, n, p): kéo dài hai phía, ghi tên ở đầu
   const duongTen = (s, A, B, ten) => { const a = phu(s, 'chia(' + A + ', ' + B + ', -0.25)', false), b = phu(s, 'chia(' + A + ', ' + B + ', 1.25)', false); s.ve('doan ' + a + ' ' + b); s.ve('nhan ' + a + ' = '); s.ve('nhan ' + b + ' = ' + ten); };
 
+  const trungDiem = (s, M, a, b) => { s.dung(M, M + ' = trungdiem(' + a + ', ' + b + ')'); s.ve('bang ' + a + M + ' ' + M + b); s.ve('diem ' + M); s.kiem(a + M + ' = ' + M + b); s.kiem(M + ' tren ' + a + b); };
+  const giaoDiem = (s, I, a, b, c, d) => { s.dung(I, I + ' = giao(' + a + ', ' + b + ', ' + c + ', ' + d + ')'); [[a, b], [c, d]].forEach(([u, v]) => { s.ve('noi ' + u + v + I); s.kiem(I + ' thang ' + u + v); }); };
+  const phanGiac = (s, V, a, b, D) => { s.dung(D, D + ' = phangiac(' + V + ', ' + a + ', ' + b + ')'); s.ve('doan ' + V + D); s.ve('goc ' + a + V + D + ' x1'); s.ve('goc ' + D + V + b + ' x1'); s.kiem(D + ' tren ' + a + b); s.pg.push([V, a, b, D]); };
+
   // [mẫu, việc dựng]; việc dựng trả false khi không áp dụng được (thiếu điểm) → ý đó là "chưa hiểu"
   const LUAT = [
-    [re('cho (?:tam giác )X(' + P1 + ')(' + P1 + ') vuông tại X'), (s, [A, B, C, v]) => {
-      const [b, c] = [A, B, C].filter((x) => x !== v);
-      if (b === undefined || c === undefined) return false;
-      s.tamGiac = [A, B, C]; s.dung(b, b + ' = (0, 0)'); s.dung(c, c + ' = (6.5, 0)'); s.dung(v, v + ' = (4.16, 3.12)');
-      s.ve('dagiac ' + A + B + C); s.ve('vuong ' + b + v + c); s.kiem(v + b + ' vuonggoc ' + v + c);
+    // tam giác (nhọn, cân, đều, vuông, vuông cân; AB < AC, AB > AC, AB = AC): đỉnh đặc biệt ở trên, hai đỉnh kia là đáy
+    [re('cho (?:tam giác )(' + P1 + ')(' + P1 + ')(' + P1 + ')( nhọn| đều)?(?: (vuông cân|vuông|cân) (?:tại|ở) X)?( nhọn| đều)?(?: (?:có |với )?(?:\\( )?XY ([<>=]) XY(?: \\))?)?'), (s, [A, B, C, k1, kieu, v0, k2, a, b, dau, c, d]) => {
+      if (s.tamGiac) return false;
+      const ten = [A, B, C], deu = /đều/.test((k1 || '') + (k2 || ''));
+      let v = v0 || A;
+      if (dau === '=' && !v0) { v = [a, b].find((x) => x === c || x === d); if (!v) return false; }
+      if (!ten.includes(v)) return false;
+      const [p, q] = ten.filter((x) => x !== v);
+      // AB < AC: đỉnh trên lệch về phía đầu mút của cạnh ngắn hơn
+      let lech = false;
+      if (dau && dau !== '=') {
+        if (![a, b].includes(v) || ![c, d].includes(v)) return false;
+        const ngan = dau === '<' ? (a === v ? b : a) : (c === v ? d : c);
+        lech = ngan !== p;
+      }
+      const can = (kieu && /cân/.test(kieu)) || dau === '=', vuong = kieu && /vuông/.test(kieu);
+      const dinh = deu ? '(3, 5.196)' : vuong ? (can ? '(3, 3)' : lech ? '(3.84, 2.88)' : '(2.16, 2.88)') : can ? '(3, 4.4)' : lech ? '(3.8, 4)' : '(2.2, 4)';
+      s.tamGiac = ten; s.dung(p, p + ' = (0, 0)'); s.dung(q, q + ' = (6, 0)'); s.dung(v, v + ' = ' + dinh);
+      s.ve('dagiac ' + ten.join(''));
+      if (vuong) { s.ve('vuong ' + p + v + q); s.kiem(v + p + ' vuonggoc ' + v + q); }
+      if (can || deu) { s.ve('bang ' + v + p + ' ' + v + q); s.kiem(v + p + ' = ' + v + q); }
+      if (deu) s.kiem(v + p + ' = ' + p + q);
     }],
     [re('đường cao XY'), (s, [A, H]) => { const bc = (s.tamGiac || []).filter((x) => x !== A); if (bc.length !== 2 || s.co(H)) return false; s.dung(H, H + ' = chan(' + A + ', ' + bc.join(', ') + ')'); s.ve('doan ' + A + H); s.ve('vuong ' + A + H + bc[1]); s.kiem(H + ' tren ' + bc.join('')); s.kiem(A + H + ' vuonggoc ' + bc.join('')); }],
     [re('(?:gọi )?X , X (?:lần lượt )?là (?:các )?hình chiếu (?:vuông góc )?của X (?:trên|lên|xuống) XY , XY'), (s, [M, N, H, a, b, c, d]) => {
@@ -74,11 +95,11 @@
       if (!s.tron || s.co(M)) return false;
       // MA < MB: M lệch về phía A
       let goc = 122;
-      if (a) { if (a !== M || c !== M || !s.kinh.includes(b) || !s.kinh.includes(d)) return false; goc = b === s.kinh[0] ? 122 : 58; }
-      s.dung(M, M + ' = tron(O, r, ' + goc + ')'); s.kiem('O' + M + ' = O' + s.kinh[0]);
+      if (a) { if (a !== M || c !== M || !s.kinh || !s.kinh.includes(b) || !s.kinh.includes(d)) return false; goc = b === s.kinh[0] ? 122 : 58; }
+      s.dung(M, M + ' = tron(O, r, ' + goc + ')'); if (s.kinh) s.kiem('O' + M + ' = O' + s.kinh[0]);
       if (a) s.nho.push([M + b, M + d]);
     }],
-    [re('(?:dây |đường thẳng )?XY cắt (?:dây |đường thẳng |đoạn (?:thẳng )?)?XY tại X'), (s, [a, b, c, d, I]) => {
+    [re('(?:dây |đường thẳng |tia )?XY cắt (?:dây |đường thẳng |đoạn (?:thẳng )?|tia |cạnh )?XY (?:tại|ở) X'), (s, [a, b, c, d, I]) => {
       if (![a, b, c, d].every((x) => s.co(x)) || s.co(I)) return false;
       s.dung(I, I + ' = giao(' + a + ', ' + b + ', ' + c + ', ' + d + ')');
       [[a, b], [c, d]].forEach(([u, v]) => { s.ve('noi ' + u + v + I); s.kiem(I + ' thang ' + u + v); });
@@ -117,6 +138,209 @@
       });
       s.ve('doan ' + C + D); s.ve('doan O' + M); s.ve('vuong O' + M + C); s.ve('vuong ' + C + 'O' + D); s.kiem(M + ' tren ' + C + D); s.kiem('O' + M + ' vuonggoc ' + C + D);
     }],
+    // ===== lớp 9: nội tiếp, đường cao, đường kính, tiếp tuyến =====
+    [re('(?:\\( XY [<>] XY \\) )?(?:, )?(?:không cân )?(?:, )?(?:\\( XY [<>] XY \\) )?nội tiếp (?:trong )?(?:đường tròn )?(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: \\( XY [<>] XY \\))?'), (s) => {
+      const t = s.tamGiac;
+      if (!t || s.tron || s.co('O')) return false;
+      s.tron = true;
+      s.dung('O', 'O = tamngoai(' + t.join(', ') + ')');
+      const P = s.diem(); s.dung('r', 'r = ' + Math.round(Math.hypot(P[t[0]][0] - P.O[0], P[t[0]][1] - P.O[1]) * 10000) / 10000);
+      s.ve('duongtron O ' + t[0]); s.ve('diem O'); s.kiem('O' + t[0] + ' = O' + t[1]); s.kiem('O' + t[0] + ' = O' + t[2]);
+    }],
+    [re('(?:có )?(?:kẻ |vẽ )?(?:các |hai |ba )?đường cao XY (?:,|và) XY(?: (?:,|và) XY)?(?: (?:của tam giác(?: [A-Z]{3})? )?(?:cắt nhau|đồng quy) (?:tại|ở) X)?'), (s, [A, D, B, E, C, F, H]) => {
+      const t = s.tamGiac;
+      if (!t) return false;
+      for (const [u, x] of [[A, D], [B, E], [C, F]]) {
+        if (!u) continue;
+        const canh = t.filter((y) => y !== u);
+        if (canh.length !== 2 || s.co(x)) return false;
+        s.dung(x, x + ' = chan(' + u + ', ' + canh.join(', ') + ')'); s.ve('doan ' + u + x); s.ve('noi ' + canh.join('') + x); s.ve('vuong ' + u + x + canh[1]); s.kiem(u + x + ' vuonggoc ' + canh.join('')); s.kiem(x + ' thang ' + canh.join(''));
+      }
+      if (H) { if (s.co(H)) return false; giaoDiem(s, H, A, D, B, E); }
+    }],
+    [re('(?:và )?(?:kẻ |vẽ )?đường kính XY(?: của (?:đường tròn )?(?:\\( O \\)|\\( O ; R \\)|O))?'), (s, [A, D]) => {
+      if (!s.tron || !s.co(A) || s.co(D)) return false;
+      s.dung(D, D + ' = doixung(' + A + ', O)'); s.ve('doan ' + A + D); s.kiem('O' + D + ' = O' + A); s.kiem('O thang ' + A + D);
+    }],
+    [re('cho (?:đường tròn )(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: ,)? (?:và )?(?:một )?(?:điểm )?X (?:nằm |ở )?(?:bên )?ngoài (?:đường tròn)?(?: \\( O \\))?'), (s, [A]) => {
+      if (s.tron || s.tamGiac) return false;
+      s.tron = true;
+      s.dung('r', 'r = 3'); s.dung('O', 'O = (0, 0)'); s.dung(A, A + ' = (6.2, 0)'); s.ve('duongtron O r'); s.ve('diem O'); s.ve('diem ' + A); s.ngoai = A;
+    }],
+    [re('(?:từ X )?(?:kẻ |vẽ )?(?:hai |các )?tiếp tuyến XY (?:,|và) XY(?: (?:với|đến|của|tới) (?:đường tròn )?(?:\\( O(?: ; R)? \\)|O))?(?: \\( X (?:,|và) X là (?:hai |các )?tiếp điểm \\))?'), (s, [tu, A, B, A2, C]) => {
+      if (!s.ngoai || A !== s.ngoai || A2 !== A || (tu && tu !== A) || s.co(B) || s.co(C)) return false;
+      const g = Math.round(Math.acos(3 / 6.2) * 1800 / Math.PI) / 10;
+      for (const [X, goc] of [[B, g], [C, -g]]) { s.dung(X, X + ' = tron(O, r, ' + goc + ')'); s.ve('doan ' + A + X); s.ve('doan O' + X); s.ve('vuong ' + A + X + 'O'); s.kiem(A + X + ' vuonggoc O' + X); }
+      s.ve('doan O' + A); s.kiem(A + B + ' = ' + A + C);
+    }],
+    // ===== lớp 8: tứ giác, đối xứng =====
+    [re('cho (?:một )?(?:tứ giác )?hình (vuông|chữ nhật|bình hành|thoi|thang cân|thang vuông|thang) (' + P1 + ')(' + P1 + ')(' + P1 + ')(' + P1 + ')(?: (?:có )?cạnh (?:bằng )?a)?(?: \\( XY (?:∥|//) XY \\))?(?: (?:có )?(?:hai đáy (?:là )?XY (?:,|và) XY|XY (?:∥|//) XY))?(?: vuông tại X (?:,|và) X)?'), (s, a) => {
+      const [loai, A, B, C, D] = a;
+      if (s.tuGiac || s.tamGiac) return false;
+      const toa = { 'vuông': [[0, 5], [5, 5], [5, 0], [0, 0]], 'chữ nhật': [[0, 3.8], [6.4, 3.8], [6.4, 0], [0, 0]], 'bình hành': [[1.8, 3.6], [7.8, 3.6], [6, 0], [0, 0]], 'thoi': [[2.4, 3.2], [6.4, 3.2], [4, 0], [0, 0]], 'thang': [[1.4, 3.4], [4.8, 3.4], [7, 0], [0, 0]], 'thang cân': [[1.5, 3.4], [5.5, 3.4], [7, 0], [0, 0]], 'thang vuông': [[0, 3.4], [4, 3.4], [6.5, 0], [0, 0]] }[loai.toLowerCase()];
+      s.tuGiac = [A, B, C, D];
+      [A, B, C, D].forEach((x, i) => s.dung(x, x + ' = (' + toa[i].join(', ') + ')'));
+      s.ve('dagiac ' + A + B + C + D);
+      s.kiem(A + B + ' ssong ' + C + D);
+      if (!/^thang/i.test(loai)) s.kiem(A + D + ' ssong ' + B + C);
+      if (/^(?:vuông|chữ nhật)$/i.test(loai)) { s.ve('vuong ' + D + A + B); s.kiem(A + B + ' vuonggoc ' + A + D); }
+      if (/^(?:vuông|thoi)$/i.test(loai)) { s.ve('bang ' + A + B + ' ' + B + C + ' ' + C + D + ' ' + D + A); s.kiem(A + B + ' = ' + B + C); }
+      if (/cân/.test(loai)) s.kiem(A + D + ' = ' + B + C);
+      if (/thang vuông/.test(loai)) { s.ve('vuong ' + D + A + B); s.ve('vuong ' + A + D + C); }
+    }],
+    [re('(?:có )?(?:hai đường chéo )?XY (?:và|,) XY cắt nhau (?:tại|ở) X'), (s, [a, b, c, d, O]) => { if (![a, b, c, d].every((x) => s.co(x)) || s.co(O)) return false; giaoDiem(s, O, a, b, c, d); }],
+    [re('(?:có )?XY cắt XY (?:tại|ở) X'), (s, [a, b, c, d, O]) => { if (![a, b, c, d].every((x) => s.co(x)) || s.co(O)) return false; giaoDiem(s, O, a, b, c, d); }],
+    [re('(?:gọi )?X là giao điểm (?:của )?(?:hai )?(?:đường chéo |đường thẳng )?XY (?:và|,) (?:đường thẳng )?XY'), (s, [O, a, b, c, d]) => { if (![a, b, c, d].every((x) => s.co(x)) || s.co(O)) return false; giaoDiem(s, O, a, b, c, d); }],
+    [re('(?:hai đường chéo (?:của (?:hình [a-zà-ỹ ]+ )?)?cắt nhau (?:tại|ở) X)'), (s, [O]) => { const q = s.tuGiac; if (!q || s.co(O)) return false; giaoDiem(s, O, q[0], q[2], q[1], q[3]); }],
+    [re('\\( X khác X(?: (?:,|và) X)? \\)'), () => {}],
+    [re('(?:và )?(?:gọi |vẽ |lấy )?(?:điểm )?X (?:là (?:điểm )?)?đối xứng (?:với |của )?(?:điểm )?X qua (?:điểm )?X(?![A-Z])'), (s, [D, A, M]) => {
+      if (!s.co(A) || !s.co(M) || s.co(D)) return false;
+      s.dung(D, D + ' = doixung(' + A + ', ' + M + ')'); s.ve('doan ' + A + D); s.ve('bang ' + A + M + ' ' + M + D); s.kiem(A + M + ' = ' + M + D); s.kiem(M + ' tren ' + A + D);
+    }],
+    [re('(?:và )?(?:gọi |vẽ |lấy )?(?:điểm )?X (?:là (?:điểm )?)?đối xứng (?:với |của )?(?:điểm )?X qua (?:đường thẳng )?XY'), (s, [D, A, b, c]) => {
+      if (![A, b, c].every((x) => s.co(x)) || s.co(D)) return false;
+      s.dung(D, D + ' = doixungtruc(' + A + ', ' + b + ', ' + c + ')'); s.ve('doan ' + A + D); s.kiem(A + D + ' vuonggoc ' + b + c); s.kiem(b + A + ' = ' + b + D);
+    }],
+    [re('(?:vẽ (?:các )?điểm X (?:và|,) X sao cho )?XY là (?:đường )?trung trực (?:của )?(?:đoạn (?:thẳng )?)?XY'), (s, [x, y, b, c, A, D]) => {
+      if (![b, c, A].every((t) => s.co(t)) || s.co(D)) return false;
+      s.dung(D, D + ' = doixungtruc(' + A + ', ' + b + ', ' + c + ')'); s.ve('doan ' + A + D); s.kiem(A + D + ' vuonggoc ' + b + c); s.kiem(b + A + ' = ' + b + D);
+    }],
+    // hình vuông dựng ra phía ngoài: ABDE kề cạnh AB, phía không chứa đỉnh còn lại
+    [re('(?:(?:vẽ|dựng) )?(?:ra )?(?:về )?phía ngoài (?:của )?(?:tam giác|tứ giác|hình [a-zà-ỹ ]+?) [A-Z]{3,4} (?:, )?(?:ta )?(?:(?:vẽ|dựng) )?(?:các )?(?:hai )?hình vuông ([A-Z]{4}(?: , [A-Z]{4})*(?: và [A-Z]{4})?)'), (s, [ds]) => {
+      const goc = s.tamGiac || s.tuGiac;
+      if (!goc) return false;
+      for (const q of ds.match(/[A-Z]{4}/g)) {
+        const [A, B, M, N] = q.split(''), C = goc.find((x) => x !== A && x !== B);
+        if (!s.co(A) || !s.co(B) || s.co(M) || s.co(N)) return false;
+        const P = s.diem(), ben = (X) => Math.sign((P[B][0] - P[A][0]) * (X[1] - P[A][1]) - (P[B][1] - P[A][1]) * (X[0] - P[A][0]));
+        const n = [P[A][0] - (P[B][1] - P[A][1]), P[A][1] + (P[B][0] - P[A][0])], g = ben(n) !== ben(P[C]) ? 90 : -90;
+        s.dung(N, N + ' = quay(' + B + ', ' + A + ', ' + g + ')'); s.dung(M, M + ' = quay(' + A + ', ' + B + ', ' + -g + ')');
+        s.ve('dagiac ' + A + B + M + N); s.ve('vuong ' + N + A + B); s.kiem(A + B + ' = ' + A + N); s.kiem(A + B + ' = ' + B + M); s.kiem(A + B + ' ssong ' + M + N); s.kiem(A + B + ' vuonggoc ' + A + N);
+      }
+    }],
+    // ===== lớp 7 =====
+    [re('(?:có )?(?:ba |cả ba )?góc (?:đều )?(?:là góc )?nhọn'), (s) => { if (!s.tamGiac) return false; }],
+    [re('(?:gọi |vẽ |kẻ )?XY là (?:tia |đường )?phân giác (?:của )?(?:góc )?([A-Z]{1,3})(?: \\( X (?:∈|thuộc) XY \\))?'), (s, [V, D, g, x, a, b]) => {
+      const t = s.tamGiac, canh = a ? [a, b] : (t || []).filter((c) => c !== V), dinh = g.length === 3 ? g[1] : g;
+      if (dinh !== V || canh.length !== 2 || s.co(D) || !s.co(V) || !canh.every((c) => s.co(c))) return false;
+      phanGiac(s, V, canh[0], canh[1], D);
+    }],
+    [re('(?:kẻ |vẽ )?(?:tia |đường )?phân giác XY (?:của )?(?:góc )?([A-Z]{1,3})(?: \\( X (?:∈|thuộc) XY \\))?'), (s, [V, D, g, x, a, b]) => {
+      const t = s.tamGiac, canh = a ? [a, b] : (t || []).filter((c) => c !== V), dinh = g.length === 3 ? g[1] : g;
+      if (dinh !== V || canh.length !== 2 || s.co(D) || !s.co(V) || !canh.every((c) => s.co(c))) return false;
+      phanGiac(s, V, canh[0], canh[1], D);
+    }],
+    [re('(?:trên )?nửa mặt phẳng (?:có )?bờ (?:là )?(?:đường thẳng )?XY không chứa (?:điểm )?X , (?:ta )?(?:vẽ|lấy) (?:đoạn (?:thẳng )?)?XY (?:⊥ |vuông góc (?:với )?)XY và XY = XY'), (s, [a, b, C, A, D, u, v, e, f, g, h]) => {
+      const B = a === A ? b : a;
+      if ((a !== A && b !== A) || !s.co(A) || !s.co(B) || !s.co(C) || s.co(D) || e !== A || f !== D || ![u, v].includes(A) || ![g, h].includes(A)) return false;
+      const P = s.diem(), phia = (X) => Math.sign((P[B][0] - P[A][0]) * (X[1] - P[A][1]) - (P[B][1] - P[A][1]) * (X[0] - P[A][0]));
+      const quay = phia([P[A][0] - (P[B][1] - P[A][1]), P[A][1] + (P[B][0] - P[A][0])]) === phia(P[C]) ? -90 : 90;
+      s.dung(D, D + ' = quay(' + B + ', ' + A + ', ' + quay + ')');
+      s.ve('doan ' + A + D); s.ve('vuong ' + D + A + B); s.ve('bang ' + A + D + ' ' + A + B); s.kiem(A + D + ' vuonggoc ' + A + B); s.kiem(A + D + ' = ' + g + h);
+    }],
+    // đoạn vuông góc và bằng một cạnh, phía được nói rõ so với điểm thứ ba
+    [re('(?:vẽ )?(?:đoạn (?:thẳng )?)?XY vuông góc (?:với )?XY và XY = XY \\( X (?:và|,) X (khác|cùng) (?:phía|nửa mặt phẳng) (?:so )?(?:với |đối với |bờ )?XY \\)'), (s, [A, D, a, b, e, f, g, h, x, y, kieu]) => {
+      const B = a === A ? b : a, C = [x, y].find((c) => c !== D);
+      if ((a !== A && b !== A) || !s.co(A) || !s.co(B) || !s.co(C) || s.co(D) || ![e, f].includes(D) || ![g, h].includes(B)) return false;
+      const P = s.diem(), phia = (X) => Math.sign((P[B][0] - P[A][0]) * (X[1] - P[A][1]) - (P[B][1] - P[A][1]) * (X[0] - P[A][0]));
+      const thu = [P[A][0] - (P[B][1] - P[A][1]), P[A][1] + (P[B][0] - P[A][0])];
+      const quay = (phia(thu) === phia(P[C])) === (kieu === 'cùng') ? 90 : -90;
+      s.dung(D, D + ' = quay(' + B + ', ' + A + ', ' + quay + ')');
+      s.ve('doan ' + A + D); s.ve('vuong ' + D + A + B); s.ve('bang ' + A + D + ' ' + A + B); s.kiem(A + D + ' vuonggoc ' + A + B); s.kiem(A + D + ' = ' + g + h);
+    }],
+    // điểm thứ tư: "trên nửa mặt phẳng bờ AC không chứa B, lấy D sao cho AD ∥ BC và AD = BC"
+    [re('(?:trên )?nửa mặt phẳng (?:có )?bờ (?:là )?(?:đường thẳng )?XY không chứa (?:điểm )?X , (?:ta )?(?:lấy|vẽ) (?:điểm )?X sao cho XY (?:∥|//) XY và XY = XY'), (s, [a, c, B, D, p, q, u, v, m, n, x, y]) => {
+      if (![a, c, B].every((t) => s.co(t)) || s.co(D) || p + q !== a + D || m + n !== a + D || u + v !== B + c || x + y !== B + c) return false;
+      s.dung(D, D + ' = tinhtien(' + a + ', ' + B + ', ' + c + ')'); s.ve('doan ' + a + D); s.ve('doan ' + c + D); s.ve('bang ' + a + D + ' ' + B + c); s.kiem(a + D + ' ssong ' + B + c); s.kiem(a + D + ' = ' + B + c);
+    }],
+    [re('(?:đường thẳng )?qua X song song (?:với )?XY cắt đường thẳng (?:đi )?qua X song song (?:với )?XY (?:tại|ở) X'), (s, [A, a, b, C, c, d, D]) => {
+      if (![A, a, b, C, c, d].every((t) => s.co(t)) || s.co(D)) return false;
+      const h = phu(s, 'tinhtien(' + A + ', ' + a + ', ' + b + ')'), k = phu(s, 'tinhtien(' + C + ', ' + c + ', ' + d + ')');
+      s.dung(D, D + ' = giao(' + A + ', ' + h + ', ' + C + ', ' + k + ')'); s.ve('doan ' + A + D); s.ve('doan ' + C + D); s.kiem(A + D + ' ssong ' + a + b); s.kiem(C + D + ' ssong ' + c + d);
+    }],
+    [re('(?:gọi )?(?:X là (?:một )?điểm (?:bất k[ìỳ] )?(?:nằm )?(?:trên|thuộc)(?: cạnh| đoạn(?: thẳng)?)? XY|X nằm giữa X (?:và|,) X)'), (s, [M, a, b, M2, c, d]) => {
+      const X = M || M2, u = a || c, v = b || d;
+      if (!s.co(u) || !s.co(v) || s.co(X)) return false;
+      s.dung(X, X + ' = chia(' + u + ', ' + v + ', 0.62)'); s.ve('diem ' + X); s.ve('noi ' + u + v + X); s.kiem(X + ' tren ' + u + v);
+    }],
+    [re('(?:gọi )?X (?:,|và) X (?:lần lượt )?là (?:các )?trung điểm (?:của )?(?:các )?(?:cạnh |đoạn (?:thẳng )?)?XY (?:,|và) (?:cạnh )?XY'), (s, [M, N, a, b, c, d]) => {
+      if (![a, b, c, d].every((x) => s.co(x)) || s.co(M) || s.co(N)) return false;
+      trungDiem(s, M, a, b); trungDiem(s, N, c, d);
+    }],
+    [re('(?:gọi )?(?:trung điểm X (?:của )?(?:cạnh |đoạn (?:thẳng )?)?XY|X là trung điểm (?:của )?cạnh XY)'), (s, [M, a, b, M2, c, d]) => {
+      const X = M || M2, u = a || c, v = b || d;
+      if (!s.co(u) || !s.co(v) || s.co(X)) return false;
+      trungDiem(s, X, u, v);
+    }],
+    [re('(?:kẻ |vẽ )?(?:hai )?(?:các )?(?:đường )?trung tuyến XY(?: (?:và|,) XY)?(?: cắt nhau (?:tại|ở) X)?'), (s, [A, M, B, N, G]) => {
+      const t = s.tamGiac;
+      if (!t || (G && !B)) return false;
+      for (const [u, x] of [[A, M], [B, N]]) {
+        if (!u) continue;
+        const canh = t.filter((y) => y !== u);
+        if (canh.length !== 2 || s.co(x)) return false;
+        trungDiem(s, x, canh[0], canh[1]); s.ve('doan ' + u + x);
+      }
+      if (G) giaoDiem(s, G, A, M, B, N);
+    }],
+    // tia đối, cạnh, tia, đoạn: lấy một điểm, có hoặc không có "sao cho XY = XY"
+    [re('(?:và )?trên (tia đối (?:của )?(?:tia )?|cạnh |tia |đoạn (?:thẳng )?)XY (?:, )?(?:ta )?(?:lấy |xác định |vẽ )?(?:điểm )?X(?: sao cho XY = XY)?'), (s, [loai, a, b, X, c, d, e, f]) => {
+      if (!s.co(a) || !s.co(b) || s.co(X)) return false;
+      const doi = /đối/.test(loai), P = s.diem(), dai = (u, v) => Math.hypot(P[u][0] - P[v][0], P[u][1] - P[v][1]);
+      let k = doi ? -0.6 : /tia/.test(loai) ? 1.35 : 0.62;
+      if (c) {
+        // một vế đi từ X tới đầu mút a hoặc b, vế kia là đoạn đã biết
+        const co = [[c, d, e, f], [e, f, c, d]].find(([u, v, x, y]) => (u === X) !== (v === X) && [a, b].includes(u === X ? v : u) && s.co(x) && s.co(y));
+        if (!co) return false;
+        const [u, v, x, y] = co, O = u === X ? v : u, t = dai(x, y) / dai(a, b);
+        if (doi && O !== a) return false;
+        k = doi ? -t : O === a ? t : 1 - t;
+        s.ve('bang ' + O + X + ' ' + x + y); s.kiem(O + X + ' = ' + x + y);
+      }
+      s.dung(X, X + ' = chia(' + a + ', ' + b + ', ' + Math.round(k * 10000) / 10000 + ')');
+      if (doi) { s.ve('doan ' + b + X); s.kiem(a + ' tren ' + X + b); }
+      else if (/tia/.test(loai)) s.ve('doan ' + a + ' ' + (k > 1 ? X : b));
+      else s.kiem(X + ' tren ' + a + b);
+      s.ve('diem ' + X);
+    }],
+    [re('(?:lấy )?(?:điểm )?X (?:bất k[ìỳ] )?(?:thuộc|trên|nằm trên) (?:cạnh|đoạn(?: thẳng)?) XY'), (s, [M, a, b]) => {
+      if (!s.co(a) || !s.co(b) || s.co(M)) return false;
+      s.dung(M, M + ' = chia(' + a + ', ' + b + ', 0.62)'); s.ve('diem ' + M); s.kiem(M + ' tren ' + a + b);
+    }],
+    // đường vuông góc: "kẻ DE ⊥ AB (E ∈ AB)", "DF ⊥ AC tại F"
+    [re('(?:(?:từ|qua) X )?(?:kẻ |vẽ )?XY (?:⊥|vuông góc (?:với )?(?:cạnh |đường thẳng )?)XY(?: (?:tại|ở) X)?(?: \\( X (?:∈|thuộc) XY \\))?'), (s, [tu, A, H, b, c]) => {
+      if (!s.co(A) || !s.co(b) || !s.co(c) || (tu && tu !== A)) return false;
+      if (s.co(H)) { s.kiem(A + H + ' vuonggoc ' + b + c); s.ve('doan ' + A + H); return; }
+      s.dung(H, H + ' = chan(' + A + ', ' + b + ', ' + c + ')'); s.ve('doan ' + A + H); s.ve('noi ' + b + c + H); s.ve('vuong ' + A + H + (H === c ? b : c));
+      s.kiem(A + H + ' vuonggoc ' + b + c); s.kiem(H + ' thang ' + b + c);
+    }],
+    // "(E ∈ AB, F ∈ AC)" đi sau: kiểm lại
+    [re('\\( X (?:∈|thuộc) XY(?: , X (?:∈|thuộc) XY)? \\)'), (s, [X, a, b, Y, c, d]) => {
+      for (const [x, u, v] of [[X, a, b], [Y, c, d]]) { if (!x) continue; if (![x, u, v].every((t) => s.co(t))) return false; s.kiem(x + ' thang ' + u + v); }
+    }],
+    // tia phân giác của góc cắt cạnh đối
+    [re('(?:kẻ |vẽ )?(?:tia |đường )?phân giác (?:của )?(?:góc )?([A-Z]{1,3}) cắt (?:cạnh )?XY (?:tại|ở) X'), (s, [g, a, b, D]) => {
+      const V = g.length === 3 ? g[1] : g;
+      if (g.length === 2 || ![V, a, b].every((x) => s.co(x)) || s.co(D) || V === a || V === b) return false;
+      phanGiac(s, V, a, b, D);
+    }],
+    [re('(?:kẻ |vẽ )?(?:tia |đường )?phân giác XY(?: \\( X (?:∈|thuộc) XY \\))?'), (s, [V, D, D2, a, b]) => {
+      const t = s.tamGiac, canh = a ? [a, b] : (t || []).filter((x) => x !== V);
+      if (canh.length !== 2 || !s.co(V) || s.co(D) || (D2 && D2 !== D) || !canh.every((x) => s.co(x))) return false;
+      phanGiac(s, V, canh[0], canh[1], D);
+    }],
+    // qua một điểm kẻ đường song song / vuông góc, cắt một đường
+    [re('(?:qua|từ) X (?:kẻ |vẽ )?(?:một )?(?:đường thẳng )?(?:d )?(song song|∥|//|vuông góc) (?:với )?(?:cạnh |đường thẳng )?XY(?: , (?:đường thẳng này )?|(?: đường thẳng này)? )cắt (?:đường thẳng |cạnh |tia )?XY (?:tại|ở) X'), (s, [P, loai, u, v, a, b, E]) => {
+      if (![P, u, v, a, b].every((x) => s.co(x)) || s.co(E)) return false;
+      const vg = loai === 'vuông góc', h = phu(s, vg ? 'quay(' + u + ', ' + phu(s, 'chan(' + P + ', ' + u + ', ' + v + ')') + ', 90)' : 'tinhtien(' + P + ', ' + u + ', ' + v + ')');
+      s.dung(E, E + ' = giao(' + P + ', ' + (vg ? phu(s, 'chan(' + P + ', ' + u + ', ' + v + ')') : h) + ', ' + a + ', ' + b + ')');
+      s.ve('doan ' + P + E); s.ve('noi ' + a + b + E); s.kiem(P + E + (vg ? ' vuonggoc ' : ' ssong ') + u + v); s.kiem(E + ' thang ' + a + b);
+    }],
+    [re('(?:hai đường thẳng )?XY và XY cắt nhau (?:tại|ở) X'), (s, [a, b, c, d, I]) => {
+      if (![a, b, c, d].every((x) => s.co(x)) || s.co(I)) return false;
+      giaoDiem(s, I, a, b, c, d);
+    }],
+    [re('nối X với X'), (s, [a, b]) => { if (!s.co(a) || !s.co(b)) return false; s.ve('doan ' + a + b); }],
   ];
 
   // phần "chứng minh / tính": không dựng gì mới, chỉ nối các đoạn được nhắc tới giữa những điểm đã có
@@ -131,10 +355,24 @@
     });
   }
 
+  // cách viết khác nhau của cùng một ý → một dạng
+  function gon(de) {
+    return String(de || '').replace(/\s+/g, ' ').replace(/\*\*/g, '').replace(/^\s*(?:#C\s*)?(?:(?:Câu|Bài|Ví dụ)\s*\d+\s*[.:]?\s*)?/i, '')
+      .replace(/^[\s\-–]*(?:(?:MĐ|mĐ)\s*\d|NB|TH|VDC|VD)(?![A-Za-zÀ-ỹ])[\s\-–:.]*/, '')
+      .replace(/tam giác\s+tam giác/g, 'tam giác')
+      .replace(/(^|[.;]\s*)([Cc]ho)\s+([A-Z]{3})(?=\s+(?:vuông|cân|đều|nhọn|có\s+ba\s+góc|nội tiếp))/g, '$1$2 tam giác $3') // ký hiệu ∆ bị rơi khi chép từ PDF
+      .replace(/(tam giác\s+[A-Z]{3})\s+(?:có\s+)?(?:ba|cả ba)\s+góc\s+(?:đều\s+)?(?:là\s+góc\s+)?nhọn/g, '$1 nhọn')
+      .replace(/([A-Z])\s*(?:ˆ|A(?=\s*=\s*\d))(?![a-zà-ỹ])/g, 'góc $1')
+      .replace(/(tam giác\s+([A-Z]{3})(?:\s+nhọn)?)\s*,?\s*có\s*:?\s*(?:góc\s+)?([A-Z])\s*=\s*90\s*°/g, (m, dau, t, v) => (t.includes(v) ? dau + ' vuông tại ' + v : m))
+      .replace(/(tam giác\s+([A-Z]{3})(?:\s+nhọn)?)\s*,?\s*có\s*:?\s*(?:góc\s+)?([A-Z])\s*=\s*(?:góc\s+)?([A-Z])(?![A-Za-z=])/g, (m, dau, t, x, y) => { const v = t.split('').find((c) => c !== x && c !== y); return t.includes(x) && t.includes(y) && x !== y ? dau + ' cân tại ' + v : m; })
+      .replace(/có\s*:\s*/g, 'có ').replace(/(tam giác\s+[A-Z]{3})\s*,\s*(?=có\s)/g, '$1 ');
+  }
+
   function doc(de) {
     const s = {
       so: 0, L: [], K: [], V: [], an: new Set(), pts: new Set(), nho: [],
-      co: (x) => s.pts.has(x),
+      co: (x) => s.pts.has(x), pg: [],
+      diem: () => root.Plane.points(s.L.join('\n')),
       dung: (ten, dong) => { if (!s.pts.has(ten)) { s.pts.add(ten); s.L.push(dong); } },
       ve: (d) => { if (!s.V.includes(d)) s.V.push(d); },
       kiem: (k) => { s.K.push('kiem ' + k); },
@@ -143,11 +381,11 @@
     const y = [];
     let chungMinh = false;
     const viec = [];
-    const manh = String(de || '').replace(/\s+/g, ' ').replace(/^\s*(?:câu|bài)\s*\d+\s*[.:]?\s*/i, '').split(/(?=(?:^|\s)[a-e]\)\s)/).map((x) => x.trim()).filter(Boolean);
+    const manh = gon(de).replace(/^\s*(?:câu|bài)\s*\d+\s*[.:]?\s*/i, '').split(/(?=(?:^|\s)[a-e]\)\s)/).map((x) => x.trim()).filter(Boolean);
     manh.forEach((khoi) => khoi.replace(/^[a-e]\)\s*/, '').split(/(?<=[.;])\s+(?![^()]*\))/).forEach((cau) => {
       let c = cau.trim().replace(/\s*[.;]$/, '').replace(/^[.;,]\s*/, '');
       if (!c) return;
-      if (chungMinh || /^(?:chứng minh|chứng tỏ|tính|xác định|tìm|so sánh|hãy)/i.test(c)) {
+      if ((chungMinh && !/^(?:gọi|trên|lấy|kẻ|vẽ|qua|từ)\s/i.test(c)) || /^(?:chứng minh|chứng tỏ|tính|xác định|tìm|so sánh|hãy)/i.test(c)) {
         if (/(?:chứng minh|chứng tỏ)(?:\s+rằng)?\s*:$/i.test(cau.trim())) chungMinh = true;
         y.push({ cau: c, loai: 'chung_minh', ketQua: 'khong_ve' }); viec.push(c); return;
       }
@@ -173,7 +411,7 @@
     }));
     viec.forEach((c) => noiTheoCau(s, c));
     // chốt chặn: điểm nào đề nhắc tới mà chưa dựng thì không đạt (R là bán kính, "S = …" là biểu thức)
-    const nhac = new Set(String(de || '').replace(/(?<![A-Za-z])S(?=\s*=)/g, ' ').replace(/(?<![A-Za-zÀ-ỹ])[A-Z]{1,4}(?![a-zà-ỹ])/g, (w) => ' ' + w.split('').join(' ') + ' ').match(/(?<![A-Za-zÀ-ỹ])[A-Z](?![A-Za-zÀ-ỹ])/g) || []);
+    const nhac = new Set(gon(de).replace(/(?<![A-Za-z])S(?=\s*=)/g, ' ').replace(/(?<![A-Za-zÀ-ỹ])[A-Z]{1,4}(?![a-zà-ỹ])/g, (w) => ' ' + w.split('').join(' ') + ' ').match(/(?<![A-Za-zÀ-ỹ])[A-Z](?![A-Za-zÀ-ỹ])/g) || []);
     if (y.some((x) => x.ketQua === 've')) nhac.forEach((x) => { if (x !== 'R' && !s.co(x)) y.push({ cau: 'điểm ' + x + ' chưa dựng được', loai: 'cho', ketQua: 'chua' }); });
     // "noi ABX": thẳng hàng → một đoạn nối hai điểm xa nhất
     const veDong = s.V.map((d) => d.replace(/^noi (.)(.)(.)$/, 'thanghang $1 $2 $3'));
@@ -186,11 +424,34 @@
       const P = root.Plane.points(script), d = (t) => Math.hypot(P[t[0]][0] - P[t[1]][0], P[t[0]][1] - P[t[1]][1]);
       const ten = [...s.pts].filter((x) => P[x] && !s.an.has(x) && !/^(?:r|Z\d)$/.test(x));
       ten.forEach((a, i) => ten.slice(i + 1).forEach((b) => { if (d([a, b]) < 0.3) loi.push('hai điểm ' + a + ', ' + b + ' trùng hoặc quá sát nhau'); }));
+      s.pg.forEach(([V, a, b, D]) => {
+        const g = (x, z) => { const u = [P[x][0] - P[V][0], P[x][1] - P[V][1]], w = [P[z][0] - P[V][0], P[z][1] - P[V][1]]; return Math.acos((u[0] * w[0] + u[1] * w[1]) / Math.hypot(...u) / Math.hypot(...w)); };
+        if (Math.abs(g(a, D) - g(D, b)) > 0.03) loi.push(V + D + ' không là phân giác');
+      });
       s.nho.forEach(([a, b]) => { if (!(d(a) < 0.95 * d(b))) loi.push(a + ' < ' + b); });
     }
     return { y, script, kiem, loi, dat: hieu && !loi.length };
   }
 
-  const api = { doc };
+  // điều kiện viết rõ trong phần đề cho (độc lập với cách dựng) → các dòng kiem
+  function dieuKien(de) {
+    const t = String(de || '').split(/(?<![a-zà-ỹ])(?:chứng minh|chứng tỏ|so sánh|tính|hỏi)(?![a-zà-ỹ])/i)[0], out = [];
+    const tim = (mau, f) => {
+      const r = new RegExp(mau.replace(/XY/g, '(' + P1 + ')(' + P1 + ')').replace(/\bX\b/g, '(' + P1 + ')').replace(/ /g, '\\s*'), 'g');
+      let m; while ((m = r.exec(t))) out.push(...[].concat(f(m.slice(1))));
+    };
+    tim('(?<![A-Za-z])X là trung điểm (?:của )?(?:cạnh |đoạn (?:thẳng )?)?XY', ([m, a, b]) => [a + m + ' = ' + m + b, m + ' tren ' + a + b]);
+    tim('(?<![A-Za-z])XY ⊥ XY(?![A-Z])', ([a, b, c, d]) => a + b + ' vuonggoc ' + c + d);
+    tim('(?<![A-Za-z])XY (?:∥|//) XY(?![A-Z])', ([a, b, c, d]) => a + b + ' ssong ' + c + d);
+    tim('(?<![A-Za-z=+−-] ?)XY = XY(?![A-Z=+−])', ([a, b, c, d]) => a + b + ' = ' + c + d);
+    return [...new Set(out)].map((x) => 'kiem ' + x);
+  }
+  // những điều kiện không đúng trên hình (điểm chưa có thì bỏ qua: phần "chưa hiểu" đã báo)
+  function lechDe(de, script) {
+    const nen = root.Plane.loi(script).length;
+    return dieuKien(de).filter((k) => root.Plane.loi(script + '\n' + k).slice(nen).some((e) => e.indexOf('Hình sai với đề') === 0)).map((k) => k.slice(5).replace(' vuonggoc ', ' ⊥ ').replace(' ssong ', ' ∥ ').replace(' tren ', ' nằm trên '));
+  }
+
+  const api = { doc, dieuKien, lechDe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DeY = api;
 })(typeof window !== 'undefined' ? window : globalThis);

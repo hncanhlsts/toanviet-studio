@@ -25,7 +25,7 @@
   },
   "build": {
     "appId": "vn.toanviet.studio",
-    "buildNumber": "32",
+    "buildNumber": "33",
     "productName": "ToanViet Studio",
     "files": [
       "main.js",

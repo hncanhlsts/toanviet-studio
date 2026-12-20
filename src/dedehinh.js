@@ -11,7 +11,8 @@
 
   // chữ trong đề: bỏ $, đổi LaTeX sang kí hiệu thường
   function norm(t) {
-    let s = String(t).replace(/\$+/g, ' ').replace(/\\(text|mathrm)\{([^{}]*)\}/g, '$2')
+    // chữ toán nghiêng / đậm chép từ PDF, Word (𝐴𝐵𝐶, 𝑂) → chữ thường dùng; dấu mũ trên tên góc → "góc"
+    let s = String(t).replace(/[\u{1D400}-\u{1D7FF}ℎ]/gu, (c) => c.normalize('NFKC')).replace(/(?<![A-Za-z])([A-Z]{3})\s*[\u0302ˆ]/g, 'góc $1').replace(/∘/g, '°').replace(/\$+/g, ' ').replace(/\\(text|mathrm)\{([^{}]*)\}/g, '$2')
       .replace(/\^\{?\\prime\\prime\}?/g, "''").replace(/\^\{?\\prime\}?|′|’/g, "'")
       .replace(/\\cap/g, '∩').replace(/\\(alpha|beta|gamma)\b/g, (m, g) => ({ alpha: 'α', beta: 'β', gamma: 'γ' })[g]).replace(/\\perp/g, '⊥').replace(/\\(parallel|sslash)|⫽|∥/g, '∥').replace(/\\left|\\right/g, '')
       .replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^{}]*)\}/g, '√($1)').replace(/\\sqrt\s*(\d+)/g, '√$1')
@@ -632,14 +633,25 @@
   const trenDuong = (xy, ray, c) => { const [U, V] = namesIn(xy); if (!c.co(U, V)) return null; const tia = ray || c.lcLabel[V]; return { kb: 'chia(' + U + ', ' + V + ', ' + (tia ? 0.6 : 0.4 + 0.2 * (c.k % 2)) + ')', cach: (tia ? 'trên tia ' : 'trên ') + c.hien(U + V), seg: [U, V] }; };
   const phia = (Z, kieu, xy, c) => { const [X, Y] = namesIn(xy); if (!c.co(Z, X, Y)) return null; const w = kieu === 'khác' ? [-0.5, 0.75, 0.75] : [0.5, 0.2, 0.3]; return { kb: 'tohop(' + w[0] + ', ' + Z + ', ' + w[1] + ', ' + X + ', ' + w[2] + ', ' + Y + ')', cach: kieu + ' phía với ' + Z + ' đối với ' + c.hien(X + Y) }; };
 
+  // hình phẳng từ đề. Bộ đọc cũ được giữ khi nó trọn vẹn; khi nó còn chỗ chưa hiểu, đặt tạm, sai điều kiện — hoặc đề về
+  // đường tròn, hình chiếu — thì dùng bộ đọc từng ý (de-y.js) nếu bộ này hiểu mọi ý và mọi điều kiện đo đều đạt
   function plane(text) {
-    let t = norm(text);
-    // đọc từng ý (de-y.js): chỉ dùng khi ý nào của đề cũng hiểu được và mọi điều kiện đo trên hình đều đạt
-    {
-      const DY = typeof require === 'function' && typeof module !== 'undefined' ? require('./de-y.js') : (typeof window !== 'undefined' ? window : globalThis).DeY;
-      const d = DY && (typeof window !== 'undefined' ? window : globalThis).Plane ? DY.doc(t) : null;
-      if (d && d.dat) return { kind: 'duongtron', script: d.script, notes: ['đã kiểm ' + d.kiem.split('\n').length + ' điều kiện của đề trên hình'], unknown: [], chuaHieu: [], thieu: [], diem: [], tam: [], y: d.y };
+    const r = docPhang(text);
+    const G = typeof window !== 'undefined' ? window : globalThis;
+    const DY = G.DeY || (typeof require === 'function' && typeof module !== 'undefined' ? require('./de-y.js') : null);
+    if (!DY || !G.Plane) return r;
+    const t = norm(text), lech = r && r.script && !r.y ? DY.lechDe(t, r.script) : [];
+    const tron = !r || !r.script || lech.length || (r.unknown || []).length || (r.chuaHieu || []).length || (r.tam || []).length;
+    if (tron || /đường tròn|hình chiếu/.test(t)) {
+      let d = { dat: false };
+      try { d = DY.doc(t); } catch (e) { /* bộ đọc từng ý lỗi thì giữ kết quả bộ cũ */ }
+      if (d.dat) return { kind: 'duongtron', script: d.script, notes: ['đã kiểm ' + d.kiem.split('\n').length + ' điều kiện của đề trên hình'], unknown: [], chuaHieu: [], thieu: [], diem: [], tam: [], y: d.y };
     }
+    if (lech.length) { const w = 'hình chưa đúng: ' + lech.join(', '); r.unknown = (r.unknown || []).concat(w); r.chuaHieu = (r.chuaHieu || []).concat(w); }
+    return r;
+  }
+  function docPhang(text) {
+    let t = norm(text);
     // bài toán thực tế: "hai trạm A và B cách nhau 24 km cùng xác định vị trí máy bay T; góc giữa hướng AB và AT là 46°…" → tam giác ABT
     t = t.replace(re('hai\\s+(?:[a-zà-ỹ]+\\s+){1,3}?(PN)\\s+và\\s+(PN)\\s+cách nhau\\s+(\\d+(?:[.,]\\d+)?)\\s*([a-z]{1,3})?[^.]*?(?:một|vị trí)\\s+(?:[a-zà-ỹ]+\\s+){0,3}?(PN)\\s*\\.', 'g'), (m0, a1, b1, d1, u1, c1) => 'cho tam giác ' + a1 + b1 + c1 + ' có ' + a1 + b1 + ' = ' + d1 + ' ' + (u1 || '') + ' .')
       .replace(re('góc giữa hướng\\s+(PN)(PN)\\s+và\\s+\\1(PN)\\s+là\\s+', 'g'), 'góc $2$1$3 = ');
