@@ -2063,6 +2063,7 @@
       ['Hàm số và toạ độ', ['h:bangdt', 'h:oxy', 'h:conic', 'h:tieptuyen']],
       ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi', 'h:tronxoay', 'h:oxyz']],
       ['Lượng giác', ['h:nuadtron', 'h:nghiemlg']],
+      ['Dãy số, tổ hợp, thống kê', ['h:capso', 'h:pascal', 'h:dactrung', 'h:phanbo']],
     ];
     const tenKhac = { 'x:ins-gtkl': 'Bảng GT – KL (dán đề, tự tách)', 'x:ins-dathuc': 'Đa thức theo cột (cộng, trừ, nhân, chia)' };
     theo.forEach(([nhom, ds]) => {

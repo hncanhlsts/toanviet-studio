@@ -587,6 +587,110 @@
     return V.out(24 + (xb - xa) * k, 24 + (yb - ya) * k);
   }
 
+  // ---------- Bảng kẻ ô: hàng đầu và cột đầu tô nền ----------
+  const rongTex = (t) => { let n = 0, s = String(t).replace(/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => { n += Math.max(a.length, b.length); return ''; }); return n + s.replace(/\\text/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}^_\\,;]/g, '').length; };
+  function bang(V, x, y, rows, dauHang, dauCot) {
+    const s = V.size, cot = Math.max(...rows.map((r) => r.length)), rong = Array.from({ length: cot }, (_, j) => Math.max(s * 2.4, ...rows.map((r) => (r[j] === undefined ? 0 : rongTex(r[j]) * s * 0.56 + s * 1.2))));
+    const cao = rows.map((r) => (r.some((t) => /frac|overline/.test(t)) ? s * 2.6 : s * 2)), W = rong.reduce((a, b) => a + b, 0), H = cao.reduce((a, b) => a + b, 0);
+    if (dauHang) V.poly([[x, y], [x + W, y], [x + W, y + cao[0]], [x, y + cao[0]]], '#d6eaf8', 'none', 0);
+    if (dauCot) V.poly([[x, y + (dauHang ? cao[0] : 0)], [x + rong[0], y + (dauHang ? cao[0] : 0)], [x + rong[0], y + H], [x, y + H]], '#f3f1d8', 'none', 0);
+    let yy = y; rows.forEach((r, i) => { let xx = x; r.forEach((t, j) => { V.tex(xx + rong[j] / 2, yy + cao[i] / 2, t); xx += rong[j]; }); yy += cao[i]; });
+    yy = y; for (let i = 0; i <= rows.length; i++) { V.line(x, yy, x + W, yy, '#7f8c8d', 1); yy += cao[i] || 0; }
+    let xx = x; for (let j = 0; j <= cot; j++) { V.line(xx, y, xx, y + H, '#7f8c8d', 1); xx += rong[j] || 0; }
+    return { W, H };
+  }
+  const gon = (v) => String(Math.round(v * 100) / 100).replace('.', '{,}');
+  const bang2 = (v) => (Math.abs(v - Math.round(v * 100) / 100) < 1e-9 ? '=' : '\\approx ') + gon(v);
+  const dongChu = (V, x, y, ds) => { ds.forEach((t, i) => V.tex(x, y + i * V.size * 2.1, t, { ax: 'l' })); return { H: ds.length * V.size * 2.1, W: Math.max(0, ...ds.map((t) => rongTex(t) * V.size * 0.55)) }; };
+
+  // ---------- Số đặc trưng của mẫu số liệu (ghép nhóm hoặc không) ----------
+  function dactrung(o) {
+    const V = Ve(o), dong = String(o.dl || '').trim(), nhom = /[\[\(].*[\)\]]\s*:/.test(dong);
+    let rows, tom, n, tb, ps;
+    if (nhom) {
+      const g = dong.split('\n').map((t) => t.trim()).filter(Boolean).map((t) => { const m = t.replace(/[−–]/g, '-').match(/^\[\s*([^;]+);\s*([^)\]]+)[\)\]]\s*:\s*(\d+)$/); if (!m) throw new Error('Mỗi dòng một nhóm dạng [0; 10): 5'); return { a: num(m[1]), b: num(m[2]), n: +m[3] }; });
+      g.forEach((q, i) => { if (!(q.b > q.a) || (i && Math.abs(q.a - g[i - 1].b) > 1e-9)) throw new Error('Các nhóm phải nối tiếp nhau'); q.c = (q.a + q.b) / 2; });
+      n = g.reduce((s, q) => s + q.n, 0);
+      if (!n) throw new Error('Tổng tần số phải lớn hơn 0');
+      tb = g.reduce((s, q) => s + q.n * q.c, 0) / n; ps = g.reduce((s, q) => s + q.n * (q.c - tb) ** 2, 0) / n;
+      const phan = (k) => { let c = 0; for (const q of g) { if (q.n && c + q.n >= k * n - 1e-9) return q.a + (k * n - c) / q.n * (q.b - q.a); c += q.n; } return g[g.length - 1].b; };
+      const im = g.reduce((b, q, i) => (q.n > g[b].n ? i : b), 0), t = g[im], d1 = t.n - (g[im - 1] ? g[im - 1].n : 0), d2 = t.n - (g[im + 1] ? g[im + 1].n : 0), mo = t.a + (d1 + d2 ? d1 / (d1 + d2) : 0.5) * (t.b - t.a);
+      rows = [['\\text{Nhóm}'].concat(g.map((q) => '[' + soTex(q.a) + ';' + soTex(q.b) + ')')), ['\\text{Giá trị đại diện}'].concat(g.map((q) => soTex(q.c))), ['\\text{Tần số}'].concat(g.map((q) => String(q.n)))];
+      tom = ['n=' + n + ',\\quad \\overline{x}' + bang2(tb), 'Q_1' + bang2(phan(0.25)) + ',\\quad Q_2=M_e' + bang2(phan(0.5)) + ',\\quad Q_3' + bang2(phan(0.75)), 'M_o' + bang2(mo) + ',\\quad R=' + gon(g[g.length - 1].b - g[0].a) + ',\\quad \\Delta_Q' + bang2(phan(0.75) - phan(0.25)), 's^2' + bang2(ps) + ',\\quad s' + bang2(Math.sqrt(ps))];
+    } else {
+      const x = list(dong.replace(/\n/g, ';')).map(num).sort((a, b) => a - b); n = x.length;
+      if (n < 2) throw new Error('Nhập ít nhất hai số liệu, cách nhau dấu ; (hoặc mỗi dòng một nhóm [0; 10): 5)');
+      tb = x.reduce((a, b) => a + b, 0) / n; ps = x.reduce((s, v) => s + (v - tb) ** 2, 0) / n;
+      const tv = (a) => (a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2);
+      const q1 = tv(x.slice(0, Math.floor(n / 2))), q3 = tv(x.slice(Math.ceil(n / 2)));
+      const gt = [...new Set(x)], ts = gt.map((v) => x.filter((u) => u === v).length), max = Math.max(...ts), mo = ts.every((t) => t === max) ? [] : gt.filter((_, i) => ts[i] === max);
+      rows = [['\\text{Giá trị}'].concat(gt.map(soTex)), ['\\text{Tần số}'].concat(ts.map(String))];
+      if (gt.length > 14) throw new Error('Nhiều giá trị khác nhau quá: hãy ghép nhóm');
+      tom = ['n=' + n + ',\\quad \\overline{x}' + bang2(tb), 'Q_1=' + gon(q1) + ',\\quad Q_2=M_e=' + gon(tv(x)) + ',\\quad Q_3=' + gon(q3), (mo.length ? 'M_o=' + mo.map(soTex).join(';\\;') : '\\text{Không có mốt}') + ',\\quad R=' + gon(x[n - 1] - x[0]) + ',\\quad \\Delta_Q=' + gon(q3 - q1), 's^2' + bang2(ps) + ',\\quad s' + bang2(Math.sqrt(ps))];
+    }
+    const B = bang(V, 1, 1, rows, true, true);
+    if (o.chiHoi) return V.out(B.W + 2, B.H + 2);
+    const C = dongChu(V, 4, B.H + V.size * 1.6, tom);
+    return V.out(Math.max(B.W, C.W) + 8, B.H + C.H + V.size * 0.8);
+  }
+
+  // ---------- Cấp số cộng, cấp số nhân ----------
+  function capso(o) {
+    const V = Ve(o), nhan = o.loai === 'nhan', u1 = num(o.u1), d = num(o.d), n = num(o.n);
+    if (!Number.isInteger(n) || n < 2 || n > 15) throw new Error('Số số hạng từ 2 đến 15');
+    if (nhan && !d) throw new Error('Công bội phải khác 0');
+    const u = Array.from({ length: n }, (_, i) => (nhan ? u1 * d ** i : u1 + i * d)); let t = 0; const S = u.map((v) => (t += v));
+    const hang = [['n'].concat(u.map((_, i) => String(i + 1))), ['u_n'].concat(u.map(soTex))];
+    if (o.tong) hang.push(['S_n'].concat(S.map(soTex)));
+    if (o.an) hang.slice(1).forEach((h) => h.forEach((_, j) => { if (j > 3) h[j] = '?'; }));
+    const B = bang(V, 1, 1, hang, true, true), ngoac = (v) => (v < 0 ? '\\left(' + soTex(v) + '\\right)' : soTex(v));
+    const ct = nhan ? ['u_n=u_1\\cdot q^{n-1}=' + soTex(u1) + '\\cdot ' + ngoac(d) + '^{n-1}', d === 1 ? 'S_n=n\\cdot u_1' : 'S_n=\\frac{u_1(1-q^n)}{1-q}'] : ['u_n=u_1+(n-1)d=' + soTex(u1) + '+(n-1)\\cdot ' + ngoac(d), 'S_n=\\frac{n(u_1+u_n)}{2}'];
+    const C = dongChu(V, 4, B.H + V.size * 1.8, ct);
+    return V.out(Math.max(B.W, C.W) + 8, B.H + C.H + V.size * 1.6);
+  }
+
+  // ---------- Tam giác Pascal, nhị thức Newton ----------
+  const toHop = (n, k) => { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+  function pascal(o) {
+    const V = Ve(o), s = V.size, n = num(o.n), b = num(o.b), a = String(o.a || 'x').replace(/[^a-zA-Z0-9^]/g, '') || 'x';
+    if (!Number.isInteger(n) || n < 1 || n > 10) throw new Error('n từ 1 đến 10');
+    const dx = s * 2.8, dy = s * 1.9, W0 = (n + 1) * dx + s * 4;
+    let H = 4;
+    if (o.tamgiac !== false) {
+      for (let i = 0; i <= n; i++) {
+        V.text(s * 1.6, 4 + dy * (i + 0.5), 'n = ' + i, { color: '#7f8c8d', size: s - 3 });
+        for (let k = 0; k <= i; k++) { const x = s * 3 + (W0 - s * 3) / 2 + (k - i / 2) * dx, y = 4 + dy * (i + 0.5); if (i === n) V.circle(x, y, r1(s * 0.95), '#fdebd0', '#f5b041'); V.tex(x, y, toHop(i, k)); }
+      }
+      H = 4 + dy * (n + 1);
+    }
+    const lt = (v, m) => (m === 0 ? '' : m === 1 ? v : v + '^{' + m + '}');
+    const hang = Array.from({ length: n + 1 }, (_, k) => { const c = toHop(n, k) * b ** k, bt = lt(a, n - k), dau = c < 0 ? '-' : k ? '+' : ''; return dau + (Math.abs(c) === 1 && bt ? '' : soTex(Math.abs(c))) + bt; }).filter((t, k) => toHop(n, k) * b ** k !== 0).join('');
+    const ve = '(' + a + (b < 0 ? '-' + soTex(-b) : '+' + soTex(b)) + ')^{' + n + '}=';
+    const rong = rongTex(ve + hang) * s * 0.6, W = Math.max(o.tamgiac !== false ? W0 : 0, rong + s);
+    V.tex(W / 2, H + s * 1.3, ve + hang);
+    return V.out(W, H + s * 2.6);
+  }
+
+  // ---------- Bảng phân bố xác suất, phân bố nhị thức ----------
+  function phanbo(o) {
+    const V = Ve(o);
+    let x, p;
+    if (o.loai === 'nhithuc') {
+      const n = num(o.n), q = num(o.p);
+      if (!Number.isInteger(n) || n < 1 || n > 10 || !(q > 0 && q < 1)) throw new Error('n từ 1 đến 10, 0 < p < 1');
+      x = Array.from({ length: n + 1 }, (_, k) => k); p = x.map((k) => toHop(n, k) * q ** k * (1 - q) ** (n - k));
+    } else {
+      x = list(o.x).map(num); p = list(o.ps).map(num);
+      if (x.length < 2 || x.length !== p.length) throw new Error('Số giá trị và số xác suất phải bằng nhau (ít nhất 2)');
+      if (p.some((v) => v < 0) || Math.abs(p.reduce((a, b) => a + b, 0) - 1) > 1e-3) throw new Error('Các xác suất không âm và có tổng bằng 1');
+    }
+    const E = x.reduce((s, v, i) => s + v * p[i], 0), D = x.reduce((s, v, i) => s + (v - E) ** 2 * p[i], 0);
+    const chu = (v) => { const t = soTex(v); return /frac/.test(t) || Math.abs(v - Math.round(v * 1e4) / 1e4) < 1e-12 ? t : String(Math.round(v * 1e4) / 1e4).replace('.', '{,}'); };
+    const B = bang(V, 1, 1, [['X'].concat(x.map(soTex)), ['P'].concat(p.map((v) => (o.an ? '?' : chu(v))))], true, true);
+    const C = dongChu(V, 4, B.H + V.size * 1.6, ['E(X)' + bang2(E), 'V(X)' + bang2(D) + ',\\quad \\sigma(X)' + bang2(Math.sqrt(D))]);
+    return o.an ? V.out(B.W + 2, B.H + 2) : V.out(Math.max(B.W, C.W) + 8, B.H + C.H + V.size * 0.8);
+  }
+
   // ---------- Danh sách ----------
   const F = (k, label, type, extra) => Object.assign({ k, label, type: type || 'text' }, extra);
   const KINDS = {
@@ -607,6 +711,10 @@
     tronxoay: { ten: 'Khối tròn xoay quanh trục Ox', ve: tronxoay, md: { ham: 'sqrt(x)', a: '0', b: '4', lat: true }, o: [F('ham', 'Hàm số y = f(x), ví dụ sqrt(x), x^2 + 1'), F('a', 'Cận a'), F('b', 'Cận b'), F('lat', 'Vẽ một mặt cắt ở giữa', 'chk')] },
     nghiemlg: { ten: 'Nghiệm sin x = m, cos x = m, tan x = m', ve: nghiemlg, md: { ham: 'sin', m: '1/2' }, o: [F('ham', 'Phương trình', 'sel', { opts: { sin: 'sin x = m', cos: 'cos x = m', tan: 'tan x = m' } }), F('m', 'Giá trị m (vd 1/2, -√3/2, 1)')] },
     oxyz: { ten: 'Oxyz: mặt phẳng, đường thẳng, mặt cầu', ve: oxyz, md: { mp: '2x + 3y + 6z = 6', dt: '', cau: '' }, o: [F('mp', 'Mặt phẳng (mỗi dòng một phương trình)', 'area'), F('dt', 'Đường thẳng: A(1; 0; 2) u(2; 1; -1)', 'area'), F('cau', 'Mặt cầu: I(1; 2; 2) R = 2', 'area')] },
+    dactrung: { ten: 'Số đặc trưng của mẫu số liệu (có ghép nhóm)', ve: dactrung, md: { dl: '[0; 10): 4\n[10; 20): 9\n[20; 30): 12\n[30; 40): 5', chiHoi: false }, o: [F('dl', 'Số liệu: 5; 7; 8 … hoặc mỗi dòng một nhóm [0; 10): 4', 'area'), F('chiHoi', 'Chỉ hiện bảng (làm đề bài)', 'chk')] },
+    capso: { ten: 'Cấp số cộng, cấp số nhân', ve: capso, md: { loai: 'cong', u1: '2', d: '3', n: '8', tong: true, an: false }, o: [F('loai', 'Loại', 'sel', { opts: { cong: 'Cấp số cộng', nhan: 'Cấp số nhân' } }), F('u1', 'Số hạng đầu u₁'), F('d', 'Công sai d / công bội q'), F('n', 'Số số hạng'), F('tong', 'Thêm hàng tổng Sₙ', 'chk'), F('an', 'Để trống từ số hạng thứ tư', 'chk')] },
+    pascal: { ten: 'Tam giác Pascal, nhị thức Newton', ve: pascal, md: { n: '5', a: 'x', b: '1', tamgiac: true }, o: [F('n', 'Số mũ n'), F('a', 'Số hạng thứ nhất (chữ)'), F('b', 'Số hạng thứ hai (số)'), F('tamgiac', 'Vẽ tam giác Pascal', 'chk')] },
+    phanbo: { ten: 'Phân bố xác suất, kì vọng, phương sai', ve: phanbo, md: { loai: 'bang', x: '0; 1; 2; 3', ps: '1/8; 3/8; 3/8; 1/8', n: '4', p: '1/2', an: false }, o: [F('loai', 'Cách nhập', 'sel', { opts: { bang: 'Nhập bảng', nhithuc: 'Phân bố nhị thức B(n, p)' } }), F('x', 'Các giá trị của X'), F('ps', 'Xác suất tương ứng'), F('n', 'n (nhị thức)'), F('p', 'p (nhị thức)'), F('an', 'Để trống xác suất', 'chk')] },
   };
 
   function render(o) {
