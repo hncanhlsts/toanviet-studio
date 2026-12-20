@@ -141,3 +141,13 @@ Cách viết mẫu nhận dạng, cấu trúc bên trong của điều kiện, n
 - **Chưa làm:** tô sáng hình theo ý, "bỏ qua ý này", xem từng bước; với "Bài giải AI → Word" mới đo và báo (không chặn), câu có nhiều hình thì chưa đo;
   hình không gian.
 - **Giới hạn:** ý do AI đọc chỉ được đo bằng dòng `kiem` do chính AI viết, nên bảng ghi "thầy cô xem lại".
+
+## Kho cách vẽ (20/12/2026, giáo viên đồng ý)
+
+- Lưu (`src/kho-hinh.js`, localStorage trong thư mục dữ liệu, tối đa 500 đề) khi bấm "Chèn hình" hoặc "Tạo tài liệu Word" và hình đạt bộ đo.
+- Chỉ dùng lại khi đúng đề (bỏ qua khoảng trắng, `$`, "Câu n."), đo lại đạt mới dùng. Có "Quên" và "Chép kho cách vẽ". Hình không gian chưa lưu.
+
+## Bài giải AI rút gọn (20/12/2026)
+
+Thay khung và ô dán riêng từng câu bằng một dòng "n hình cần AI" với một nút chép lệnh; dán câu trả lời vào ô nội dung. Ý không đo được
+không còn được nêu ở luồng này.

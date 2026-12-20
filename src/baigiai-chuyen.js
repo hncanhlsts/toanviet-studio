@@ -507,11 +507,10 @@
     };
     const giOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return gi < 0 ? '' : blk.slice(gi + 1).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim().slice(0, 2500); };
     const deOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return blk.slice(0, gi < 0 ? blk.length : gi).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim(); };
-    // hình phẳng do AI viết: đo lại theo đề (src/de-y.js); câu có nhiều hình thì không biết hình nào ứng với ý nào: bỏ qua
+    // hình phẳng do AI viết: đo lại theo đề; câu có nhiều hình thì không biết hình nào ứng với ý nào: bỏ qua
     const doTheoDe = (blk, json) => {
-      const G = typeof globalThis !== 'undefined' ? globalThis : root, DY = root.DeY || G.DeY, DHN = root.DeHinh || G.DeHinh;
-      if (!DY || !DHN || blk.filter((l) => /^#FIG tv\d+ /.test(l)).length !== 1) return null;
-      try { const sp = JSON.parse(json), de = deOf(blk); return sp.type === 'plane' && de ? DY.kiemAI(DHN.norm(de), sp.script) : null; } catch (e) { return null; }
+      if (blk.filter((l) => /^#FIG tv\d+ /.test(l)).length !== 1) return null;
+      try { const sp = JSON.parse(json), de = deOf(blk); return sp.type === 'plane' && de ? doScript(de, sp.script) : null; } catch (e) { return null; }
     };
     for (const blk of blocks) {
       const f0 = fig;
@@ -778,6 +777,17 @@
           notes['thêm đồ thị'] = (notes['thêm đồ thị'] || 0) + 1;
         }
       }
+      // --- cách vẽ đã lưu (src/kho-hinh.js): gặp đúng đề thì dùng lại, đo lại đạt mới dùng ---
+      if (fig === f0) {
+        const de = deOf(blk), cu = de && khoHinh() && khoHinh().lay(de);
+        const k = cu && doScript(de, cu.script);
+        if (k && !k.loi.length) {
+          const gi = blk.findIndex((l) => /^#G/.test(l));
+          const key = addFig(blk, gi >= 0 ? gi : blk.length - 1, 'plane', { kind: cu.kind, script: cu.script, w: cu.w, h: cu.h }, '', 0.75);
+          notes['hình dùng cách vẽ đã lưu'] = (notes['hình dùng cách vẽ đã lưu'] || 0) + 1;
+          loi.push({ cau: nhan(blk), loai: 'phẳng', chuaHieu: [], thieu: [], diem: [], tam: [], lech: [], du: true, daLuu: true, key, de });
+        }
+      }
       // --- hình phẳng: đọc đề (src/dedehinh.js), vẽ ngay đầu lời giải; chỉ khi câu chưa có hình nào khác ---
       if (fig === f0 && DH && DH.plane && /tam giác|hình vuông|hình chữ nhật|hình bình hành|hình thoi|hình thang|tứ giác|đường tròn|thẳng hàng|nằm giữa|tia\s|đường thẳng|đường trung trực|kề bù|đối đỉnh|O\s*xy|góc\s+(?:(?:nhọn|tù|vuông|bẹt)\s+)?\$?[a-z][A-Z][a-z]|đoạn thẳng|\\triangle\s*[A-Z]{3}|\\Delta\s*[A-Z]{3}|[Δ∆]\s*[A-Z]{3}|△|lục giác|tọa độ|toạ độ/.test(text) && !/hai\s+hình\s+(?:bình hành|chữ nhật|vuông)[^.]*không cùng nằm|(?:hình|khối)\s+(?:chóp|lăng trụ|hộp|lập phương|tứ diện|nón|trụ|cầu)(?![a-zà-ỹ])|chóp\s+\$?[A-Z]\s*\.|lăng trụ|lập phương|tứ diện|mặt cầu|miền nghiệm|đồ thị (?:của )?hàm số/i.test(text)) {
         const vt = veTuDe(DH, 'plane', blk);
@@ -799,7 +809,28 @@
     return { markup: (specs.length ? specs.join('\n') + '\n' : '') + out.join('\n'), notes, count: fig, loi };
   }
 
-  const api = { fromText, fromHtml, cleanTex, formulas, figures, texToExpr, linear, TEX_RULES, docKhoi, khoiCau, loiKhoi, docBang, gopBang, dongO, cotTrai };
+  // đo một kịch bản theo đề (src/de-y.js); không có bộ đo thì null
+  const timMo = (ten, tep) => { const G = typeof globalThis !== 'undefined' ? globalThis : root; let m = root[ten] || G[ten]; if (!m && tep && typeof require === 'function') { try { m = require(tep); } catch (e) { m = null; } } return m || null; };
+  const khoHinh = () => timMo('KhoHinh', './kho-hinh.js');
+  function doScript(de, script) {
+    const DY = timMo('DeY'), DH = timMo('DeHinh');
+    try { return DY && DH ? DY.kiemAI(DH.norm(de), script) : null; } catch (e) { return null; }
+  }
+  // lưu cách vẽ của các hình AI đã đạt bộ đo (gọi khi tạo tài liệu) → số hình vừa lưu
+  function nhoCach(markup) {
+    let so = 0;
+    String(markup).split(/\n(?=#(?:C|D|H1|H2) )/).forEach((khoi) => {
+      const blk = khoi.split('\n'), tv = blk.filter((l) => /^#FIG tv\d+ /.test(l));
+      if (tv.length !== 1 || !khoHinh()) return;
+      const gi = blk.findIndex((l) => /^#G/.test(l)), de = blk.slice(0, gi < 0 ? blk.length : gi).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim();
+      let sp; try { sp = JSON.parse(tv[0].slice(tv[0].indexOf('{'))); } catch (e) { return; }
+      const k = sp.type === 'plane' && de && doScript(de, sp.script);
+      if (k && k.dat && khoHinh().luu(de, sp)) so++;
+    });
+    return so;
+  }
+
+  const api = { nhoCach, fromText, fromHtml, cleanTex, formulas, figures, texToExpr, linear, TEX_RULES, docKhoi, khoiCau, loiKhoi, docBang, gopBang, dongO, cotTrai };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.BaiGiai = api;
 })(this);

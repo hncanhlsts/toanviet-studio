@@ -588,10 +588,9 @@
     const paste = async (t) => { src.value = ''; const dt = new DataTransfer(); dt.setData('text/plain', t); src.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await w(500); };
     await paste('Câu 1. Cho tam giác ABC. Lấy điểm E sao cho tứ giác ABEC có hai cạnh đối song song. Gọi I là giao điểm của AE và BC.');
     const box = document.getElementById('bgloi');
-    ok('khung hình chưa vẽ đủ: báo gọn "đặt tạm điểm E", có mục nhờ AI dựng hình; I vẽ được ngay; không còn ô sửa từng điểm', !!box.querySelector('.bgloi') && /đặt tạm điểm E/.test(box.innerText) && !!box.querySelector('.bgloi .bgai') && /I = giao/.test(src.value) && !box.querySelector('.bgdrow, .bgchip, .bgnho'), box.innerText.slice(0, 200));
-    const ai1 = box.querySelector('.bgloi .bgai');
-    if (ai1) { ai1.querySelector('.bgaiin').value = '[HÌNH TOANVIET]\nB = (0, 0)\nC = (6, 0)\nA = (2, 4)\ndagiac ABC\nE = hbh(C, A, B)\nI = giao(A, E, B, C)\ndoan BE EC AE\n[/HÌNH TOANVIET]'; ai1.querySelector('.bgaiok').click(); await w(400); }
-    ok('dùng hình AI dựng: khung lỗi biến mất, hình theo kịch bản', !box.querySelector('.bgloi') && /#FIG tv1 .*E = hbh\(C, A, B\)/.test(src.value), src.value.slice(0, 300));
+    ok('hình chưa vẽ đủ: một dòng báo "đặt tạm điểm E" với một nút nhờ AI, không còn ô dán riêng', !!box.querySelector('.bgloi .bgaicopy') && /đặt tạm điểm E/.test(box.innerText) && /I = giao/.test(src.value) && !box.querySelector('textarea, .bgaiok, .bgdrow'), box.innerText.slice(0, 200));
+    { const dt = new DataTransfer(); dt.setData('text/plain', '```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2, 4)\ndagiac ABC\nE = hbh(C, A, B)\nI = giao(A, E, B, C)\ndoan BE EC AE\n```'); src.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await w(500); }
+    ok('dán câu trả lời AI vào ô bên trái: dòng báo biến mất, hình theo kịch bản', !box.querySelector('.bgloi') && /#FIG tv1 .*E = hbh\(C, A, B\)/.test(src.value), src.value.slice(0, 300));
     await paste('Câu 3. Cho ΔABC nhọn (AB < AC) có D là trung điểm của BC. Trên nửa mặt phẳng bờ BC không chứa điểm A, vẽ tia Bx // AC, Bx cắt tia AD tại E. Trên tia đối của tia AC lấy điểm F sao cho AF = AC. Gọi I là giao điểm của AB và EF.');
     ok('đề tia Bx // AC vẽ đủ E, F, I', !box.querySelector('.bgloi') && /E = giao\(B, X, A, D\)/.test(src.value) && /I = giao\(A, B, E, F\)/.test(src.value), src.value.slice(0, 400));
     // AI viết sẵn hình theo lời nhắc: khối [HÌNH TOANVIET] được vẽ đúng kịch bản
@@ -600,10 +599,9 @@
     ok('dán câu trả lời có khối [HÌNH TOANVIET]: hình đúng kịch bản, có trong phần xem trước', /#FIG tv1 .*M = trungdiem\(B, C\)/.test(src.value) && /\[FIG tv1\|Hình 1\]/.test(src.value) && !!document.querySelector('#bgview svg, #bgview img'), src.value.slice(0, 300));
     // nhờ AI dựng lại hình một câu: chép lệnh (không cần lời giải), dán khối AI trả về → thay hình của câu
     await paste('Câu 5. Cho tam giác ABC có M là trung điểm của BC.\nLời giải\nTa có $BM = MC$.');
-    const ai = box.querySelector('.bgai');
-    ok('câu đã vẽ: có mục nhờ AI dựng hình (lệnh có đề, yêu cầu không giải)', !!ai && /Cho tam giác ABC có M là trung điểm của BC/.test(LoiNhacAI.nhoDung(ai.dataset.de)) && /KHÔNG giải bài/.test(LoiNhacAI.nhoDung(ai.dataset.de)));
-    if (ai) { ai.querySelector('.bgaiin').value = '[HÌNH TOANVIET]\n```\nB = (0, 0)\nC = (7, 0)\nA = (1, 5)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n```\n[/HÌNH TOANVIET]'; ai.querySelector('.bgaiok').click(); await w(400); }
-    ok('"Dùng hình này": hình của câu thay bằng kịch bản AI, không còn hình tự đọc đề', /#FIG tv1 .*C = \(7, 0\)/.test(src.value) && !/^#FIG h\d/m.test(src.value) && /\[FIG tv1\|Hình 1\]/.test(src.value), src.value.slice(0, 300));
+    ok('câu đã vẽ đủ: không báo gì thêm', !box.querySelector('.bgloi'), box.innerText.slice(0, 200));
+    { const dt = new DataTransfer(); dt.setData('text/plain', '```toanviet\nB = (0, 0)\nC = (7, 0)\nA = (1, 5)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n```'); src.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true })); await w(500); }
+    ok('dán khối hình vào ô: hình của câu thay bằng kịch bản AI', /#FIG tv1 .*C = \(7, 0\)/.test(src.value) && !/^#FIG h\d/m.test(src.value) && /\[FIG tv1\|Hình 1\]/.test(src.value), src.value.slice(0, 300));
     document.querySelector('#bgdlg') && document.querySelector('#bgdlg').close();
   });
 
