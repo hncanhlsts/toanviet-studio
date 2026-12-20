@@ -361,7 +361,18 @@ Tôi gửi kèm tệp PDF / ảnh chụp một đề bài (đề kiểm tra, phi
 
 `;
   const chepDe = () => CHEP_DE.replace(/'''/g, '```') + text();
-  const api = { text, nhoDung, chepDe };
+  // đề là ảnh chụp: AI chép đề (giữa [ĐỀ] … [/ĐỀ]) rồi dựng hình trong cùng câu trả lời; ToanViet tách đề ra để đo lại hình
+  const nhoAnh = () => text() + '\n---\n\n# NHIỆM VỤ\n\nTôi gửi kèm ảnh chụp một đề hình. Trả lời đúng hai phần, không viết gì khác:\n\n' +
+    '1. Đề chép NGUYÊN VĂN từ ảnh, đặt giữa hai dòng như sau (chỗ không đọc rõ viết [KHÔNG RÕ: chữ đoán]):\n[ĐỀ]\n…\n[/ĐỀ]\n\n' +
+    '2. Khối mã toanviet (hoặc toanviet-khonggian) dựng đúng hình của đề đó theo hướng dẫn trên. Hình phẳng: mỗi điều kiện vị trí của đề thêm một dòng kiem.\n\nKHÔNG giải bài. Trả lời bằng chữ, không tạo ảnh.\n';
+  function tachDe(t) {
+    const s = String(t || ''), m = /(?:\*\*)?\\?\[\s*ĐỀ\s*\\?\](?:\*\*)?([\s\S]*?)(?:\*\*)?\\?\[\s*\/\s*ĐỀ\s*\\?\](?:\*\*)?/i.exec(s.normalize('NFC'));
+    if (!m) return { de: '', conLai: s };
+    const n = s.normalize('NFC');
+    return { de: m[1].trim(), conLai: n.slice(0, m.index) + n.slice(m.index + m[0].length) };
+  }
+
+  const api = { text, nhoDung, chepDe, nhoAnh, tachDe };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.LoiNhacAI = api;
 })(this);

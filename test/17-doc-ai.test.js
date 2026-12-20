@@ -45,3 +45,17 @@ nhom('Bài giải AI: hình do AI dựng được đo theo đề');
     bang([x.du, x.chuaDo.length, x.lech], [true, 1, []]);
   });
 }
+
+nhom('Đề là ảnh: AI chép đề và dựng hình trong một lần');
+{
+  thu('lệnh gửi kèm ảnh: chép nguyên văn đề trong [ĐỀ], một khối toanviet, không giải', () => {
+    const l = LoiNhacAI.nhoAnh();
+    bang([l.startsWith(LoiNhacAI.text()), /\[ĐỀ\][\s\S]*\[\/ĐỀ\]/.test(l), /NGUYÊN VĂN/.test(l), /KHÔNG giải/.test(l)], [true, true, true, true]);
+  });
+  thu('tách đề khỏi câu trả lời: kể cả khi AI in đậm hoặc thoát ký tự Markdown', () => {
+    const kb = '```toanviet\nA = (0, 0)\n```';
+    const a = LoiNhacAI.tachDe('[ĐỀ]\nCho tam giác ABC.\nGọi M là trung điểm BC.\n[/ĐỀ]\n' + kb);
+    const b = LoiNhacAI.tachDe('**\\[ĐỀ\\]** Cho tam giác ABC. **\\[/ĐỀ\\]**\n' + kb);
+    bang([a.de, a.conLai.trim(), b.de, LoiNhacAI.tachDe(kb).de, LoiNhacAI.tachDe(kb).conLai], ['Cho tam giác ABC.\nGọi M là trung điểm BC.', kb, 'Cho tam giác ABC.', '', kb]);
+  });
+}

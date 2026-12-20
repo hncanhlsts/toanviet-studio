@@ -192,13 +192,17 @@
       d.classList.add('bgdlg');
       const body = d.querySelector('.tvbody');
       body.innerHTML = (deMode
-        ? '<p class="bghint"><b>Nhờ AI đọc đề:</b> ① Bấm <button type="button" id="bgchepde" class="bgnhac">📋 Chép lời nhắc chép đề cho AI</button> ' +
-          '② Mở ChatGPT, Gemini hoặc Claude, đính kèm tệp PDF hoặc ảnh chụp đề, dán lời nhắc (<kbd>Ctrl</kbd>+<kbd>V</kbd>) rồi gửi. AI tạo tệp Markdown (đề dài: nhiều tệp theo trang, nhắn "tiếp" để AI làm phần sau). ' +
-          '③ Tải các tệp về rồi bấm <button type="button" id="bgmomd" class="bgnhac">📂 Mở tệp Markdown…</button> (chọn cùng lúc nhiều tệp, hoặc kéo thả tệp vào ô bên trái); AI không tạo được tệp thì chép câu trả lời, bấm vào ô bên trái, nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> (nhiều phần: dán lần lượt). ' +
-          'AI chỉ chép đề, không giải; công thức thành công thức ToanViet, hình thành hình ToanViet sửa được. ToanViet ghép các phần, đối chiếu số câu và <mark class="bgkr">tô vàng</mark> chỗ AI đọc không rõ để thầy cô dò lại với đề gốc. Lưu ý: tệp đề được gửi tới trang AI thầy cô chọn.</p>'
-        : '<p class="bghint">① Sao chép bài giải từ ChatGPT, Gemini, Copilot… rồi dán vào ô bên trái (<kbd>Ctrl</kbd>+<kbd>V</kbd>): ToanViet dàn bố cục Câu – Lời giải, đổi ký hiệu theo SGK và <b>tự vẽ hình</b>. ' +
-        '② Khung báo bên dưới nêu hình nào chưa đúng đề: bấm <b>Chép lệnh nhờ AI dựng hình câu này</b>, dán câu trả lời vào ô ngay đó — ToanViet <b>đo lại hình theo đề</b>. ' +
-        '③ Nhờ AI vẽ mọi hình một lần: <button type="button" id="bgnhac" class="bgnhac">📋 Chép lời nhắc vẽ hình cho AI</button> rồi dán các khối mã <b>```toanviet</b> vào ô bên trái. Đề dạng PDF / ảnh: <button type="button" id="bgsangde" class="bgnhac">📄 Chuyển đề PDF / ảnh</button></p>') +
+        ? '<ol class="bgsteps">' +
+          '<li><b>Chép lời nhắc:</b> <button type="button" id="bgchepde" class="bgnhac">📋 Chép lời nhắc chép đề cho AI</button></li>' +
+          '<li><b>Nhờ AI đọc đề:</b> mở ChatGPT, Gemini hoặc Claude, đính kèm tệp PDF / ảnh đề, dán lời nhắc (<kbd>Ctrl</kbd>+<kbd>V</kbd>) rồi gửi. Đề dài: nhắn "tiếp" để AI làm phần sau.</li>' +
+          '<li><b>Đưa kết quả vào:</b> <button type="button" id="bgmomd" class="bgnhac">📂 Mở tệp Markdown…</button> (chọn được nhiều tệp, hoặc kéo thả vào ô bên trái). AI không tạo tệp thì chép câu trả lời rồi dán vào ô.</li>' +
+          '<li><b>Dò lại:</b> so với đề gốc, nhất là chỗ <mark class="bgkr">tô vàng</mark>, rồi bấm <b>Tạo tài liệu Word</b>.</li></ol>' +
+          '<p class="bghint bgphu">AI chỉ chép đề, không giải. Lưu ý: tệp đề được gửi tới trang AI thầy cô chọn.</p>'
+        : '<ol class="bgsteps">' +
+          '<li><b>Dán bài giải:</b> chép từ ChatGPT, Gemini, Copilot… rồi bấm vào ô bên trái, nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd>. ToanViet tự dàn trang và vẽ hình.</li>' +
+          '<li><b>Sửa hình chưa đúng đề</b> (nếu có khung báo dưới ô): bấm <b>Chép lệnh nhờ AI dựng hình câu này</b> → gửi cho AI → dán câu trả lời vào ô trong khung → <b>Dùng hình này</b>.</li>' +
+          '<li><b>Tạo tài liệu:</b> xem lại phần xem trước, rồi bấm <b>Tạo tài liệu Word</b>.</li></ol>' +
+          '<p class="bghint bgphu">Khác: <button type="button" id="bgnhac" class="bgnhac">📋 Chép lời nhắc vẽ hình cho AI</button> để vẽ lại mọi hình một lần (dán kết quả vào ô bên trái) · <button type="button" id="bgsangde" class="bgnhac">📄 Chuyển đề PDF / ảnh</button> khi chỉ có tệp đề.</p>') +
         '<div class="bgrow"><div class="bgcol"><div class="bglab">Nội dung — sửa được <span>#C nhãn câu · #G lời giải · $…$ công thức · $$…$$ công thức riêng dòng · **đậm** · [FIG h1|Hình 1] chỗ đặt hình</span></div>' +
         '<textarea id="bgsrc" spellcheck="false" placeholder="Bấm vào đây rồi dán bài giải (Ctrl+V)…"></textarea></div>' +
         '<div class="bgcol"><div class="bglab">Xem trước</div><div id="bgview" class="bgview"></div></div></div>' +
@@ -479,15 +483,19 @@
       const d = modal('kbdlg', 'Chèn hình theo kịch bản');
       d.classList.add('kbdlg');
       d.querySelector('.tvbody').innerHTML =
-        '<p class="bghint"><b>1.</b> Nhập đề rồi bấm <b>Vẽ ngay từ đề</b>. Bảng dưới cho biết từng ý: ✔ đã đo, ? chưa đọc được, ✘ sai. Còn ? hoặc ✘: bấm <b>Chép lệnh nhờ AI dựng hình</b>.</p>' +
+        '<ol class="bgsteps">' +
+          '<li><b>Đưa đề vào ô dưới:</b> gõ hoặc dán chữ rồi bấm <b>Vẽ ngay từ đề</b>. Đề là ảnh: dán hoặc kéo ảnh vào ô.</li>' +
+          '<li><b>Xem bảng từng ý:</b> ✔ đúng · ? chưa đọc được · ✘ sai. Còn ? hoặc ✘ thì bấm <b>Chép lệnh nhờ AI dựng hình</b>, gửi cho AI, dán câu trả lời vào ô cuối.</li>' +
+          '<li><b>Bấm Chèn hình.</b></li></ol>' +
         '<textarea id="kbde" rows="3" spellcheck="false" placeholder="Đề bài (ví dụ: Cho hình chóp S.ABCD có đáy là hình vuông, SA ⊥ (ABCD)…)"></textarea>' +
-        '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
+        '<div id="kbhinh" class="kbhinh" hidden><img alt="Ảnh đề"><div><b>Gửi ảnh đề cho AI:</b><br>① <button type="button" id="kbchepanh">Chép ảnh</button> rồi dán vào ChatGPT / Gemini<br>② bấm <b>📷 Đề là ảnh</b> (chép lệnh), dán tiếp rồi gửi<br>③ dán câu trả lời vào ô cuối</div></div>' +
+        '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbanh" title="Đề là ảnh chụp: chép lệnh, gửi kèm ảnh cho ChatGPT / Gemini, rồi dán câu trả lời vào ô 2">📷 Đề là ảnh</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
         '<div id="kbbang" class="kbbang" hidden></div>' +
-        '<p class="bghint"><b>2.</b> Dán câu trả lời của AI (khối mã <b>```toanviet</b> / <b>```toanviet-khonggian</b>, hoặc bấm Copy ở khối mã rồi dán) — hoặc tự viết các dòng kịch bản:</p>' +
+        '<p class="bghint">Câu trả lời của AI (hoặc các dòng kịch bản tự viết):</p>' +
         '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n[/HÌNH TOANVIET]"></textarea>' +
         '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
       const src = $('#kbsrc'), stat = $('#kbstat');
-      const doc = () => BaiGiai.docKhoi(src.value)[0]; // phẳng / không gian: theo thẻ hoặc toạ độ ba số
+      const doc = () => BaiGiai.docKhoi(LoiNhacAI.tachDe(src.value).conLai)[0]; // phẳng / không gian: theo thẻ hoặc toạ độ ba số
       // bảng ý (hình phẳng có đề): ý nào máy đọc, ý nào AI đọc, ý nào chưa đo được; kèm chỗ hình sai với đề
       let kiem = null;
       const bang = (sp) => {
@@ -508,8 +516,35 @@
         const er = BaiGiai.loiKhoi(sp);
         stat.innerHTML = (sp.type === 'khtn' ? esc(KhoaHoc.KINDS[sp.kind][0]) : (sp.type === 'space' ? 'Hình không gian' : 'Hình phẳng') + ', ' + sp.script.split('\n').length + ' dòng') + (er.length ? ' — <span class="bgerr" title="' + esc(er.join('\n')) + '">' + esc(deHieu(er).join(' ')) + '</span>' : ' — không có lỗi');
       };
+      // câu trả lời cho đề ảnh có phần [ĐỀ]: đưa lên ô đề để thầy cô dò với ảnh và để đo hình
+      src.addEventListener('input', () => {
+        const de = LoiNhacAI.tachDe(src.value).de;
+        if (!de) return;
+        $('#kbde').value = de;
+        msg('Đã lấy đề từ câu trả lời — dò lại với ảnh' + (/KHÔNG RÕ/.test(de) ? ', nhất là chỗ [KHÔNG RÕ]' : ''), /KHÔNG RÕ/.test(de));
+      });
       src.addEventListener('input', show);
-      $('#kbde').addEventListener('input', show);
+      const chepAnh = () => window.TVSChep(LoiNhacAI.nhoAnh()).then(() => msg('Đã chép lệnh — mở ChatGPT / Gemini, đính kèm ảnh đề, dán (Ctrl+V) rồi gửi; dán câu trả lời vào ô 2'));
+      $('#kbanh').onclick = chepAnh;
+      // dán / kéo ảnh vào ô đề: hiện ảnh để dò với đề AI chép lại; chép lại được ảnh (lệnh chép sau sẽ đè bộ nhớ tạm)
+      const anhDe = $('#kbhinh img');
+      const layAnh = (files) => {
+        const f = [...(files || [])].find((x) => /^image\//.test(x.type));
+        if (!f) return false;
+        const r = new FileReader();
+        r.onload = () => { anhDe.src = r.result; $('#kbhinh').hidden = false; };
+        r.readAsDataURL(f);
+        return true;
+      };
+      $('#kbde').addEventListener('paste', (e) => { if (e.clipboardData && !e.clipboardData.getData('text/plain') && layAnh(e.clipboardData.files)) e.preventDefault(); });
+      $('#kbde').addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
+      $('#kbde').addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); if (!layAnh(e.dataTransfer.files)) msg('Ô này nhận chữ hoặc tệp ảnh', true); } });
+      $('#kbchepanh').onclick = () => {
+        const cv = document.createElement('canvas');
+        cv.width = anhDe.naturalWidth; cv.height = anhDe.naturalHeight;
+        cv.getContext('2d').drawImage(anhDe, 0, 0);
+        cv.toBlob((b) => navigator.clipboard.write([new ClipboardItem({ 'image/png': b })]).then(() => msg('Đã chép ảnh — dán (Ctrl+V) vào ChatGPT / Gemini'), () => msg('Không chép được ảnh — đính kèm tệp ảnh trực tiếp trong trang AI', true)));
+      };
       // đọc đề bằng bộ dựng hình của phần mềm (dedehinh.js): ra kịch bản sửa được, rồi bấm Chèn hình
       $('#kbve').onclick = () => {
         const de = $('#kbde').value.trim();
