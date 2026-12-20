@@ -177,7 +177,7 @@
   function chuTruc(t) {
     t = t.trim();
     if (!t) return '';
-    const tho = t.replace(/Δ/g, '\\Delta ');
+    const tho = t.replace(/Δ/g, '\\Delta ').replace(/π/g, '\\pi ');
     if (/[_\\]|(^|[^a-zA-Z])[a-zA-Z]'?\(/.test(t)) return tho;
     try { return MathExpr.toTex(MathExpr.parse(t.replace(/Δ/g, 'D'))).replace(/dfrac/g, 'frac').replace(/D/g, '\\Delta '); } catch (e) { return tho; }
   }
@@ -244,6 +244,15 @@
       return (2 * t3 - 3 * t2 + 1) * p.y + (t3 - 2 * t2 + t) * H * m[i] + (-2 * t3 + 3 * t2) * q.y + (t3 - t2) * H * m[i + 1];
     };
   }
+  // đường gấp khúc qua các điểm (vận tốc theo thời gian, cân nặng theo tuổi…)
+  function gapKhuc(ds) {
+    return (x) => {
+      const i = ds.findIndex((q, k) => k && x <= q.x);
+      if (x < ds[0].x || i < 0) return NaN;
+      const p = ds[i - 1], q = ds[i];
+      return p.y + (q.y - p.y) * (x - p.x) / (q.x - p.x);
+    };
+  }
   // tiếp tuyến của hàm thứ nhất tại x = a
   function tiepTuyen(f, a) {
     const e = 1e-5, y = f(a), trai = (y - f(a - e)) / e, phai = (f(a + e) - y) / e;
@@ -263,11 +272,11 @@
       const t = tiepTuyen(truoc.f, val(m[1], NaN));
       return tron(t.f, t.tex);
     }
-    m = /^(?:y\s*=\s*)?([a-zA-Z]'*\s*\(\s*x\s*\))?\s*=?\s*qua\s+(\(.+\))$/i.exec(line);
+    m = /^(?:y\s*=\s*)?([a-zA-Z]'*\s*\(\s*x\s*\))?\s*=?\s*(qua|gấp\s*khúc)\s+(\(.+\))$/i.exec(line);
     if (m) {
-      const ds = m[2].slice(1, -1).split(/\)\s*,?\s*\(/).map(parsePoint).sort((p, q) => p && q ? p.x - q.x : 0);
+      const ds = m[3].slice(1, -1).split(/\)\s*,?\s*\(/).map(parsePoint).sort((p, q) => p && q ? p.x - q.x : 0);
       if (ds.length < 2 || ds.some((p, i) => !p || (i && ds[i - 1] && p.x <= ds[i - 1].x))) throw new Error('viết dạng qua (-1; 2) (0; 0) (2; 3), các hoành độ khác nhau');
-      return { khuc: [{ f: quaDiem(ds), lo: ds[0].x, hi: ds[ds.length - 1].x, loC: true, hiC: true }], tex: (m[1] || 'f(x)').replace(/\s/g, '') };
+      return { khuc: [{ f: (m[2].toLowerCase() === 'qua' ? quaDiem : gapKhuc)(ds), lo: ds[0].x, hi: ds[ds.length - 1].x, loC: true, hiC: true, dinh: m[2].toLowerCase() === 'qua' ? null : ds }], tex: (m[1] || 'f(x)').replace(/\s/g, '') };
     }
     const khuc = tachKhuc(line.replace(/^\s*(y|f\(x\))\s*=\s*/i, '')).map((k) => {
       const c = /^(.*?)\s+(?:nếu|với|khi)\s+(.+)$/i.exec(k);
@@ -341,7 +350,7 @@
       parts.push(`<line class="tc" x1="${r2(fr.X(A[0]))}" y1="${r2(fr.Y(A[1]))}" x2="${r2(fr.X(B[0]))}" y2="${r2(fr.Y(B[1]))}" stroke="${COLOR_TC}" stroke-width="1.2"${nutTC} clip-path="url(#${fr.clip})"/>`);
     });
     fs.forEach((it) => {
-      const d = it.khuc.map((k) => curvePath(k.f, fr, w, h, k.lo, k.hi)).join('');
+      const d = it.khuc.map((k) => k.dinh ? 'M' + k.dinh.map((p) => r2(fr.X(p.x)) + ',' + r2(fr.Y(p.y))).join('L') : curvePath(k.f, fr, w, h, k.lo, k.hi)).join('');
       parts.push(`<path d="${d}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
     });
     fs.forEach((it) => parts.push(dauMut(it.khuc, it.color, fr)));
@@ -396,6 +405,15 @@
         if (p.y >= fr.ymin && p.y <= fr.ymax) ghi(p.y, fr.sy, 'y', p.x >= 0 ? { x: r2(fr.X(0)) - 6, y: r2(py), ax: 'r' } : { x: r2(fr.X(0)) + 6, y: r2(py), ax: 'l' }, p.cy);
       }
       if (p.name) labels.push({ x: px + 7, y: py - 9, tex: p.name, size: 14, ax: 'l' });
+    });
+    // mũi tên hai đầu đánh dấu một đoạn trên trục hoành (chu kì, khoảng cách): "x1; x2; y; chữ"
+    String(o.doan || '').split('\n').map((s) => s.trim()).filter(Boolean).forEach((line) => {
+      const p = line.split(';'), x1 = val(p[0] || '', NaN), x2 = val(p[1] || '', NaN), y = val(p[2] || '', NaN);
+      if (p.length < 3 || !isFinite(x1) || !isFinite(x2) || !isFinite(y) || x1 === x2) { errors.push('Đoạn không hợp lệ: ' + line + ' (viết x1; x2; y; chữ)'); return; }
+      const X1 = r2(fr.X(x1)), X2 = r2(fr.X(x2)), Y = r2(fr.Y(y)), chu = chuTruc(p.slice(3).join(';'));
+      parts.push(`<path d="M${X1},${Y}V${r2(fr.Y(0))}M${X2},${Y}V${r2(fr.Y(0))}" stroke="#555" stroke-width="0.9" stroke-dasharray="4 3" fill="none"/>`);
+      parts.push(`<line class="doan" x1="${X1}" y1="${Y}" x2="${X2}" y2="${Y}" stroke="#1e8449" stroke-width="1.3" marker-start="url(#ah${o.id})" marker-end="url(#ah${o.id})"/>`);
+      if (chu) labels.push({ x: r2((fr.X(x1) + fr.X(x2)) / 2), y: Y + (y < 0 ? 11 : -11), tex: chu, size: 13 });
     });
     return { svg: parts.join(''), labels, errors };
   }

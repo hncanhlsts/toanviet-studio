@@ -463,6 +463,57 @@
     return K.out(K.W, K.H, 'V = π∫f²(x)dx ≈ ' + String(pi).replace('.', ',') + 'π ≈ ' + String(Math.round(Math.PI * tich * 100) / 100).replace('.', ','));
   }
 
+  // ---------- Vật thể cắt bởi mặt phẳng vuông góc với Ox (tính thể tích theo S(x)) ----------
+  function matcat(o) {
+    const loai = o.loai || 'chop', h = num(o.cao), x = num(o.cat), L = loai === 'vatthe' ? 3 : num(o.L), l = loai === 'chop' ? 0 : loai === 'langtru' ? L : loai === 'chopcut' ? num(o.l) : 0;
+    if (!(h > 0 && L > 0 && l >= 0)) throw new Error('Chiều cao và cạnh phải lớn hơn 0');
+    if (!(x > 0 && x < h)) throw new Error('Vị trí mặt cắt x phải nằm giữa 0 và ' + soTex(h));
+    // khối được co theo một khung cố định, số nhập vào chỉ quyết định tỉ lệ
+    const D = 8, C = 4.2 / Math.max(L, l), KX = 0.45, KY = 0.32, a = loai === 'vatthe' || loai === 'chopcut' || loai === 'langtru' ? 1.6 : 0, b = a + D * (a ? 0.8 : 1);
+    const xc = a + (b - a) * x / h, ym = loai === 'vatthe' ? 3 : 2.1 + 2.1 * KY, K = Ve(o), s = K.size, U = 34;
+    // khung riêng: chỉ có trục Ox (hệ trục đầy đủ của khung() không hợp với hình khối)
+    K.X = (v) => (v + 0.9) * U; K.Y = (v) => (ym + 0.9 - v) * U;
+    K.duong = (ds, c, w) => K.path('M' + ds.map((q) => r1(K.X(q[0])) + ',' + r1(K.Y(q[1]))).join('L'), c, w);
+    const W = K.X(b + 3.2), H = K.Y(-ym - 0.9);
+    const P = (px, v, d) => [K.X(px + d * KX), K.Y(v + d * KY)];
+    const doan = (p, q, khuat, c, w) => K.line(p[0], p[1], q[0], q[1], c || null, w || 1.4, khuat);
+    const chu = (px, t, dy) => { K.line(K.X(px), K.Y(0) - 3, K.X(px), K.Y(0) + 3, null, 1); K.tex(K.X(px), K.Y(0) + s * (dy || 0.9), t); };
+    K.arrow(K.X(-0.6), K.Y(0), K.X(b + 2.8), K.Y(0), null, 1);
+    K.tex(K.X(b + 2.8), K.Y(0) + s * 0.9, 'x'); K.tex(K.X(0) - s * 0.5, K.Y(0) + s * 0.9, 'O');
+    if (loai === 'vatthe') {
+      const tren = (t) => 1.7 + 0.9 * Math.sin(t * 5.2) * (1 - t * 0.4), duoi = (t) => 1.6 + 0.7 * Math.sin(t * 4 + 2.2);
+      const xs = day(0, 1, 90), px = (t) => a + (b - a) * t;
+      K.poly(xs.map((t) => [K.X(px(t)), K.Y(tren(t))]).concat(xs.slice().reverse().map((t) => [K.X(px(t)), K.Y(-duoi(t))])), 'rgba(93,173,226,0.25)', 'none', 0);
+      K.duong(xs.map((t) => [px(t), tren(t)]), '#2e86c1', 1.6); K.duong(xs.map((t) => [px(t), -duoi(t)]), '#2e86c1', 1.6);
+      const elip = (t, fill, khuatTrai) => {
+        const cx = K.X(px(t)), y1 = K.Y(tren(t)), y2 = K.Y(-duoi(t)), rx = r1((y2 - y1) * 0.13), ry = r1((y2 - y1) / 2);
+        const nua = (sweep, dash) => K.path(`M${r1(cx)},${r1(y1)}A${rx},${ry} 0 0 ${sweep} ${r1(cx)},${r1(y2)}`, '#21618c', 1.2, dash);
+        if (fill) K.path(`M${r1(cx)},${r1(y1)}A${rx},${ry} 0 0 0 ${r1(cx)},${r1(y2)}A${rx},${ry} 0 0 0 ${r1(cx)},${r1(y1)}Z`, 'none', 0, false, fill);
+        nua(0); nua(1, khuatTrai);
+      };
+      elip(0, null, false); elip(x / h, 'rgba(231,84,128,0.4)', true); elip(1, null, false);
+      chu(a, 'a'); chu(b, 'b'); chu(xc, 'x'); K.tex(K.X(xc), K.Y(tren(x / h)) - s, 'S(x)');
+      return K.out(W, H, 'V = ∫ S(x)dx, x từ a đến b');
+    }
+    // bốn đỉnh mặt cắt vuông: trước-dưới, trước-trên, sau-trên, sau-dưới
+    const vuong = (px, canh) => { const n = canh * C / 2; return [P(px, -n, -n), P(px, n, -n), P(px, n, n), P(px, -n, n)]; };
+    const canh = (t) => l + (L - l) * t;
+    // chóp: đỉnh ở O, đáy lớn bên phải; chóp cụt: đáy nhỏ bên trái
+    const T = vuong(a, canh(0)), Ph = vuong(b, canh(1)), M = vuong(xc, canh(x / h));
+    K.poly(Ph, 'rgba(93,173,226,0.18)', 'none', 0);
+    K.poly(M, 'rgba(231,84,128,0.4)', '#c0392b', 1.2, true);
+    for (let i = 0; i < 4; i++) {
+      doan(Ph[i], Ph[(i + 1) % 4]);
+      doan(T[i], Ph[i], i === 3);
+      if (loai !== 'chop') doan(T[i], T[(i + 1) % 4], i >= 2);
+    }
+    if (a) chu(a, '0'); chu(b, 'h'); chu(xc, 'x');
+    const n = canh(x / h) * C / 2, dinh = P(xc, n, 0);
+    K.tex(dinh[0], K.Y(ym) - s * 0.8, 'S(x)', { color: '#c0392b' });
+    const the = loai === 'langtru' ? 'V = S·h' : loai === 'chop' ? 'V = S·h/3' : 'V = h(S + √(SS′) + S′)/3';
+    return K.out(W, H, the);
+  }
+
   // ---------- Tiếp tuyến của đồ thị ----------
   function tieptuyen(o) {
     const g = ME().compile(chuanBT(String(o.ham).replace(/^\s*y\s*=/, ''))), x0 = num(o.x0), y0 = g(x0), h = 1e-5, k = Math.round((g(x0 + h) - g(x0 - h)) / (2 * h) * 1e6) / 1e6;
@@ -933,6 +984,7 @@
     conic: { ten: 'Ba đường conic: elip, hypebol, parabol', ve: conic, md: { loai: 'elip', a: '5', b: '3', p: '2', tieudiem: true, coso: false, tiemcan: true, chuan: true }, o: [F('loai', 'Đường conic', 'sel', { opts: { elip: 'Elip', hypebol: 'Hypebol', parabol: 'Parabol y² = 2px' } }), F('a', 'a (elip, hypebol)'), F('b', 'b (elip, hypebol)'), F('p', 'Tham số tiêu p (parabol)'), F('tieudiem', 'Ghi toạ độ tiêu điểm', 'chk'), F('coso', 'Hình chữ nhật cơ sở', 'chk'), F('tiemcan', 'Tiệm cận (hypebol)', 'chk'), F('chuan', 'Đường chuẩn (parabol)', 'chk')] },
     tieptuyen: { ten: 'Tiếp tuyến của đồ thị tại một điểm', ve: tieptuyen, md: { ham: 'x^2 - 2x', x0: '2', ghi: true }, o: [F('ham', 'Hàm số y = f(x)'), F('x0', 'Hoành độ tiếp điểm x₀'), F('ghi', 'Ghi phương trình tiếp tuyến', 'chk')] },
     tronxoay: { ten: 'Khối tròn xoay quanh trục Ox', ve: tronxoay, md: { ham: 'sqrt(x)', a: '0', b: '4', lat: true }, o: [F('ham', 'Hàm số y = f(x), ví dụ sqrt(x), x^2 + 1'), F('a', 'Cận a'), F('b', 'Cận b'), F('lat', 'Vẽ một mặt cắt ở giữa', 'chk')] },
+    matcat: { ten: 'Thể tích: khối cắt bởi mặt phẳng vuông góc Ox', ve: matcat, md: { loai: 'chop', cao: '6', L: '4', l: '2', cat: '3.5' }, o: [F('loai', 'Vật thể', 'sel', { opts: { chop: 'Khối chóp đều', chopcut: 'Khối chóp cụt đều', langtru: 'Khối lăng trụ', vatthe: 'Vật thể bất kì' } }), F('cao', 'Chiều cao h'), F('L', 'Cạnh đáy (đáy lớn)'), F('l', 'Cạnh đáy nhỏ (chóp cụt)'), F('cat', 'Vị trí mặt cắt x (giữa 0 và h)')] },
     nghiemlg: { ten: 'Nghiệm sin x = m, cos x = m, tan x = m', ve: nghiemlg, md: { ham: 'sin', m: '1/2' }, o: [F('ham', 'Phương trình', 'sel', { opts: { sin: 'sin x = m', cos: 'cos x = m', tan: 'tan x = m' } }), F('m', 'Giá trị m (vd 1/2, -√3/2, 1)')] },
     oxyz: { ten: 'Oxyz: mặt phẳng, đường thẳng, mặt cầu', ve: oxyz, md: { mp: '2x + 3y + 6z = 6', dt: '', cau: '' }, o: [F('mp', 'Mặt phẳng (mỗi dòng một phương trình)', 'area'), F('dt', 'Đường thẳng: A(1; 0; 2) u(2; 1; -1)', 'area'), F('cau', 'Mặt cầu: I(1; 2; 2) R = 2', 'area')] },
     dactrung: { ten: 'Số đặc trưng của mẫu số liệu (có ghép nhóm)', ve: dactrung, md: { dl: '[0; 10): 4\n[10; 20): 9\n[20; 30): 12\n[30; 40): 5', chiHoi: false }, o: [F('dl', 'Số liệu: 5; 7; 8 … hoặc mỗi dòng một nhóm [0; 10): 4', 'area'), F('chiHoi', 'Chỉ hiện bảng (làm đề bài)', 'chk')] },

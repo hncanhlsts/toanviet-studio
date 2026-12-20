@@ -1368,7 +1368,7 @@
       row(field('bold', 'Đậm', 'chk'), field('italic', 'Nghiêng', 'chk'));
     } else if (o.type === 'graph') {
       add(field('funcs', 'Hàm số y = … (mỗi dòng một hàm)', 'area', { rows: 3 }));
-      help('Mỗi dòng một đường, viết được: log_3 x · x^2 nếu 0 <= x <= 3 · -x nếu x < 0; 1 nếu x >= 0 · qua (-2; 0) (0; 2) (2; -1) · f\'(x) qua (…) (…) · tiếp tuyến x = 1.');
+      help('Mỗi dòng một đường, viết được: log_3 x · x^2 nếu 0 <= x <= 3 · -x nếu x < 0; 1 nếu x >= 0 · qua (-2; 0) (0; 2) (2; -1) · gấp khúc (0; 0) (2; 30) (4; 30) · f\'(x) qua (…) (…) · tiếp tuyến x = 1.');
       // nhập hàm bằng bàn phím công thức; một dòng thì sửa dòng ấy, còn "Thêm" viết thêm dòng mới
       const dong1 = (t) => MathExpr.toTex(MathExpr.parse(t.replace(/^\s*(y|f\(x\))\s*=\s*/i, '')));
       const nhapHam = (sua) => {
@@ -1400,6 +1400,7 @@
       add(field('guides', 'Tiệm cận, vd: x = 1, y = 2, y = x + 1'));
       row(field('kieuTC', 'Nét tiệm cận', 'sel', { dut: 'Nét đứt', lien: 'Nét liền' }), field('tenTC', 'Ghi tên tiệm cận', 'chk'));
       add(field('mhx', 'Điểm M trên đồ thị, hạ MH xuống tiệm cận đầu: x ='));
+      add(field('doan', 'Mũi tên đoạn (chu kì), vd: 0; 2pi; -1.5; T = 2π', 'area', { rows: 1 }));
       row(field('shadeA', 'Tô hình phẳng từ x ='), field('shadeB', 'đến x ='));
       help('Hình phẳng giới hạn bởi hàm thứ nhất và hàm thứ hai (hoặc trục Ox nếu chỉ có một hàm).');
       add(field('stroke', 'Độ dày nét', 'num', 0.1));
@@ -2152,7 +2153,7 @@
     const theo = [
       ['Số và đại số', ['x:ins-dathuc', 'h:caygt', 'h:cotnt', 'h:trucso', 'h:hinhps', 'h:sodops', 'h:hangdt']],
       ['Hàm số và toạ độ', ['h:bangdt', 'h:oxy', 'h:conic', 'h:tieptuyen']],
-      ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi', 'h:tronxoay', 'h:oxyz']],
+      ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi', 'h:tronxoay', 'h:matcat', 'h:oxyz']],
       ['Lượng giác', ['h:nuadtron', 'h:nghiemlg']],
       ['Dãy số, tổ hợp, thống kê', ['h:capso', 'h:pascal', 'h:dactrung', 'h:phanbo']],
       ['Chuyên đề', ['h:gauss', 'h:bienhinh', 'h:dothiG', 'h:banve', 'h:laisuat']],
