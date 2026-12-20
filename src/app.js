@@ -1229,6 +1229,19 @@
       B('Đa giác', (n) => n >= 3, 'Nối các điểm thành đa giác', (a) => ['dagiac ' + P(a)]);
       if (dim === 2) B('Độ dài', 2, 'Ghi độ dài thật của đoạn', (a) => ['ghi ' + P(a) + ' = ?']);
       if (dim === 3) {
+        // đường cao của hình chóp: chọn đỉnh (đáy lấy theo lệnh chop), hoặc chọn điểm rồi ba điểm của mặt đáy
+        const chop = String(o.script).match(/^\s*chop\s+([A-Z]'?)[\s.]+([A-Z'_0-9 ]+)/m);
+        const day = N === 4 ? sel.slice(1) : N === 1 && chop && chop[1] === sel[0] ? (chop[2].match(/[A-Z](?:'{1,2}|_?\d)?/g) || []) : [];
+        B('Đường cao xuống đáy', () => day.length >= 3, 'Chọn đỉnh hình chóp rồi bấm: hạ đường vuông góc xuống mặt đáy (hoặc chọn 1 điểm rồi 3 điểm của mặt phẳng)', (a) => {
+          const P3 = Space.points(o.script), S0 = P3[a[0]], kc = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+          const n = freshName(o, 'H'), foot = n + ' = chanmp(' + a[0] + ', ' + day.slice(0, 3).join(', ') + ')';
+          const H = Space.points(o.script + '\n' + foot)[n];
+          if (!S0 || !H) { msg('Không dựng được: ba điểm đáy đang thẳng hàng', true); return []; }
+          const xa = day.slice().sort((x, y) => kc(P3[y], H) - kc(P3[x], H))[0];
+          const trung = day.find((v) => kc(P3[v], H) < 1e-6);
+          // chân trùng một đỉnh đáy (cạnh bên vuông góc với đáy): chỉ cần đánh dấu góc vuông
+          return trung ? ['doan ' + a[0] + trung, 'vuong ' + a[0] + trung + xa] : [foot, 'doan ' + a[0] + n, 'vuong ' + a[0] + n + xa, 'diem ' + n];
+        });
         // các thao tác với mặt phẳng: nhấp vào ô vuông nhỏ ở tên mặt phẳng để chọn
         const pl = PLS[0], need = (np, f) => () => NP === np && f(N);
         const freshParam = (base) => { const used = new Set(Space.params(o.script).map((p) => p.name)); for (let i = 1; ; i++) if (!used.has(base + i)) return base + i; };

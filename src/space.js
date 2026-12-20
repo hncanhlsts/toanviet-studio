@@ -42,7 +42,14 @@
     hbh: (a, b, c) => sub(add(a, c), b),
     doixung: (a, o) => sub(mul(o, 2), a),
     chan: (m, a, b) => (isPl(a) ? footPlane(m, a) : footLine(m, a, b)),
-    chanmp: (m, pl) => { if (!isPl(pl)) throw new Error('chanmp(M, P): P phải là mặt phẳng'); return footPlane(m, pl); },
+    // chanmp(M, P) hoặc chanmp(M, A, B, C): chân đường vuông góc xuống mặt phẳng, dạng ba điểm không vẽ thêm mặt phẳng
+    chanmp: (m, pl, b, c) => {
+      if (isPl(pl)) return footPlane(m, pl);
+      if (!b || !c) throw new Error('chanmp(M, P) hoặc chanmp(M, A, B, C)');
+      const u = sub(b, pl), v = sub(c, pl), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], nn = dot(n, n);
+      if (nn < 1e-12) throw new Error('chanmp: ba điểm đang thẳng hàng');
+      return sub(m, mul(n, dot(n, sub(m, pl)) / nn));
+    },
     doixungmp: (m, pl) => sub(mul(footPlane(m, pl), 2), m),
     // giao(A, B, P): đường thẳng AB cắt mặt phẳng P;  giao(A, B, C, D): hai đường thẳng (đồng phẳng) cắt nhau
     giao: (a, b, c, d) => {

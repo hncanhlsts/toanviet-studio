@@ -308,6 +308,23 @@
     }
   });
 
+  await step('Đường cao xuống đáy: chọn đỉnh S rồi bấm một nút', async () => {
+    __clear(); await w(100);
+    window.__kichban.open(); await w(200);
+    document.getElementById('kbsrc').value = '```toanviet-khonggian\nA = (0, 0, 0)\nB = (4.4, 0, 0)\nC = (4.4, 3.6, 0)\nD = (0, 3.6, 0)\nS = (1.5, 1.8, 4)\nchop S ABCD\n```';
+    document.getElementById('kbok').click(); await w(400);
+    const h = document.querySelector('.obj.sel .pth[data-pt="S"]'), r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    h.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x, clientY: y, button: 0 }));
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x, clientY: y })); await w(200);
+    const nut = [...document.querySelectorAll('#props button')].find((b) => b.textContent === 'Đường cao xuống đáy');
+    ok('chọn S: nút Đường cao bấm được', nut && !nut.disabled);
+    nut.click(); await w(300);
+    const sc = document.querySelector('#props textarea').value;
+    ok('thêm SH vuông góc đáy', /H = chanmp\(S, A, B, C\)\ndoan SH\nvuong SH[A-D]\ndiem H/.test(sc), sc);
+    const svg = document.querySelector('.obj.sel svg').innerHTML;
+    ok('có chấm H trên hình, không báo lỗi', !!document.querySelector('.obj.sel .pth[data-pt="H"]') && !document.querySelector('.obj.sel .empty') && /stroke-dasharray/.test(svg));
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {
