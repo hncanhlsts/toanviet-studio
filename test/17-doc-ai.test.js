@@ -48,9 +48,9 @@ nhom('Bài giải AI: hình do AI dựng được đo theo đề');
 
 nhom('Đề là ảnh: AI chép đề và dựng hình trong một lần');
 {
-  thu('lệnh gửi kèm ảnh: chép nguyên văn đề trong [ĐỀ], một khối toanviet, không giải', () => {
-    const l = LoiNhacAI.nhoAnh();
-    bang([l.startsWith(LoiNhacAI.text()), /\[ĐỀ\][\s\S]*\[\/ĐỀ\]/.test(l), /NGUYÊN VĂN/.test(l), /KHÔNG giải/.test(l)], [true, true, true, true]);
+  thu('lời dặn cài một lần cho Gem: gửi ảnh hay chữ đều trả [ĐỀ] + một khối hình, không giải', () => {
+    const l = LoiNhacAI.gem();
+    bang([l.startsWith(LoiNhacAI.text()), /\[ĐỀ\][\s\S]*\[\/ĐỀ\]/.test(l), /ảnh/.test(l) && /chữ/.test(l), /NGUYÊN VĂN/.test(l), /KHÔNG giải/.test(l), l.length < 20000], [true, true, true, true, true, true]);
   });
   thu('tách đề khỏi câu trả lời: kể cả khi AI in đậm hoặc thoát ký tự Markdown', () => {
     const kb = '```toanviet\nA = (0, 0)\n```';
