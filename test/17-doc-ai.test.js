@@ -59,3 +59,34 @@ nhom('Đề là ảnh: AI chép đề và dựng hình trong một lần');
     bang([a.de, a.conLai.trim(), b.de, LoiNhacAI.tachDe(kb).de, LoiNhacAI.tachDe(kb).conLai], ['Cho tam giác ABC.\nGọi M là trung điểm BC.', kb, 'Cho tam giác ABC.', '', kb]);
   });
 }
+
+nhom('Kịch bản dán vào: thẻ [HÌNH TOANVIET] cũ bị sót');
+{
+  thu('mở bằng ```toanviet, đóng bằng [/HÌNH TOANVIET] (hoặc chỉ còn một thẻ): vẫn đọc đúng', () => {
+    const kb = 'A = (0, 0)\nB = (4, 0)\ndoan AB';
+    bang(['```toanviet\n' + kb + '\n[/HÌNH TOANVIET]', kb + '\n[/HÌNH TOANVIET]', '[HÌNH TOANVIET]\n' + kb].map((t) => BaiGiai.docKhoi(t)[0].script), [kb, kb, kb]);
+  });
+}
+
+nhom('Câu trả lời thật của Gemini (chép bằng nút ở khối mã, không có rào ```)');
+{
+  const kb = 'r = 3\nO = (0, 0)\nB = (-3, 0)\nC = (3, 0)\nA = (-0.7, 3.8)\ndagiac ABC\nduongtron O r\nE = giaotronkhac(A, B, O, r, B)\nF = giaotronkhac(A, C, O, r, C)\nH = giao(C, E, B, F)\ndoan CE BF EF\nnetdut AH\ndiem O E F H\nkiem E tren AB\nkiem F tren AC\nkiem H tren CE\nkiem H tren BF';
+  const de = 'Bài 20. Cho tam giác ABC. Đường tròn tâm O đường kính BC cắt AB, AC ở E và F. Gọi H là giao điểm của CE và BF.\na) Chứng minh AH ⊥ BC.';
+  thu('đọc được cả khối có dòng kiem: chỉ mã, kèm nhãn "Đoạn mã", kèm phần [ĐỀ]', () => {
+    const t = ['', 'Đoạn mã\n', 'Đoạn mã\n\n'].map((p) => p + kb).concat(LoiNhacAI.tachDe('[ĐỀ]\n' + de + '\n[/ĐỀ]\n\nĐoạn mã\n' + kb).conLai);
+    bang(t.map((x) => { const sp = BaiGiai.docKhoi(x)[0]; return sp ? [sp.script === kb, BaiGiai.loiKhoi(sp).length] : null; }), [[true, 0], [true, 0], [true, 0], [true, 0]]);
+  });
+}
+
+nhom('Đề của Gemini: đường tròn đường kính BC cắt hai cạnh');
+{
+  const de = 'Bài 20. Cho tam giác ABC. Đường tròn tâm O đường kính BC cắt AB, AC ở E và F. Gọi H là giao điểm của CE và BF.\na) Chứng minh AH ⊥ BC.\nb) Chứng minh ΔEHF và ΔBHC đồng dạng.';
+  thu('máy đọc đủ mọi ý; đề viết "lần lượt tại" cũng được', () => {
+    const t = DeHinh.norm(de), d = DeY.doc(t), e = DeY.doc(DeHinh.norm(de.replace('AB, AC ở E và F', 'các cạnh AB, AC lần lượt tại E và F')));
+    bang([d.dat, e.dat, d.loi], [true, true, []]);
+  });
+  thu('kịch bản của Gemini đạt bộ đo', () => {
+    const r = DeY.kiemAI(DeHinh.norm(de), 'r = 3\nO = (0, 0)\nB = (-3, 0)\nC = (3, 0)\nA = (-0.7, 3.8)\ndagiac ABC\nduongtron O r\nE = giaotronkhac(A, B, O, r, B)\nF = giaotronkhac(A, C, O, r, C)\nH = giao(C, E, B, F)\ndoan CE BF EF\nnetdut AH');
+    bang([r.dat, r.loi], [true, []]);
+  });
+}

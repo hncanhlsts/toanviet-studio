@@ -46,6 +46,15 @@
     }],
     [re('(?:cho )?(nửa )?đường tròn (?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ])) (?:có )?đường kính XY(?: = 2 R)?'), (s, [nua, A, B]) => {
       if (s.tron) return false;
+      // đường kính là cạnh đã có (cạnh BC của tam giác): tâm là trung điểm cạnh đó
+      if (s.co(A) || s.co(B)) {
+        if (nua || !s.co(A) || !s.co(B) || s.co('O')) return false;
+        s.tron = true; s.kinh = [A, B];
+        s.dung('O', 'O = trungdiem(' + A + ', ' + B + ')');
+        const P = s.diem(); s.dung('r', 'r = ' + Math.round(Math.hypot(P[A][0] - P.O[0], P[A][1] - P.O[1]) * 10000) / 10000);
+        s.ve('duongtron O ' + A); s.ve('diem O'); s.kiem('O' + A + ' = O' + B); s.kiem('O thang ' + A + B);
+        return;
+      }
       s.tron = true; s.nua = !!nua; s.kinh = [A, B];
       s.dung('r', 'r = 3'); s.dung('O', 'O = (0, 0)'); s.dung(A, A + ' = tron(O, r, 180)'); s.dung(B, B + ' = tron(O, r, 0)');
       s.ve(nua ? 'cung O ' + B + ' ' + A : 'duongtron O r'); s.ve('doan ' + A + B); s.ve('diem O'); s.kiem('O' + A + ' = O' + B);
@@ -137,6 +146,16 @@
         s.kiem(G + X + ' vuonggoc ' + s.kinh.join('')); s.kiem(X + G + ' = ' + X + M);
       });
       s.ve('doan ' + C + D); s.ve('doan O' + M); s.ve('vuong O' + M + C); s.ve('vuong ' + C + 'O' + D); s.kiem(M + ' tren ' + C + D); s.kiem('O' + M + ' vuonggoc ' + C + D);
+    }],
+    // đường tròn đường kính BC cắt hai cạnh AB, AC tại E, F (mỗi giao khác đầu mút đường kính)
+    [re('(?:lần lượt )?cắt (?:các |hai )?(?:cạnh |đường thẳng )?XY , XY (?:lần lượt )?(?:tại|ở) (?:các điểm )?X (?:và|,) X'), (s, [a, b, c, d, E, F]) => {
+      if (!s.kinh || s.co(E) || s.co(F)) return false;
+      for (const [u, v, X] of [[a, b, E], [c, d, F]]) {
+        const K = [u, v].find((x) => s.kinh.includes(x)), A = [u, v].find((x) => x !== K);
+        if (!K || s.kinh.includes(A) || !s.co(A) || !s.co('O')) return false;
+        s.dung(X, X + ' = giaotronkhac(' + A + ', ' + K + ', O, ' + K + ', ' + K + ')');
+        s.ve('noi ' + A + K + X); s.kiem(X + ' thang ' + A + K); s.kiem('O' + X + ' = O' + K);
+      }
     }],
     // ===== lớp 9: nội tiếp, đường cao, đường kính, tiếp tuyến =====
     [re('(?:\\( XY [<>] XY \\) )?(?:, )?(?:không cân )?(?:, )?(?:\\( XY [<>] XY \\) )?nội tiếp (?:trong )?(?:đường tròn )?(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: \\( XY [<>] XY \\))?'), (s) => {

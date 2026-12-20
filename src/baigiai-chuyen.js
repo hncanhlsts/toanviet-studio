@@ -63,7 +63,7 @@
   // Dạng chính: khối mã ```toanviet … ``` (hình không gian: ```toanviet-khonggian) — AI nào cũng giữ xuống dòng, có nút Copy.
   // Vẫn đọc: dạng cũ [HÌNH TOANVIET] … [/HÌNH TOANVIET] (kể cả mất dấu "[" đầu), khối mã không nhãn mà nội dung là kịch bản,
   // kịch bản bị dồn thành một dòng (Copilot) — tự tách lại từng lệnh.
-  const LENH = 'doan|netdut|netlien|duongthang|tia|vecto|dagiac|duongtron|ngoaitiep|noitiep|cung|quat|vuong|goc|bang|ssong|to|ghi|diem|an|nhan|nhanmp|thanghang|truc|mp|chop|langtru|tudien|khoi|tru|non|noncut|cau|oxyz';
+  const LENH = 'doan|netdut|netlien|duongthang|tia|vecto|dagiac|duongtron|ngoaitiep|noitiep|cung|quat|vuong|goc|bang|ssong|to|ghi|diem|an|nhan|nhanmp|thanghang|kiem|kichthuoc|chimui|truc|mp|chop|langtru|tudien|khoi|tru|non|noncut|cau|oxyz';
   const DONG_KB = new RegExp("^(?:#|[A-Z](?:'{1,2}|_?\\d+)?\\s*=|[a-z][a-z0-9_]*\\s*=|(?:" + LENH + ")(?:\\s|$))");
   // tách các lệnh bị dồn trên một dòng: trước "X = …", "r = …" (không phải nhãn "nhan X = x") và trước tên lệnh
   // (phần ghi chú sau dấu # giữ nguyên, không tách)
@@ -85,7 +85,7 @@
         .replace(/^\s*(?:[-*•]\s+|\d+[.)]\s+)/, '') // số thứ tự, gạch đầu dòng
         .replace(/[;,]\s*$/, '').trim())
       // dòng nhãn của khung mã trên trang AI ("toanviet", "Copy code", "Sao chép mã") và nhãn câu lọt vào khối
-      .filter((l) => l && !/^(?:toanviet[\w-]*|copy(?: code)?|sao chép(?: mã)?|plaintext|text|code|c[âa]u\s*\d+[a-z]?\s*[.:)]?|bài\s*\d+[a-z]?\s*[.:)]?)$/i.test(l))
+      .filter((l) => l && !/^\[?\s*\/?\s*HÌNH(?: KHÔNG GIAN)? TOANVIET[^\]]*\]?$/i.test(l) && !/^(?:đoạn mã|toanviet[\w-]*|copy(?: code)?|sao chép(?: mã)?|plaintext|text|code|c[âa]u\s*\d+[a-z]?\s*[.:)]?|bài\s*\d+[a-z]?\s*[.:)]?)$/i.test(l))
       .join('\n');
   }
   const coKB = (lines) => lines.length >= 2 && lines.filter((l) => DONG_KB.test(l)).length >= 0.8 * lines.length && lines.some((l) => /^[A-Z](?:'{1,2}|_?\d+)?\s*=\s*\(/.test(l));

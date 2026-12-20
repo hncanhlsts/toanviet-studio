@@ -463,7 +463,7 @@
         '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbanh" title="Đề là ảnh chụp: chép lệnh, gửi kèm ảnh cho ChatGPT / Gemini, rồi dán câu trả lời vào ô 2">📷 Đề là ảnh</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
         '<div id="kbbang" class="kbbang" hidden></div>' +
         '<p class="bghint">Câu trả lời của AI (hoặc các dòng kịch bản tự viết):</p>' +
-        '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n[/HÌNH TOANVIET]"></textarea>' +
+        '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n```"></textarea>' +
         '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbquen" hidden>Quên cách vẽ này</button><button type="button" id="kbkho" title="Chép mọi cách vẽ đã lưu (đề kèm kịch bản) để gửi đi">Chép kho cách vẽ</button><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
       const src = $('#kbsrc'), stat = $('#kbstat');
       const doc = () => BaiGiai.docKhoi(LoiNhacAI.tachDe(src.value).conLai)[0]; // phẳng / không gian: theo thẻ hoặc toạ độ ba số
