@@ -2060,9 +2060,9 @@
     // bảng GT – KL và đặt tính đa thức nằm chung danh sách này (thêm nút thì thanh công cụ xuống hàng)
     const theo = [
       ['Số và đại số', ['x:ins-dathuc', 'h:caygt', 'h:cotnt', 'h:trucso', 'h:hinhps', 'h:sodops', 'h:hangdt']],
-      ['Hàm số và toạ độ', ['h:bangdt', 'h:oxy']],
-      ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi']],
-      ['Lượng giác', ['h:nuadtron']],
+      ['Hàm số và toạ độ', ['h:bangdt', 'h:oxy', 'h:conic', 'h:tieptuyen']],
+      ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi', 'h:tronxoay', 'h:oxyz']],
+      ['Lượng giác', ['h:nuadtron', 'h:nghiemlg']],
     ];
     const tenKhac = { 'x:ins-gtkl': 'Bảng GT – KL (dán đề, tự tách)', 'x:ins-dathuc': 'Đa thức theo cột (cộng, trừ, nhân, chia)' };
     theo.forEach(([nhom, ds]) => {

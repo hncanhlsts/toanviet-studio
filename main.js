@@ -505,6 +505,7 @@ app.on('will-quit', () => { try { if (psProc) psProc.kill(); } catch (e) { /* đ
 ipcMain.handle('test-click', async (e, p) => {
   if (!shotArg) return false;
   const x = Math.round(p.x), y = Math.round(p.y);
+  e.sender.focus(); // cửa sổ thử đang bị che hoặc mất tiêu điểm thì cú nhấp vẫn vào đúng trang
   e.sender.sendInputEvent({ type: 'mouseMove', x, y });
   e.sender.sendInputEvent({ type: 'mouseDown', x, y, button: 'left', clickCount: 1 });
   e.sender.sendInputEvent({ type: 'mouseUp', x, y, button: 'left', clickCount: 1 });

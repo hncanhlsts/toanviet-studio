@@ -174,7 +174,7 @@
   }
   function oxy(o) {
     const diem = list(String(o.diem || '').replace(/\)\s*;/g, ')\n').replace(/\(([^()]*);([^()]*)\)/g, '($1|$2)')).map((t) => { const m = t.match(/^([A-Z]'?)\s*\(([^|]+)\|([^)]+)\)$/); if (!m) throw new Error('Viết điểm dạng M(3; 5/2)'); return { n: m[1], x: num(m[2]), y: num(m[3]) }; });
-    const duong = list(o.duong).map((t) => ({ t, he: docDuong(t) }));
+    const tatCa = list(o.duong), laTron = (t) => /\^\s*2|²/.test(t), duong = tatCa.filter((t) => !laTron(t)).map((t) => ({ t, he: docDuong(t) })), tron = tatCa.filter(laTron).map(docTron);
     let giao = null, note = '';
     if (o.giao && duong.length === 2) {
       const [[a, b, c], [d, e, f]] = duong.map((q) => q.he), D = a * e - b * d;
@@ -183,6 +183,7 @@
     }
     const all = diem.concat(giao ? [giao] : []), pts = all.slice();
     duong.forEach(({ he: [a, b, c] }) => { if (a) pts.push({ x: -c / a, y: 0 }); if (b) pts.push({ x: 0, y: -c / b }); });
+    tron.forEach((c) => pts.push({ x: c.x - c.r, y: c.y - c.r }, { x: c.x + c.r, y: c.y + c.r }));
     const x0 = Math.floor(Math.min(-2, ...pts.map((p) => p.x))) - 1, x1 = Math.ceil(Math.max(2, ...pts.map((p) => p.x))) + 1;
     const y0 = Math.floor(Math.min(-2, ...pts.map((p) => p.y))) - 1, y1 = Math.ceil(Math.max(2, ...pts.map((p) => p.y))) + 1;
     if (x1 - x0 > 60 || y1 - y0 > 60) throw new Error('Toạ độ quá lớn để vẽ');
@@ -208,6 +209,12 @@
       const cach = (u) => Math.min(99, ...all.map((d) => Math.hypot(d.x - p[0] - (q[0] - p[0]) * u, d.y - p[1] - (q[1] - p[1]) * u)));
       const tt = [0.84, 0.16, 0.72, 0.28].reduce((b, u) => (cach(u) > cach(b) + 0.3 ? u : b)), rad = g * Math.PI / 180, lx = X(p[0] + (q[0] - p[0]) * tt) + Math.sin(rad) * s * 0.8, ly = Y(p[1] + (q[1] - p[1]) * tt) - Math.cos(rad) * s * 0.8;
       if (o.nhan !== false) V.svg.push(`<text x="${r1(lx)}" y="${r1(ly)}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${r1(g)} ${r1(lx)} ${r1(ly)})" font-family="Times New Roman, serif" font-style="italic" font-size="${s}" fill="${mau[i % 4]}">${t.replace(/-/g, '−').replace(/[<>&]/g, '')}</text>`);
+    });
+    tron.forEach((c, i) => {
+      V.circle(X(c.x), Y(c.y), r1(c.r * u), 'none', mau[i % 4]);
+      V.line(X(c.x), Y(c.y), X(c.x + c.r * 0.707), Y(c.y + c.r * 0.707), mau[i % 4], 1, true);
+      V.tex(X(c.x + c.r * 0.36) + s * 0.4, Y(c.y + c.r * 0.36) + s * 0.3, 'R=' + canTex(c.r2), { color: mau[i % 4], size: s - 3, ax: 'l' });
+      all.push({ n: i ? 'I_' + (i + 1) : 'I', x: c.x, y: c.y });
     });
     all.forEach((p) => {
       if (p.x) { V.line(X(p.x), Y(0), X(p.x), Y(p.y), null, 0.8, true); if (!Number.isInteger(p.x)) V.tex(X(p.x), Y(0) + s * 1.2, soTex(p.x), { size: s - 3 }); }
@@ -370,11 +377,221 @@
     return V.out(m + W + dx + s * 2, m - dy + H + s * 2.2);
   }
 
+  const ME = () => { if (!root.MathExpr) require('./mathexpr.js'); return root.MathExpr; };
+  const chuanBT = (s) => String(s).replace(/[−–]/g, '-').replace(/²/g, '^2').replace(/³/g, '^3').replace(/(\d),(\d)/g, '$1.$2');
+  const canTex = (v2) => { const r = Math.sqrt(v2); return Math.abs(r - Math.round(r * 1000) / 1000) < 1e-9 ? soTex(r) : '\\sqrt{' + soTex(v2) + '}'; };
+  // khung toạ độ Oxy vừa đủ [x0, x1] × [y0, y1]
+  function khung(o, x0, x1, y0, y1) {
+    const V = Ve(o), s = V.size, u = Math.min(s * 2.6, 460 / (x1 - x0), 360 / (y1 - y0)), X = (x) => 14 + (x - x0) * u, Y = (y) => 14 + (y1 - y) * u;
+    V.arrow(X(x0), Y(0), X(x1) + 6, Y(0)); V.arrow(X(0), Y(y0), X(0), Y(y1) - 6);
+    V.tex(X(x1), Y(0) + s, 'x'); V.tex(X(0) - s * 0.8, Y(y1), 'y'); V.tex(X(0) - s * 0.6, Y(0) + s * 0.8, 'O', { color: '#1f618d' });
+    const duong = (pts, c, w, dash) => { let d = '', ngat = true; pts.forEach(([x, y]) => { if (!isFinite(y) || y < y0 - 1e-9 || y > y1 + 1e-9 || x < x0 - 1e-9 || x > x1 + 1e-9) { ngat = true; return; } d += (ngat ? 'M' : 'L') + r1(X(x)) + ',' + r1(Y(y)); ngat = false; }); if (d) V.path(d, c, w, dash); };
+    const diem = (x, y, ten, dx, dy) => { V.circle(X(x), Y(y), 3, '#c0392b', '#c0392b'); if (ten) V.tex(X(x) + (dx || 0) * s, Y(y) + (dy === undefined ? -0.8 : dy) * s, ten, { color: '#1f618d', size: s - 2 }); };
+    return Object.assign(V, { X, Y, u, duong, diem, W: X(x1) + 22, H: Y(y0) + 14 });
+  }
+  const day = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+
+  // ---------- Ba đường conic ----------
+  function conic(o) {
+    const loai = o.loai || 'elip', xanh = '#2e86c1';
+    if (loai === 'parabol') {
+      const p = num(o.p); if (!(p > 0)) throw new Error('Tham số tiêu p phải lớn hơn 0');
+      const x1 = Math.max(2 * p, 4), h = Math.sqrt(2 * p * x1), K = khung(o, -p / 2 - 1.5, x1 + 0.6, -h - 0.6, h + 0.6);
+      K.duong(day(-h, h, 120).map((y) => [y * y / (2 * p), y]), xanh, 1.7);
+      K.diem(p / 2, 0, 'F', 0.2, 0.9);
+      if (o.tieudiem !== false) K.tex(K.X(p / 2), K.Y(0) - K.size, '\\left(' + soTex(p / 2) + ';0\\right)', { size: K.size - 4 });
+      if (o.chuan) { K.line(K.X(-p / 2), K.Y(-h), K.X(-p / 2), K.Y(h), '#c0392b', 1.2, true); K.tex(K.X(-p / 2) - K.size * 0.8, K.Y(h) + K.size, '\\Delta'); }
+      K.tex(K.X(x1 * 0.62), K.Y(h) + 4, 'y^2=' + (soTex(2 * p) === '1' ? '' : soTex(2 * p)) + 'x');
+      return K.out(K.W, K.H, 'Tiêu điểm F(' + r1(p / 2 * 100) / 100 + '; 0), đường chuẩn x = ' + -r1(p / 2 * 100) / 100);
+    }
+    const a = num(o.a), b = num(o.b), hyp = loai === 'hypebol';
+    if (!(a > 0 && b > 0) || (!hyp && !(a > b))) throw new Error(hyp ? 'a, b phải lớn hơn 0' : 'Elip cần a > b > 0');
+    const c2 = hyp ? a * a + b * b : a * a - b * b, c = Math.sqrt(c2), xm = hyp ? Math.max(2.3 * a, c + 1) : a + 1.2, ym = hyp ? Math.max(b * Math.sqrt(xm * xm / (a * a) - 1), b + 1) : b + 1.2;
+    const K = khung(o, -xm, xm, -ym, ym), s = K.size;
+    if (o.coso) K.poly([[K.X(-a), K.Y(b)], [K.X(a), K.Y(b)], [K.X(a), K.Y(-b)], [K.X(-a), K.Y(-b)]], 'none', '#7f8c8d', 0.9, true);
+    if (hyp) {
+      if (o.tiemcan !== false) [1, -1].forEach((d) => K.duong(day(-xm, xm, 200).map((x) => [x, d * b / a * x]), '#c0392b', 1, true));
+      [1, -1].forEach((d) => { const t = Math.acosh(xm / a); K.duong(day(-t, t, 120).map((u) => [d * a * Math.cosh(u), b * Math.sinh(u)]), xanh, 1.7); });
+    } else K.duong(day(0, 2 * Math.PI, 160).map((t) => [a * Math.cos(t), b * Math.sin(t)]), xanh, 1.7);
+    [-1, 1].forEach((d, i) => {
+      K.diem(d * c, 0, 'F_' + (i + 1), hyp ? d * 0.6 : 0, 0.9);
+      K.diem(d * a, 0, 'A_' + (i + 1), hyp ? -d * 0.7 : d * 0.7, hyp ? 0.9 : -0.7);
+      if (!hyp || o.coso) K.diem(0, d * b, 'B_' + (i + 1), 0.8, -d * 0.6);
+    });
+    const binh = (v) => soTex(v * v);
+    K.tex(K.X(xm * 0.52), K.Y(ym) + s, '\\frac{x^2}{' + binh(a) + '}' + (hyp ? '-' : '+') + '\\frac{y^2}{' + binh(b) + '}=1');
+    if (o.tieudiem !== false) [-1, 1].forEach((d) => K.tex(K.X(d * c), K.Y(0) - s, (d < 0 ? '-' : '') + canTex(c2), { size: s - 4 }));
+    const so = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
+    return K.out(K.W, K.H, 'Tiêu cự 2c = ' + so(2 * c) + ', tâm sai e = c/a ≈ ' + so(c / a));
+  }
+
+  // đường tròn từ phương trình (x − 1)² + (y + 2)² = 9 hoặc x² + y² − 2x + 4y − 4 = 0
+  function docTron(src) {
+    const ve = chuanBT(src).split('=');
+    if (ve.length !== 2) throw new Error('Phương trình đường tròn cần một dấu =: ' + src);
+    const f = ME().compile('(' + ve[0] + ')-(' + ve[1] + ')', ['x', 'y']), f0 = f(0, 0);
+    const A = (f(1, 0) + f(-1, 0)) / 2 - f0, B = (f(0, 1) + f(0, -1)) / 2 - f0, D = (f(1, 0) - f(-1, 0)) / 2, E = (f(0, 1) - f(0, -1)) / 2;
+    const thu = (x, y) => Math.abs(f(x, y) - (A * x * x + B * y * y + D * x + E * y + f0)) < 1e-6;
+    if (!(Math.abs(A) > 1e-9) || Math.abs(A - B) > 1e-9 || !thu(1, 1) || !thu(2, -3) || !thu(3, 2)) throw new Error('Không phải phương trình đường tròn: ' + src);
+    const cx = -D / (2 * A), cy = -E / (2 * A), r2 = cx * cx + cy * cy - f0 / A;
+    if (!(r2 > 1e-9)) throw new Error('Phương trình này không xác định đường tròn (R² ≤ 0): ' + src);
+    return { x: cx, y: cy, r: Math.sqrt(r2), r2 };
+  }
+
+  // ---------- Khối tròn xoay quanh Ox ----------
+  function tronxoay(o) {
+    const g = ME().compile(chuanBT(String(o.ham).replace(/^\s*y\s*=/, ''))), a = num(o.a), b = num(o.b);
+    if (!(b > a)) throw new Error('Cần a < b');
+    const f = (x) => Math.abs(g(x)), xs = day(a, b, 120), ys = xs.map(f);
+    if (ys.some((y) => !isFinite(y))) throw new Error('Hàm số phải xác định trên cả đoạn [a; b]');
+    const m = Math.max(...ys, 1), x0 = Math.min(0, a) - 0.8, x1 = Math.max(0, b) + 1.2, K = khung(o, x0, x1, -m - 0.6, m + 0.6), s = K.size;
+    const tren = xs.map((x, i) => [K.X(x), K.Y(ys[i])]), duoi = xs.map((x, i) => [K.X(x), K.Y(-ys[i])]).reverse();
+    K.poly(tren.concat(duoi), 'rgba(93,173,226,0.22)', 'none', 0);
+    K.duong(xs.map((x, i) => [x, ys[i]]), '#2e86c1', 1.8); K.duong(xs.map((x, i) => [x, -ys[i]]), '#2e86c1', 1.3);
+    const elip = (x, ben) => {
+      const ry = f(x) * K.u, rx = Math.min(ry * 0.28, s * 1.3), cx = K.X(x), cy = K.Y(0);
+      if (ry < 1) return;
+      const nua = (sweep, dash) => K.path(`M${r1(cx)},${r1(cy - ry)}A${r1(rx)},${r1(ry)} 0 0 ${sweep} ${r1(cx)},${r1(cy + ry)}`, '#21618c', 1.2, dash);
+      if (ben === 'phai') { nua(0); nua(1); } else if (ben === 'trai') { nua(0); nua(1, true); } else { nua(0, true); nua(1, true); }
+    };
+    elip(a, 'trai'); elip(b, 'phai'); if (o.lat) elip((a + b) / 2);
+    if (a) K.tex(K.X(a) - s * 0.4, K.Y(0) + s * 0.8, soTex(a)); K.tex(K.X(b) + s * 0.4, K.Y(0) + s * 0.8, soTex(b));
+    const im = ys.indexOf(Math.max(...ys));
+    K.tex(K.X(xs[im]), K.Y(ys[im]) - s, 'y=' + ME().toTex(g.tree));
+    const n = 200, h = (b - a) / n; let t = 0; for (let i = 0; i <= n; i++) t += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * f(a + i * h) ** 2;
+    const tich = t * h / 3, pi = Math.round(tich * 1000) / 1000;
+    return K.out(K.W, K.H, 'V = π∫f²(x)dx ≈ ' + String(pi).replace('.', ',') + 'π ≈ ' + String(Math.round(Math.PI * tich * 100) / 100).replace('.', ','));
+  }
+
+  // ---------- Tiếp tuyến của đồ thị ----------
+  function tieptuyen(o) {
+    const g = ME().compile(chuanBT(String(o.ham).replace(/^\s*y\s*=/, ''))), x0 = num(o.x0), y0 = g(x0), h = 1e-5, k = Math.round((g(x0 + h) - g(x0 - h)) / (2 * h) * 1e6) / 1e6;
+    if (!isFinite(y0) || !isFinite(k)) throw new Error('Hàm số không có đạo hàm tại x₀ = ' + o.x0);
+    const xa = Math.min(0, x0) - 3, xb = Math.max(0, x0) + 3, gan = day(x0 - 2, x0 + 2, 60).map(g).filter(isFinite).concat(0, y0);
+    const ya = Math.max(Math.min(...gan), y0 - 8) - 1, yb = Math.min(Math.max(...gan), y0 + 8) + 1, K = khung(o, xa, xb, ya, yb), s = K.size;
+    K.duong(day(xa, xb, 300).map((x) => [x, g(x)]), '#2e86c1', 1.7);
+    K.duong(day(xa, xb, 400).map((x) => [x, k * (x - x0) + y0]), '#c0392b', 1.5);
+    if (x0) { K.line(K.X(x0), K.Y(0), K.X(x0), K.Y(y0), null, 0.8, true); K.tex(K.X(x0), K.Y(0) + (y0 < 0 ? -s : s), 'x_0', { size: s - 2 }); }
+    if (y0) K.line(K.X(0), K.Y(y0), K.X(x0), K.Y(y0), null, 0.8, true);
+    K.diem(x0, y0, 'M', -0.8, -0.6);
+    const m = Math.round((y0 - k * x0) * 1e4) / 1e4, kk = Math.round(k * 1e4) / 1e4;
+    const vp = (kk ? (kk === 1 ? '' : kk === -1 ? '-' : soTex(kk)) + 'x' : '') + (m ? (m > 0 && kk ? '+' : '') + soTex(m) : kk ? '' : '0');
+    if (o.ghi !== false) K.tex(K.W / 2, K.H + s * 0.8, '\\text{Tiếp tuyến: }y=' + vp, { color: '#c0392b' });
+    return K.out(K.W, K.H + (o.ghi !== false ? s * 1.8 : 0), 'Hệ số góc k = f′(x₀) = ' + String(kk).replace('.', ','));
+  }
+
+  // ---------- Nghiệm phương trình lượng giác trên đường tròn ----------
+  function goPi(t) {
+    for (const d of [1, 2, 3, 4, 6, 12]) { const n = t * d / Math.PI; if (Math.abs(n - Math.round(n)) < 1e-9) { const k = Math.round(n); if (!k) return '0'; const tu = (Math.abs(k) === 1 ? '' : Math.abs(k)) + '\\pi'; return (k < 0 ? '-' : '') + (d === 1 ? tu : '\\frac{' + tu + '}{' + d + '}'); } }
+    return null;
+  }
+  function nghiemlg(o) {
+    const ham = o.ham || 'sin';
+    let src = chuanBT(o.m);
+    const m = ME().compile(src.replace(/√\s*(\d+)/g, 'sqrt($1)'))(0);
+    if (!isFinite(m)) throw new Error('Không hiểu giá trị m: ' + o.m);
+    const mt = /√|sqrt/.test(src) ? ME().toTex(ME().parse(src.replace(/√\s*(\d+)/g, 'sqrt($1)'))) : soTex(m);
+    const V = Ve(o), s = V.size, R = 115 * s / 16, cx = R + s * 2.5, cy = R + s * 2, P = (t) => [cx + R * Math.cos(t), cy - R * Math.sin(t)];
+    V.circle(cx, cy, r1(R)); V.arrow(cx - R - s * 1.5, cy, cx + R + s * 1.8, cy); V.arrow(cx, cy + R + s, cx, cy - R - s * 1.5);
+    V.tex(cx - s * 0.6, cy + s * 0.8, 'O'); V.tex(cx + R + s * 1.5, cy + s, ham === 'tan' ? '\\cos' : 'x'); V.tex(cx - s * 1.1, cy - R - s * 1.2, ham === 'tan' ? '\\sin' : 'y');
+    let goc = [], nghiem = '', note = '';
+    const lech = (t) => goPi(t);
+    if (ham !== 'tan' && Math.abs(m) > 1 + 1e-12) { nghiem = '\\text{Phương trình vô nghiệm vì }|m|>1'; note = 'Vô nghiệm'; }
+    if (ham === 'sin') {
+      V.line(cx - R - s, cy - R * m, cx + R + s, cy - R * m, '#c0392b', 1.4); V.tex(cx - R - s * 1.6, cy - R * m, 'm', { color: '#c0392b' });
+      if (!note) { const al = Math.asin(Math.max(-1, Math.min(1, m))); goc = Math.abs(Math.abs(m) - 1) < 1e-12 ? [al] : [al, Math.PI - al];
+        const t = goc.map((g) => lech(g) || (g === al ? '\\alpha' : '\\pi-\\alpha'));
+        nghiem = t.map((u) => 'x=' + u + '+k2\\pi').join(';\\;'); if (!lech(al)) note = 'α = arcsin m ≈ ' + (al * 180 / Math.PI).toFixed(2) + '°'; }
+    } else if (ham === 'cos') {
+      V.line(cx + R * m, cy - R - s * 0.6, cx + R * m, cy + R + s * 0.6, '#c0392b', 1.4); V.tex(cx + R * m + s * 0.6, cy - R - s * 0.6, 'm', { color: '#c0392b' });
+      if (!note) { const al = Math.acos(Math.max(-1, Math.min(1, m))); goc = Math.abs(Math.abs(m) - 1) < 1e-12 ? [al] : [al, -al];
+        const t = lech(al) || '\\alpha';
+        nghiem = goc.length === 1 ? 'x=' + t + '+k2\\pi' : 'x=\\pm ' + t + '+k2\\pi'; if (!lech(al)) note = 'α = arccos m ≈ ' + (al * 180 / Math.PI).toFixed(2) + '°'; }
+    } else {
+      const al = Math.atan(m), yT = cy - R * Math.max(-2, Math.min(2, m));
+      V.line(cx + R, cy + R + s, cx + R, cy - R - s, '#7f8c8d', 1); V.line(cx - R * Math.cos(al) * 1.15, cy + R * Math.sin(al) * 1.15, cx + R, cy - R * m, '#c0392b', 1.4);
+      if (Math.abs(m) <= 2) { V.circle(cx + R, yT, 3, '#c0392b', '#c0392b'); V.tex(cx + R + s * 0.8, yT, 'T', { color: '#c0392b' }); }
+      goc = [al, al + Math.PI]; const t = lech(al) || '\\alpha'; nghiem = 'x=' + t + '+k\\pi'; if (!lech(al)) note = 'α = arctan m ≈ ' + (al * 180 / Math.PI).toFixed(2) + '°';
+    }
+    if (nghiem.includes('\\alpha')) nghiem += '\\quad(\\' + ham + '\\alpha=' + mt + ')';
+    goc.forEach((g, i) => { const p = P(g); V.line(cx, cy, p[0], p[1]); V.circle(p[0], p[1], 3, '#2e86c1', '#2e86c1'); V.tex(p[0] + s * 0.9 * Math.sign(Math.cos(g) || 1), p[1] - s * 0.7 * (Math.sin(g) >= 0 ? 1 : -1), i ? "M'" : 'M', { color: '#1f618d' }); });
+    const W = Math.max(cx + R + s * 3, nghiem.replace(/\\[a-z]+|[{}\\;]/g, '').length * s * 0.55 + s * 2), H = cy + R + s * 2;
+    V.tex(W / 2, H + s * 2.6, nghiem);
+    V.tex(W / 2, H + s * 0.4, '\\' + ham + ' x=' + mt, { color: '#c0392b' });
+    return V.out(W, H + s * 4.2, note);
+  }
+
+  // ---------- Oxyz: mặt phẳng, đường thẳng, mặt cầu từ phương trình ----------
+  const bo3 = (t, src) => { const v = String(t).split(/[;|]/).map(num); if (v.length !== 3) throw new Error('Cần đủ ba toạ độ: ' + src); return v; };
+  function docMP(src) {
+    const ve = chuanBT(src).replace(/^[^:]*:/, '').split('=');
+    if (ve.length !== 2) throw new Error('Phương trình mặt phẳng cần một dấu =: ' + src);
+    const f = ME().compile('(' + ve[0] + ')-(' + ve[1] + ')', ['x', 'y', 'z']), d = f(0, 0, 0), n = [f(1, 0, 0) - d, f(0, 1, 0) - d, f(0, 0, 1) - d];
+    if (!n.some((v) => Math.abs(v) > 1e-9) || Math.abs(f(2, -3, 5) - (2 * n[0] - 3 * n[1] + 5 * n[2] + d)) > 1e-6) throw new Error('Không phải phương trình mặt phẳng: ' + src);
+    return { n, d };
+  }
+  function oxyz(o) {
+    const vec = '\\(([^()]*)\\)';
+    const mp = list(String(o.mp || '').replace(/;/g, '\n')).map(docMP);
+    const dt = String(o.dt || '').split('\n').map((t) => t.trim()).filter(Boolean).map((t) => { const m = chuanBT(t).match(new RegExp('^([A-Z])\\s*' + vec + '.*?u\\s*' + vec + '$')); if (!m) throw new Error('Viết đường thẳng dạng A(1; 0; 2) u(2; 1; -1)'); const u = bo3(m[3], t); if (!u.some(Boolean)) throw new Error('Vectơ chỉ phương phải khác 0'); return { ten: m[1], A: bo3(m[2], t), u }; });
+    const cau = String(o.cau || '').split('\n').map((t) => t.trim()).filter(Boolean).map((t) => { const m = chuanBT(t).match(new RegExp('^I\\s*' + vec + '\\s*[,;]?\\s*R\\s*=\\s*(.+)$')); if (!m) throw new Error('Viết mặt cầu dạng I(1; 2; 3) R = 2'); const R = num(m[2]); if (!(R > 0)) throw new Error('Bán kính phải lớn hơn 0'); return { I: bo3(m[1], t), R }; });
+    // phép chiếu như SGK: Ox chếch xuống bên trái, Oy sang phải, Oz lên trên
+    const pr = ([x, y, z]) => [y - 0.45 * x, -z + 0.4 * x], tam = [], them = (p) => tam.push(pr(p));
+    const L = 2.5, truc = [[L, 0, 0], [0, L, 0], [0, 0, L]];
+    const hinhMP = mp.map(({ n, d }) => {
+      const chan = n.map((v) => (Math.abs(v) > 1e-9 ? -d / v : null));
+      if (Math.abs(d) > 1e-9 && chan.every((v) => v !== null && Math.abs(v) <= 20)) {
+        chan.forEach((v, i) => { if (Math.abs(v) + 1 > truc[i][i]) truc[i][i] = Math.abs(v) + 1; });
+        return { pts: chan.map((v, i) => [0, 1, 2].map((j) => (i === j ? v : 0))), chan };
+      }
+      // song song với trục hoặc qua O: vẽ một miếng hình bình hành quanh hình chiếu của O
+      const nn = n[0] * n[0] + n[1] * n[1] + n[2] * n[2], H = n.map((v) => -d * v / nn), chuan = (w) => { const l = Math.hypot(...w); return w.map((v) => v / l * 2.2); };
+      const a = chuan(Math.abs(n[0]) + Math.abs(n[1]) > 1e-9 ? [-n[1], n[0], 0] : [1, 0, 0]), b = chuan([n[1] * a[2] - n[2] * a[1], n[2] * a[0] - n[0] * a[2], n[0] * a[1] - n[1] * a[0]]);
+      return { pts: [[1, 1], [-1, 1], [-1, -1], [1, -1]].map(([p, q]) => H.map((v, i) => v + p * a[i] + q * b[i])) };
+    });
+    hinhMP.forEach((h) => h.pts.forEach(them));
+    dt.forEach((d) => { const l = Math.hypot(...d.u); d.P = [-2.5, 2.5].map((t) => d.A.map((v, i) => v + d.u[i] / l * t)); d.P.forEach(them); });
+    cau.forEach((c) => { const [X0, Y0] = pr(c.I); tam.push([X0 - c.R, Y0 - c.R], [X0 + c.R, Y0 + c.R]); });
+    truc.forEach(them); them([0, 0, 0]);
+    const xs = tam.map((p) => p[0]), ys = tam.map((p) => p[1]), xa = Math.min(...xs) - 0.5, xb = Math.max(...xs) + 0.5, ya = Math.min(...ys) - 0.5, yb = Math.max(...ys) + 0.5;
+    const V = Ve(o), s = V.size, k = Math.min(s * 3, 480 / (xb - xa), 420 / (yb - ya)), T = (p) => { const [u, v] = pr(p); return [12 + (u - xa) * k, 12 + (v - ya) * k]; };
+    const O = T([0, 0, 0]), mau = ['#2e86c1', '#e67e22', '#27ae60'];
+    ['x', 'y', 'z'].forEach((ten, i) => {
+      const am = [0, 0, 0]; am[i] = -0.8; const p = T(am), q = T(truc[i]);
+      V.line(p[0], p[1], O[0], O[1], null, 0.9, true); V.arrow(O[0], O[1], q[0], q[1]); V.tex(q[0] + (i === 0 ? -s : s * 0.8), q[1] + (i === 2 ? 0 : s * 0.4), ten);
+    });
+    V.tex(O[0] - s * 0.6, O[1] - s * 0.6, 'O', { color: '#1f618d' });
+    hinhMP.forEach((h, i) => {
+      const c = mau[i % 3], P = h.pts.map(T);
+      V.poly(P, i % 3 === 1 ? 'rgba(230,126,34,0.2)' : i % 3 === 2 ? 'rgba(39,174,96,0.2)' : 'rgba(46,134,193,0.2)', c, 1.2);
+      if (h.chan) h.chan.forEach((v, j) => { V.circle(P[j][0], P[j][1], 2.5, c, c); V.tex(P[j][0] + (j === 2 ? -s * 0.9 : 0), P[j][1] + (j === 2 ? 0 : s * 0.9), soTex(Math.round(v * 1000) / 1000), { size: s - 3 }); });
+      // tên mặt phẳng: tam giác thì ghi ngoài cạnh nối Oy – Oz, miếng phẳng thì ghi ở góc trong (tránh đè gốc O)
+      const ten = h.chan ? [(P[1][0] + P[2][0]) / 2 + s, (P[1][1] + P[2][1]) / 2 - s * 0.7] : [P[0][0] * 0.7 + P[2][0] * 0.3, P[0][1] * 0.7 + P[2][1] * 0.3];
+      V.tex(ten[0], ten[1], '(P' + "'".repeat(i) + ')', { color: c });
+    });
+    dt.forEach((d, i) => {
+      const [p, q] = d.P.map(T), A = T(d.A), l = Math.hypot(...d.u), B = T(d.A.map((v, j) => v + d.u[j] / l * 1.3));
+      V.line(p[0], p[1], q[0], q[1], '#8e44ad', 1.6); V.arrow(A[0], A[1], B[0], B[1], '#c0392b', 2);
+      V.circle(A[0], A[1], 3, '#c0392b', '#c0392b'); V.tex(A[0] + s * 0.3, A[1] - s * 0.9, d.ten);
+      V.tex(B[0] + s * 0.3, B[1] + s * 0.9, '\\vec{u}', { color: '#c0392b' }); V.tex(q[0] + s * 0.6, q[1] - s * 0.6, i ? 'd_' + (i + 1) : 'd', { color: '#8e44ad' });
+    });
+    cau.forEach((c, i) => {
+      const I = T(c.I), r = c.R * k, col = mau[i % 3];
+      V.circle(I[0], I[1], r1(r), 'rgba(46,134,193,0.08)', col);
+      const nua = (sw, dash) => V.path(`M${r1(I[0] - r)},${r1(I[1])}A${r1(r)},${r1(r * 0.32)} 0 0 ${sw} ${r1(I[0] + r)},${r1(I[1])}`, col, 1, dash);
+      nua(1, true); nua(0);
+      V.line(I[0], I[1], I[0] + r * 0.82, I[1] - r * 0.57, col, 1, true);
+      V.tex(I[0] + r * 0.45, I[1] - r * 0.3 - s * 0.6, 'R', { color: col });
+      V.circle(I[0], I[1], 3, '#c0392b', '#c0392b'); V.tex(I[0] - s * 0.3, I[1] + s * 0.9, 'I');
+    });
+    return V.out(24 + (xb - xa) * k, 24 + (yb - ya) * k);
+  }
+
   // ---------- Danh sách ----------
   const F = (k, label, type, extra) => Object.assign({ k, label, type: type || 'text' }, extra);
   const KINDS = {
     bangdt: { ten: 'Bảng giá trị hàm số, đa thức', ve: bangdt, md: { ham: 'y = -2x + 5', xs: '-2; -1; 0; 1; 2', tach: false, giau: false, dothi: false }, o: [F('ham', 'Hàm số / đa thức (y = -1/4x^2, H(x) = x^3 + 2x^2 - 5x - 6)'), F('xs', 'Các giá trị của x (cách nhau dấu ;)'), F('tach', 'Tách từng hạng tử thành hàng riêng', 'chk'), F('giau', 'Để trống giá trị (dấu ?)', 'chk'), F('dothi', 'Vẽ đồ thị với các điểm trong bảng', 'chk')] },
-    oxy: { ten: 'Mặt phẳng toạ độ, giải hệ bằng đồ thị', ve: oxy, md: { diem: 'M(3; 5/2)\nA(2; -3)\nB(-2; 1)', duong: '', giao: true, nhan: true, luoi: false, goc: false }, o: [F('diem', 'Điểm (mỗi dòng một điểm)', 'area'), F('duong', 'Đường thẳng (mỗi dòng một phương trình: 2x - y = 3)', 'area'), F('giao', 'Hai đường thẳng: tìm giao điểm M, kết luận nghiệm', 'chk'), F('nhan', 'Ghi phương trình dọc theo đường', 'chk'), F('luoi', 'Lưới ô vuông', 'chk'), F('goc', 'Ghi bốn góc phần tư I – IV', 'chk')] },
+    oxy: { ten: 'Mặt phẳng toạ độ, giải hệ bằng đồ thị', ve: oxy, md: { diem: 'M(3; 5/2)\nA(2; -3)\nB(-2; 1)', duong: '', giao: true, nhan: true, luoi: false, goc: false }, o: [F('diem', 'Điểm (mỗi dòng một điểm)', 'area'), F('duong', 'Đường thẳng, đường tròn (mỗi dòng một phương trình: 2x - y = 3; (x-1)^2 + y^2 = 4)', 'area'), F('giao', 'Hai đường thẳng: tìm giao điểm M, kết luận nghiệm', 'chk'), F('nhan', 'Ghi phương trình dọc theo đường', 'chk'), F('luoi', 'Lưới ô vuông', 'chk'), F('goc', 'Ghi bốn góc phần tư I – IV', 'chk')] },
     trucso: { ten: 'Cộng, trừ số nguyên trên trục số', ve: trucso, md: { phep: '(-3) + (-5)', ten: true, so: true }, o: [F('phep', 'Phép tính'), F('ten', 'Đặt tên điểm A, B…', 'chk'), F('so', 'Ghi số ở các mốc (tắt để học sinh tự đọc)', 'chk')] },
     caygt: { ten: 'Thừa số nguyên tố: sơ đồ cây', ve: caygt, md: { so: '24', dau: '2 x 12', giau: '' }, o: [F('so', 'Số cần phân tích'), F('dau', 'Tách lần đầu (vd 4 x 6; bỏ trống: ước nguyên tố nhỏ nhất)'), F('giau', 'Số thay bằng ? (vd 12; 2)')] },
     cotnt: { ten: 'Thừa số nguyên tố: sơ đồ cột', ve: cotnt, md: { so: '24', chu: true, giau: '' }, o: [F('so', 'Số cần phân tích'), F('chu', 'Ghi phép chia bên trái', 'chk'), F('giau', 'Số thay bằng ? (vd 6; 3)')] },
@@ -385,6 +602,11 @@
     hangdt: { ten: 'Hằng đẳng thức bằng diện tích', ve: hangdt, md: { loai: 'hieubp', a: '5', b: '3' }, o: [F('loai', 'Hằng đẳng thức', 'sel', { opts: { tong: '(a + b)²', hieu: '(a − b)²', hieubp: 'a² − b²' } }), F('a', 'Độ dài a'), F('b', 'Độ dài b')] },
     bekhoi: { ten: 'Khối trong khối, mực nước trong bể', ve: bekhoi, md: { a: '6', b: '4', c: '5', e: '2', nuoc: '3', ta: 'x+3', tb: 'x+1', tc: 'x+2', te: 'x' }, o: [F('a', 'Bể: chiều dài'), F('b', 'Bể: chiều rộng'), F('c', 'Bể: chiều cao'), F('e', 'Cạnh khối lập phương bên trong (0: không có)'), F('nuoc', 'Mực nước (0: không có)'), F('ta', 'Chữ ghi chiều dài (bỏ trống: ghi số)'), F('tb', 'Chữ ghi chiều rộng'), F('tc', 'Chữ ghi chiều cao'), F('te', 'Chữ ghi cạnh khối trong')] },
     nuadtron: { ten: 'Nửa đường tròn đơn vị (lượng giác)', ve: nuadtron, md: { goc: '135', chieu: true, alpha: false }, o: [F('goc', 'Góc (độ, từ 0 đến 180)'), F('chieu', 'Ghi hình chiếu N, P', 'chk'), F('alpha', 'Ghi α thay cho số đo', 'chk')] },
+    conic: { ten: 'Ba đường conic: elip, hypebol, parabol', ve: conic, md: { loai: 'elip', a: '5', b: '3', p: '2', tieudiem: true, coso: false, tiemcan: true, chuan: true }, o: [F('loai', 'Đường conic', 'sel', { opts: { elip: 'Elip', hypebol: 'Hypebol', parabol: 'Parabol y² = 2px' } }), F('a', 'a (elip, hypebol)'), F('b', 'b (elip, hypebol)'), F('p', 'Tham số tiêu p (parabol)'), F('tieudiem', 'Ghi toạ độ tiêu điểm', 'chk'), F('coso', 'Hình chữ nhật cơ sở', 'chk'), F('tiemcan', 'Tiệm cận (hypebol)', 'chk'), F('chuan', 'Đường chuẩn (parabol)', 'chk')] },
+    tieptuyen: { ten: 'Tiếp tuyến của đồ thị tại một điểm', ve: tieptuyen, md: { ham: 'x^2 - 2x', x0: '2', ghi: true }, o: [F('ham', 'Hàm số y = f(x)'), F('x0', 'Hoành độ tiếp điểm x₀'), F('ghi', 'Ghi phương trình tiếp tuyến', 'chk')] },
+    tronxoay: { ten: 'Khối tròn xoay quanh trục Ox', ve: tronxoay, md: { ham: 'sqrt(x)', a: '0', b: '4', lat: true }, o: [F('ham', 'Hàm số y = f(x), ví dụ sqrt(x), x^2 + 1'), F('a', 'Cận a'), F('b', 'Cận b'), F('lat', 'Vẽ một mặt cắt ở giữa', 'chk')] },
+    nghiemlg: { ten: 'Nghiệm sin x = m, cos x = m, tan x = m', ve: nghiemlg, md: { ham: 'sin', m: '1/2' }, o: [F('ham', 'Phương trình', 'sel', { opts: { sin: 'sin x = m', cos: 'cos x = m', tan: 'tan x = m' } }), F('m', 'Giá trị m (vd 1/2, -√3/2, 1)')] },
+    oxyz: { ten: 'Oxyz: mặt phẳng, đường thẳng, mặt cầu', ve: oxyz, md: { mp: '2x + 3y + 6z = 6', dt: '', cau: '' }, o: [F('mp', 'Mặt phẳng (mỗi dòng một phương trình)', 'area'), F('dt', 'Đường thẳng: A(1; 0; 2) u(2; 1; -1)', 'area'), F('cau', 'Mặt cầu: I(1; 2; 2) R = 2', 'area')] },
   };
 
   function render(o) {

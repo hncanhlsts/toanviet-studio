@@ -675,11 +675,13 @@
     __clear(); await w(50);
     __run('ins-formula'); await w(600);
     const mf = document.getElementById('mf'), val = () => mf.getValue('latex-expanded');
-    const chu = (s) => { mf.setValue(''); mf.focus(); mf.executeCommand(['switchMode', 'text']); mf.insert(s, { mode: 'text' }); };
+    const chu = (s) => { mf.blur(); mf.setValue(''); mf.focus(); mf.executeCommand(['switchMode', 'text']); mf.insert(s, { mode: 'text' }); };
     chu('Thử nghiệm ');
     document.querySelector('#palette button').click(); await w(150);
     ok('nút phân số khi đang gõ chữ: phân số rỗng sau đoạn chữ, chuyển sang gõ toán', /^\\text\{Thử nghiệm \}\\dfrac\{\\placeholder\{\}\}\{\\placeholder\{\}\}$/.test(val()) && mf.mode === 'math' && !/textbackslash/.test(val()), val());
     chu('Ta có ');
+    // bàn phím ảo gắn với ô nhận sự kiện tiêu điểm thật: nhấp vào cuối ô (cửa sổ thử có thể đang không được chọn)
+    { const r = mf.getBoundingClientRect(); await window.api.testClick(r.right - 60, r.top + r.height / 2); await w(250); mf.executeCommand('moveToMathfieldEnd'); if (mf.mode !== 'text') mf.executeCommand(['switchMode', 'text']); mf.dispatchEvent(new FocusEvent('focus')); mf.dispatchEvent(new FocusEvent('focusin', { bubbles: true, composed: true })); await w(100); }
     window.mathVirtualKeyboard.executeCommand(['insert', '\\frac{#@}{#?}']); await w(150);
     ok('bàn phím ảo khi đang gõ chữ: ra công thức', /\\d?frac/.test(val()) && !/textbackslash/.test(val()), val());
     chu('Xét ');
