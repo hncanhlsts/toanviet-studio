@@ -1,6 +1,7 @@
 const { app, BrowserWindow, ipcMain, dialog, clipboard, nativeImage, Menu } = require('electron');
 const fs = require('fs');
 const path = require('path');
+const { ganDuongDan, docAnh } = require('./md-anh.js');
 const BanDung = require('./src/ban-dung.js');
 // số bản dựng (package.json build.buildNumber): bản chỉ sửa lỗi giữ số phiên bản, tăng số này
 const BAN_DUNG = Number((require('./package.json').build || {}).buildNumber) || 0;
@@ -302,8 +303,11 @@ ipcMain.handle('open', async () => {
 ipcMain.handle('openMd', async () => {
   const r = process.env.TVS_MDFILES ? { filePaths: process.env.TVS_MDFILES.split('|') } : await dialog.showOpenDialog(win, { title: 'Mở tệp Markdown của đề (chọn được nhiều tệp)', properties: ['openFile', 'multiSelections'], filters: [{ name: 'Markdown, văn bản', extensions: ['md', 'markdown', 'txt'] }] });
   if (r.canceled || !r.filePaths.length) return null;
-  return r.filePaths.map((f) => ({ name: path.basename(f), text: fs.readFileSync(f, 'utf8') }));
+  return r.filePaths.map((f) => ({ name: path.basename(f), text: ganDuongDan(fs.readFileSync(f, 'utf8'), path.dirname(f)) }));
 });
+// tệp kéo thả vào ô nội dung: ảnh ghi đường dẫn tương đối tính từ thư mục của tệp đó
+ipcMain.handle('ganAnhMd', (e, o) => ganDuongDan(String(o.text || ''), o.file ? path.dirname(o.file) : ''));
+ipcMain.handle('docAnh', (e, src) => docAnh(String(src || ''), (u, opt) => require('electron').net.fetch(u, opt)));
 // ---------- Thư viện của tôi: các công thức, hình hay dùng (lưu trong thư mục dữ liệu của người dùng) ----------
 const libFile = () => path.join(app.getPath('userData'), 'thu-vien.json');
 ipcMain.handle('lib', async (_e, o) => {
@@ -583,10 +587,11 @@ ipcMain.handle('makeDocx', async (e, o) => {
   // chụp hàng loạt xong: trả cửa sổ về kích thước thật (như sau khi chuyển đổi)
   if (capture.keep) { capture.keep = false; try { if (e.sender.debugger.isAttached()) { await e.sender.debugger.sendCommand('Emulation.clearDeviceMetricsOverride'); e.sender.debugger.detach(); } } catch (err) { /* bỏ qua */ } }
   const { buildDocx } = require('./docx-writer');
-  const formulas = {}, figures = {};
+  const formulas = {}, figures = {}, anh = {};
+  for (const a of o.anh || []) anh[a.src] = { png: Buffer.from(a.data, 'base64'), ext: a.ext, w: a.w, h: a.h };
   for (const f of o.formulas || []) { try { formulas[f.latex] = { png: fs.readFileSync(f.file), w: f.w, h: f.h, depthPt: f.depthPt || 0, alt: f.alt }; } catch (err) { /* ảnh lỗi: ghi mã LaTeX */ } }
   for (const f of o.figures || []) { try { figures[f.key] = { png: fs.readFileSync(f.file), w: f.w, h: f.h, alt: f.alt, scale: f.scale || 0.8, align: f.align || '' }; } catch (err) { /* hình lỗi: ghi [THIẾU HÌNH] */ } }
-  const r = buildDocx(o.markup, formulas, { pt: o.pt || 12, figures });
+  const r = buildDocx(o.markup, formulas, { pt: o.pt || 12, figures, anh });
   (o.formulas || []).concat(o.figures || []).forEach((f) => fs.unlink(f.file, () => {}));
   const name = (String(o.name || 'Loi-giai').replace(/[\\/:*?"<>|]+/g, ' ').trim() || 'Loi-giai') + '.docx';
   let file = process.env.TVS_DOCX_OUT || '';
@@ -597,7 +602,7 @@ ipcMain.handle('makeDocx', async (e, o) => {
   }
   try { fs.writeFileSync(file, r.buf); } catch (err) { return { ok: false, error: 'Không ghi được tệp (tệp đang mở trong Word?): ' + err.message }; }
   if (!process.env.TVS_DOCX_OUT) require('electron').shell.openPath(file);
-  return { ok: true, file, count: r.count, missing: r.missing };
+  return { ok: true, file, count: r.count, anh: r.anh, missing: r.missing };
 });
 // Căn lại công thức trong tệp Word (bị mất độ hạ dòng sau khi qua Google Docs): chọn tệp → cửa sổ soạn dựng lại
 // từng công thức → đo nét so với ảnh đang có trong tệp → ghi độ hạ vào bản sao "…-da-can.docx"

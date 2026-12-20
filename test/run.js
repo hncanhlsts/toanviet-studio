@@ -25,6 +25,19 @@ app.whenReady().then(async () => {
   for (const t of tests) await win.webContents.executeJavaScript('{' + fs.readFileSync(path.join(__dirname, t), 'utf8') + '\n};0');
   const res = await win.webContents.executeJavaScript('window.__summary()');
   if (update) { fs.writeFileSync(snapFile, JSON.stringify(res.snaps, null, 1)); console.log('Đã cập nhật ' + Object.keys(res.snaps).length + ' ảnh chuẩn'); }
+  // ảnh trong tệp Markdown (md-anh.js, chạy ở tiến trình chính) và ghép ảnh vào tệp Word
+  {
+    const { ganDuongDan, docAnh, lienKetAnh } = require('../md-anh.js'), { buildDocx } = require('../docx-writer.js');
+    const thuMuc = path.resolve(__dirname), goc = thuMuc.replace(/\\/g, '/').replace(/ /g, '%20');
+    const md = ganDuongDan('![a](h 1.png) <img src="b.png" alt="B"> ![c][x]\n\n```\n![giữ](y.png)\n```\n[x]: https://e.vn/c.png', thuMuc);
+    const png = Buffer.from('iVBORw0KGgo=', 'base64'), w = buildDocx('![a](x.png)\n![b](y.png)', {}, { anh: { 'x.png': { png, ext: 'png', w: 2000, h: 1000 } } });
+    const dat = md.includes('![a](' + goc + '/h%201.png) ![B](' + goc + '/b.png) ![c](https://e.vn/c.png)') && md.includes('![giữ](y.png)')
+      && lienKetAnh('https://drive.google.com/file/d/AbC_1/view?usp=sharing') === 'https://drive.google.com/uc?export=download&id=AbC_1'
+      && !(await docAnh('//may/o/a.png')).ok && !(await docAnh(goc + '/run.js')).ok && !(await docAnh(goc + '/khong-co.png')).ok
+      && w.anh === 1 && w.count === 0 && w.missing.join() === 'y.png';
+    console.log((dat ? '✔' : '✘') + ' ảnh Markdown: đường dẫn, Google Drive, tệp không hợp lệ, ghép vào Word' + (dat ? '' : ' ' + JSON.stringify([md, w.anh, w.count, w.missing])));
+    if (!dat) res.fail++; else res.pass++;
+  }
   console.log(`\nKết quả: ${res.pass} đạt, ${res.fail} lỗi`);
   app.exit(res.fail ? 1 : 0);
 });

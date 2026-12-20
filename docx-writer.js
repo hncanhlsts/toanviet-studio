@@ -50,11 +50,12 @@ function buildDocx(markup, formulas, opts) {
   const media = []; // { name, data }
   const mediaOf = new Map(); // latex -> rId
   const missing = [];
-  let docPrId = 1, count = 0;
-  const rel = (latex, png) => {
+  let docPrId = 1, count = 0, soAnh = 0;
+  const anhNgoai = (opts && opts.anh) || {}; // { [đường dẫn]: { png, ext, w, h } } cho ![chú thích](đường dẫn); w, h tính bằng px
+  const rel = (latex, png, ext) => {
     if (mediaOf.has(latex)) return mediaOf.get(latex);
     const n = media.length + 1, id = 'rIdImg' + n;
-    media.push({ name: 'word/media/image' + n + '.png', data: png, id });
+    media.push({ name: 'word/media/image' + n + '.' + (ext || 'png'), data: png, id });
     mediaOf.set(latex, id);
     return id;
   };
@@ -73,7 +74,7 @@ function buildDocx(markup, formulas, opts) {
     let { w, h } = f, depthPt = f.depthPt || 0;
     if (f.scale) { w *= f.scale; h *= f.scale; }
     if (w > TEXT_W) { const k = TEXT_W / w; w *= k; h *= k; depthPt *= k; } // quá rộng: thu cho vừa trang
-    const id = rel((fig ? 'FIG:' : '') + latex, f.png), n = docPrId++;
+    const id = rel((fig ? 'FIG:' : '') + latex, f.png, f.ext), n = docPrId++;
     count++;
     const cx = Math.round(w * EMU), cy = Math.round(h * EMU);
     const pos = depthPt ? '<w:rPr><w:position w:val="' + -Math.round(depthPt * 2) + '"/></w:rPr>' : '';
@@ -83,13 +84,21 @@ function buildDocx(markup, formulas, opts) {
       '<pic:blipFill><a:blip r:embed="' + id + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>' +
       '</a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
   };
+  // ảnh ngoài (96 px = 72 pt), cao quá một trang thì thu lại
+  const anhRun = (alt, src) => {
+    const a = anhNgoai[src];
+    if (!a) { missing.push(src); return '<w:r><w:t xml:space="preserve">' + X('[KHÔNG LẤY ĐƯỢC ẢNH: ' + (alt || src) + ']') + '</w:t></w:r>'; }
+    const k = Math.min(0.75, TEXT_W / a.w, 640 / a.h);
+    soAnh++; count--;
+    return picRun('ANH:' + src, { png: a.png, ext: a.ext, w: a.w * k, h: a.h * k, alt: alt || 'Ảnh' });
+  };
   const fill = (text, o) => {
     let s = '', pos = 0;
-    const re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g;
+    const re = /\$\$([^$]+)\$\$|\$([^$]+)\$|!\[([^\]]*)\]\(([^)\s]+)\)/g;
     let m;
     while ((m = re.exec(text))) {
       if (m.index > pos) s += textRuns(text.slice(pos, m.index), o);
-      s += picRun((m[1] || m[2]).trim());
+      s += m[4] ? anhRun(m[3], m[4]) : picRun((m[1] || m[2]).trim());
       pos = m.index + m[0].length;
     }
     if (pos < text.length) s += textRuns(text.slice(pos), o);
@@ -120,7 +129,8 @@ function buildDocx(markup, formulas, opts) {
       if (cap) body.push(para(fill(cap, { italic: true, size: PT - 1 }), { align: 'center', after: 6 }));
       continue;
     }
-    if (ln.startsWith('#T ')) body.push(para(fill(ln.slice(3), { bold: true, size: PT + 3, color: BLUE }), { align: 'center', after: 2 }));
+    if (/^!\[[^\]]*\]\([^)\s]+\)$/.test(ln)) body.push(para(fill(ln, {}), { align: 'center', before: 4, after: 6 }));
+    else if (ln.startsWith('#T ')) body.push(para(fill(ln.slice(3), { bold: true, size: PT + 3, color: BLUE }), { align: 'center', after: 2 }));
     else if (ln.startsWith('#S ')) body.push(para(fill(ln.slice(3), { italic: true }), { align: 'center', after: 10 }));
     else if (ln.startsWith('#H1 ')) body.push(para(fill(ln.slice(4), { bold: true, size: PT + 1, color: BLUE }), { align: 'left', before: 10, after: 6, keep: true, outline: 0 }));
     else if (ln.startsWith('#H2 ')) body.push(para(fill(ln.slice(4), { bold: true, color: BLUE }), { align: 'left', before: 6, after: 3, keep: true, outline: 1 }));
@@ -166,7 +176,7 @@ function buildDocx(markup, formulas, opts) {
     '<Relationship Id="rIdFoot" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' +
     media.map((m) => '<Relationship Id="' + m.id + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="' + m.name.slice(5) + '"/>').join('') + '</Relationships>';
   const types = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
-    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>' +
     '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
     '<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>' +
     '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
@@ -190,7 +200,7 @@ function buildDocx(markup, formulas, opts) {
     { name: 'word/_rels/document.xml.rels', data: docRels },
     ...media.map((m) => ({ name: m.name, data: m.data })),
   ]);
-  return { buf, missing, count };
+  return { buf, missing, count, anh: soAnh };
 }
 
 module.exports = { buildDocx, zip, crc32 };

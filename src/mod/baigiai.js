@@ -39,15 +39,50 @@
     }
 
     // ---------- Xem trước ----------
+    // ---------- Ảnh ngoài: ![chú thích](đường dẫn) — tải một lần, đổi sang PNG / JPEG cho cả xem trước và tệp Word ----------
+    const anhCache = new Map(); // đường dẫn → Promise; xong thì có .kq = { url, w, h } hoặc { loi }
+    const RE_ANH = /!\[([^\]]*)\]\(([^)\s]+)\)/g;
+    const veAnh = (r) => new Promise((ok) => {
+      const img = new Image();
+      img.onload = () => {
+        const w0 = img.naturalWidth || 480, h0 = img.naturalHeight || 320, k = Math.min(1, 2000 / Math.max(w0, h0));
+        const c = document.createElement('canvas'); c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
+        const x = c.getContext('2d'), jpg = r.mime === 'image/jpeg';
+        x.drawImage(img, 0, 0, c.width, c.height);
+        // kích thước trong Word tính theo ảnh gốc, ảnh đã thu nhỏ vẫn hiện đúng cỡ
+        ok({ url: c.toDataURL(jpg ? 'image/jpeg' : 'image/png', 0.9), ext: jpg ? 'jpg' : 'png', w: w0, h: h0 });
+      };
+      img.onerror = () => ok({ loi: 'tệp ảnh hỏng hoặc định dạng không đọc được' });
+      img.src = 'data:' + r.mime + ';base64,' + r.data;
+    });
+    function taiAnh(src, xong) {
+      let p = anhCache.get(src);
+      if (!p) {
+        p = (api && api.docAnh ? api.docAnh(src) : Promise.resolve({ ok: false, error: 'bản này không tải được ảnh' }))
+          .then((r) => (r.ok ? veAnh(r) : { loi: r.error })).then((kq) => { p.kq = kq; if (xong) xong(); return kq; });
+        anhCache.set(src, p);
+      }
+      return p;
+    }
+    function anhHtml(alt, src) {
+      const p = taiAnh(src, () => { if (lamMoi) lamMoi(); });
+      if (!p.kq) return '<span class="bgerr">Đang tải ảnh ' + esc(alt) + '…</span>';
+      if (p.kq.loi) return '<span class="bgerr">Không lấy được ảnh ' + esc(alt || src) + ': ' + esc(p.kq.loi) + '</span>';
+      return '<img alt="' + esc(alt) + '" src="' + p.kq.url + '" style="max-width:100%;vertical-align:middle">';
+    }
+    let lamMoi = null;
     function fillHtml(text) {
       let s = '', pos = 0;
-      const re = /\$\$([^$]+)\$\$|\$([^$]+)\$/g;
+      const re = /\$\$([^$]+)\$\$|\$([^$]+)\$|!\[([^\]]*)\]\(([^)\s]+)\)/g;
       let m;
       const txt = (t) => esc(t).split('**').map((x, k) => (k % 2 ? '<b>' + x + '</b>' : x)).join('');
       while ((m = re.exec(text))) {
         if (m.index > pos) s += txt(text.slice(pos, m.index));
-        const l = (m[1] || m[2]).trim();
-        s += '<span class="bgf' + (bad(l) ? ' bgbad' : '') + '" title="' + esc(l) + '">' + tex(l, false) + '</span>';
+        if (m[4]) s += anhHtml(m[3], m[4]);
+        else {
+          const l = (m[1] || m[2]).trim();
+          s += '<span class="bgf' + (bad(l) ? ' bgbad' : '') + '" title="' + esc(l) + '">' + tex(l, false) + '</span>';
+        }
         pos = m.index + m[0].length;
       }
       return s + txt(text.slice(pos));
@@ -84,9 +119,10 @@
     let loi = []; // hình chưa vẽ đủ của lần dựng hình gần nhất
 
     // chuẩn hoá nội dung dán vào rồi tự thêm hình
-    function convert(raw) {
-      const r = BaiGiai.fromText(raw);
+    function convert(raw, opt) {
+      const r = BaiGiai.fromText(raw, opt);
       mergeNotes(r.notes);
+      if (opt && opt.taiLieu) return r.markup; // tài liệu thường: không tự vẽ thêm hình
       const f = BaiGiai.figures(r.markup);
       mergeNotes(f.notes);
       loi = f.loi || [];
@@ -151,7 +187,7 @@
     function openBaiGiai(mode) {
       notes = {}; loi = []; tongCau = 0; phan = { co: new Set(), tong: 0 };
       const deMode = mode === 'de' || mode === 'md';
-      const d = modal('bgdlg', deMode ? 'Chuyển đề PDF / ảnh → tài liệu Word' : 'Bài giải AI → tài liệu Word');
+      const d = modal('bgdlg', mode === 'md' ? 'Tệp Markdown → tài liệu Word' : deMode ? 'Chuyển đề PDF / ảnh → tài liệu Word' : 'Bài giải AI → tài liệu Word');
       d.classList.add('bgdlg');
       const body = d.querySelector('.tvbody');
       body.innerHTML = (deMode
@@ -191,7 +227,9 @@
         if (!ds || !ds.length) return;
         const xs = ds.map((f) => ({ name: f.name, text: String(f.text).replace(/^\ufeff/, ''), k: soPhan(f.text) }))
           .sort((a, b) => (a.k !== null && b.k !== null ? a.k - b.k : a.name.localeCompare(b.name, 'vi', { numeric: true })));
-        themVao(xs.map((x) => x.text).join('\n\n'));
+        const gop = xs.map((x) => x.text).join('\n\n');
+        // không có "Câu n.", "Bài n." hay "Lời giải": tài liệu Markdown thường, giữ nguyên dấu đầu dòng, câu chữ
+        themVao(gop, { taiLieu: !/^\s*(?:#{1,6}\s*)?(?:\*\*)?\s*(?:Câu|Bài)\s*\d|lời giải/im.test(gop) });
         msg('Đã mở ' + xs.length + ' tệp' + (xs.length > 1 ? ' (ghép theo thứ tự: ' + xs.map((x) => x.name).join(', ') + ')' : ''));
       };
       const moTep = async () => { if (api && api.openMd) napTep(await api.openMd()); };
@@ -201,7 +239,7 @@
         const fs0 = [...((e.dataTransfer && e.dataTransfer.files) || [])].filter((f) => /\.(md|markdown|txt)$/i.test(f.name));
         if (!fs0.length) return;
         e.preventDefault();
-        napTep(await Promise.all(fs0.map(async (f) => ({ name: f.name, text: await f.text() }))));
+        napTep(await Promise.all(fs0.map(async (f) => ({ name: f.name, text: api && api.ganAnhMd ? await api.ganAnhMd(f, await f.text()) : await f.text() }))));
       });
       // dòng cuối AI ghi "Tổng số câu: n": nhớ số câu để đối chiếu, bỏ khỏi nội dung
       const layTong = () => {
@@ -326,11 +364,11 @@
       }
       // thêm nội dung AI chép (dán hoặc mở tệp): ô trống thì dựng mới, có rồi thì nối vào chỗ con trỏ;
       // hình kịch bản của phần nối thêm đánh số tiếp (tv1, tv2… của phần sau không trùng phần trước)
-      function themVao(raw) {
+      function themVao(raw, opt) {
         raw = layPhan(raw);
-        if (!src.value.trim()) src.value = convert(raw);
+        if (!src.value.trim()) src.value = convert(raw, opt);
         else {
-          const r = BaiGiai.fromText(raw); mergeNotes(r.notes);
+          const r = BaiGiai.fromText(raw, opt); mergeNotes(r.notes);
           const n0 = Math.max(0, ...src.value.split('\n').map((l) => { const m = /^#FIG tv(\d+) /.exec(l); return m ? +m[1] : 0; }));
           const mk = n0 ? r.markup.replace(/^(#FIG|\[FIG) tv(\d+)/gm, (m0, p, k) => p + ' tv' + (+k + n0)) : r.markup;
           // nối vào giữa: phần chèn đứng thành dòng riêng, không dính vào dòng trước / sau
@@ -358,6 +396,7 @@
         if (kr) { const q = 'Còn ' + kr + ' chỗ AI đọc không rõ ([KHÔNG RÕ: …]). Vẫn tạo tài liệu Word?'; if (!(await (api && api.confirm ? api.confirm(q) : window.confirm(q)))) return; }
         make(src.value);
       };
+      lamMoi = () => { if (d.open) refresh(); };
       refresh();
       d.showModal();
       src.focus();
@@ -409,10 +448,16 @@
           if (r) figs.push({ key, file: r.file, w: r.w, h: r.h, alt: 'TVS1:' + objToB64(o), scale: specs[key].scale || 0.8, align: specs[key].align === 'left' ? 'left' : '' });
         }
       } finally { S.objs = saved; S.sel = savedSel; renderAll(); if (btn) btn.disabled = false; }
+      const anh = [];
+      for (const src of new Set([...markup.matchAll(RE_ANH)].map((m) => m[2]))) {
+        say('Đang lấy ảnh…');
+        const kq = await taiAnh(src);
+        if (!kq.loi) anh.push({ src, ext: kq.ext, w: kq.w, h: kq.h, data: kq.url.slice(kq.url.indexOf(',') + 1) });
+      }
       say('Đang ghép tệp Word…');
-      const r = await api.makeDocx({ markup, formulas: out, figures: figs, pt, name: title || 'Loi-giai' });
+      const r = await api.makeDocx({ markup, formulas: out, figures: figs, anh, pt, name: title || 'Loi-giai' });
       say('');
-      if (r.ok) msg('Đã tạo ' + r.file + ' — ' + r.count + ' công thức, hình ToanViet' + (r.missing.length ? '; ' + r.missing.length + ' mục lỗi giữ dạng chữ' : '') + '. Nhấp đúp trong Word để sửa bằng ToanViet.');
+      if (r.ok) msg('Đã tạo ' + r.file + ' — ' + r.count + ' công thức, hình ToanViet' + (r.anh ? ', ' + r.anh + ' ảnh' : '') + (r.missing.length ? '; ' + r.missing.length + ' mục lỗi giữ dạng chữ' : '') + '. Nhấp đúp trong Word để sửa bằng ToanViet.');
       else if (!r.canceled) msg(r.error || 'Không tạo được tài liệu Word', true);
       return r;
     }

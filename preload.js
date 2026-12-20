@@ -1,4 +1,4 @@
-const { contextBridge, ipcRenderer } = require('electron');
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const argVal = (name) => { const a = process.argv.find((t) => t.startsWith(name + '=')); return a ? a.slice(name.length + 1) : ''; };
 
@@ -9,6 +9,8 @@ contextBridge.exposeInMainWorld('api', {
   renderPng: (target, withData, release) => ipcRenderer.invoke('renderPng', target, !!withData, !!release),
   renderBatch: (ids) => ipcRenderer.invoke('renderBatch', ids),
   makeDocx: (o) => ipcRenderer.invoke('makeDocx', o),
+  ganAnhMd: (file, text) => ipcRenderer.invoke('ganAnhMd', { file: webUtils.getPathForFile(file), text }),
+  docAnh: (src) => ipcRenderer.invoke('docAnh', src),
   pubInfo: (change) => ipcRenderer.invoke('pubInfo', change),
   pubRun: () => ipcRenderer.invoke('pubRun'),
   pubLink: () => ipcRenderer.invoke('pubLink'),
