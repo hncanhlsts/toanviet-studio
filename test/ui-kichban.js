@@ -287,6 +287,27 @@
     ok('chèn được hình vào trang', document.querySelectorAll('.obj').length === truoc + 1);
   });
 
+  await step('Kéo tự do đỉnh hình phẳng và hình không gian', async () => {
+    const keo = async (name, dx, dy, alt) => {
+      const h = document.querySelector('.obj.sel .pth[data-pt="' + name + '"]'), r = h.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const ev = (t, px, py, el) => el.dispatchEvent(new PointerEvent(t, { bubbles: true, clientX: px, clientY: py, button: 0, altKey: !!alt }));
+      ev('pointerdown', x, y, h); ev('pointermove', x + dx, y + dy, window); ev('pointerup', x + dx, y + dy, window); await w(200);
+    };
+    for (const [type, kind, dinh] of [['plane', 'hinhthang', 'B'], ['space', 'k_chop4sa', 'C']]) {
+      __clear(); await w(100);
+      window.__kichban.open(); await w(200);
+      document.getElementById('kbsrc').value = type === 'plane' ? '```toanviet\nday = 3\nD = (0, 0)\nC = (6, 0)\nA = (1, 3)\nB = (1 + day, 3)\ndagiac ABCD\nssong AB DC\n```' : '```toanviet-khonggian\na = 4\nA = (0, 0, 0)\nB = (a, 0, 0)\nC = (a, 3, 0)\nD = (0, 3, 0)\nS = (0, 0, 4)\nchop S ABCD\nvuong ABC\n```';
+      document.getElementById('kbok').click(); await w(400);
+      const cb = document.getElementById('keotudo');
+      ok(type + ': có ô Kéo tự do', !!cb);
+      cb.click(); await w(200);
+      await keo(dinh, 60, -40);
+      const sc = document.querySelector('#props textarea') ? document.querySelector('#props textarea').value : '';
+      ok(type + ': đỉnh thành toạ độ số sau khi kéo', new RegExp('(^|\\n)' + dinh + ' = \\(-?[\\d.]+, ').test(sc), sc);
+      ok(type + ': bỏ kí hiệu không còn đúng', !/\n(ssong|vuong) /.test(sc), sc);
+    }
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {

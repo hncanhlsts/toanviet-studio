@@ -1197,7 +1197,12 @@
     const quickEd = (dim) => {
       const sel = ptSel(o), N = sel.length, Q = (t) => t, PLS = dim === 3 ? plSel(o) : [], NP = PLS.length;
       h4('Dựng nhanh');
-      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp vào các chấm tròn trên hình để chọn điểm (nhấp lại để bỏ). Chấm xanh dương: kéo để đổi toạ độ; chấm xanh lá: kéo để đổi thông số (a, h, góc…); chấm rỗng: điểm dựng từ điểm khác.');
+      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp vào các chấm tròn trên hình để chọn điểm (nhấp lại để bỏ). Chấm xanh dương: kéo để đổi toạ độ; chấm xanh lá: kéo để đổi thông số (a, h, góc…); chấm rỗng: điểm dựng từ điểm khác. Giữ <b>Alt</b> khi kéo: thả hẳn điểm khỏi ràng buộc.');
+      const td = mk('label'); td.style.cssText = 'display:flex;gap:6px;align-items:center;margin:2px 0 6px;font-size:12px';
+      td.title = 'Đỉnh đi theo chuột, không giữ dạng hình thang, tam giác đều… của mẫu. Điểm dựng (trung điểm, giao điểm) vẫn bám theo.';
+      td.innerHTML = '<input type="checkbox" id="keotudo"' + (o.tudo ? ' checked' : '') + '> <b>Kéo tự do các đỉnh</b> (tứ giác bất kỳ…)';
+      td.querySelector('input').onchange = (ev) => { o.tudo = ev.target.checked || undefined; renderObj(o); commit(); buildProps(); };
+      add(td);
       const box = mk('div'); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px';
       const addLines = (lines) => { o.script = String(o.script || '').replace(/\s*$/, '') + '\n' + lines.join('\n'); S.ptSel = null; renderObj(o); commit(); buildProps(); };
       const B = (label, need, title, fn) => { const b = mk('button', '', label); b.title = title; b.style.cssText = 'width:auto;padding:3px 8px;font-size:12px;margin:0'; const ok = typeof need === 'number' ? N === need : need(N); b.disabled = !ok; b.onclick = () => addLines(fn(sel)); box.appendChild(b); };

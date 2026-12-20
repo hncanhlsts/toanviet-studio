@@ -73,8 +73,44 @@
     }
     return v;
   }
+  // kéo tự do (ô "Kéo tự do" hoặc giữ Alt): đổi điểm dựng theo thông số / công thức thành điểm có toạ độ số, bỏ ràng buộc
+  function detach(o, name, view) {
+    const M = o.type === 'space' ? Space : Plane, p = M.points(o.script)[name];
+    const L = String(o.script || '').split('\n'), re = new RegExp('^\\s*' + name + '\\s*=');
+    const i = L.findIndex((l) => re.test(l));
+    if (!p || !p.every(isFinite) || i < 0) return null;
+    const v = (o.type === 'space' && view.oxyz ? [-p[1], p[0], p[2]] : p).map((x) => Math.round(x * 100) / 100 || 0);
+    const k = L[i].indexOf('#'), cm = k >= 0 ? L[i].slice(k) : '';
+    L[i] = name + ' = (' + v.join(', ') + ')' + (cm ? '   ' + cm : '');
+    o.script = L.join('\n');
+    return { i, v, cm };
+  }
+  // sau khi kéo tự do: kí hiệu vuông góc, song song, bằng nhau không còn đúng thì bỏ (hình không được ghi sai)
+  function dropMarks(o, name) {
+    const M = o.type === 'space' ? Space : Plane, P = M.points(o.script), bo = [];
+    const sub = (a, b) => a.map((t, i) => t - b[i]), len = (a) => Math.hypot(...a);
+    const cos = (u, v) => u.reduce((s, t, i) => s + t * v[i], 0) / (len(u) * len(v) || 1);
+    const L = String(o.script).split('\n').map((ln) => {
+      const m = ln.match(/^(\s*(vuong|ssong|bang)\s+)([A-Z'_0-9 ,]+?)(\s*(?:(?:=|#|x\d).*)?)$/);
+      if (!m) return ln;
+      const groups = m[3].split(/[\s,]+/).filter(Boolean), pts = (g) => (g.match(/[A-Z](?:'{1,2}|_?\d)?/g) || []);
+      if (!groups.some((g) => pts(g).includes(name)) || !groups.every((g) => pts(g).every((n) => P[n]))) return ln;
+      let keep;
+      if (m[2] === 'vuong') keep = groups.filter((g) => { const [a, b, c] = pts(g).map((n) => P[n]); const ok = c && Math.abs(cos(sub(a, b), sub(c, b))) < 0.02; if (!ok) bo.push('vuông góc ' + g); return ok; });
+      else {
+        const seg = groups.map((g) => { const [a, b] = pts(g).map((n) => P[n]); return b ? sub(b, a) : null; });
+        const ok = seg.every(Boolean) && seg.every((u) => (m[2] === 'ssong' ? Math.abs(cos(u, seg[0])) > 0.9998 : Math.abs(len(u) - len(seg[0])) < 0.02 * len(seg[0])));
+        keep = ok ? groups : [];
+        if (!ok) bo.push((m[2] === 'ssong' ? 'song song ' : 'bằng nhau ') + groups.join(' '));
+      }
+      return keep.length === groups.length ? ln : keep.length ? m[1] + keep.join(' ') + m[4] : null;
+    });
+    o.script = L.filter((l) => l !== null).join('\n');
+    return bo;
+  }
   function pointHandles(o, res) {
     const fr = freePts(o), pp = paramPts(o), on = ptSel(o);
+    if (o.tudo) for (const n in pp) fr[n] = fr[n] || true;
     return Object.keys(res.pts).map((n) => {
       const p = res.pts[n], k = on.indexOf(n);
       return `<div class="pth${fr[n] ? ' drag' : pp[n] ? ' pdrag' : ''}${k >= 0 ? ' on' : ''}" data-pt="${n}" style="left:${Math.round(p[0])}px;top:${Math.round(p[1])}px" title="${n}${fr[n] ? ' — kéo để di chuyển' : pp[n] ? ' — kéo để đổi thông số ' + pp[n].join(', ') : ' — điểm dựng, nhấp để chọn'}">${k >= 0 ? k + 1 : ''}</div>`;
@@ -87,18 +123,23 @@
     for (let i = 1; ; i++) if (!u.has((pref || 'M') + i)) return (pref || 'M') + i;
   }
   function pointDrag(e, o, el, name) {
-    const fr = freePts(o)[name], view = o._res && o._res.view;
-    const pnames = !fr ? paramPts(o)[name] : null, M = o.type === 'space' ? Space : Plane;
+    const view = o._res && o._res.view;
+    let fr = freePts(o)[name];
+    const tudo = !fr && (e.altKey || (o.tudo && !!paramPts(o)[name]));
+    let tach = false;
+    const pnames = !fr && !tudo ? paramPts(o)[name] : null, M = o.type === 'space' ? Space : Plane;
     const pstart = pnames ? pnames.map((n) => (M.params(o.script).find((p) => p.name === n) || {}).value) : null;
     const wstart = pnames ? (M.points(o.script)[name] || null) : null;
-    const p0 = { x: e.clientX, y: e.clientY }, start = fr ? fr.v.slice() : null;
+    const p0 = { x: e.clientX, y: e.clientY };
+    let start = fr ? fr.v.slice() : null;
     let moved = false;
-    if ((fr || (pnames && wstart)) && view) o._view = Object.assign({}, view);
+    if ((fr || tudo || (pnames && wstart)) && view) o._view = Object.assign({}, view);
     const fmt = (v) => { const r = Math.round(v * 100) / 100; return String(Object.is(r, -0) ? 0 : r); };
     const mv = (ev) => {
       const dx = (ev.clientX - p0.x) / S.zoom, dy = (ev.clientY - p0.y) / S.zoom;
       if (!moved && Math.hypot(dx, dy) < 3) return;
       moved = true;
+      if (tudo && !fr && view) { fr = detach(o, name, view); if (fr) { start = fr.v.slice(); tach = true; } }
       if (pnames && wstart && view) { dragParams(ev, dx, dy); return; }
       if (!fr || !view) return;
       let d;
@@ -141,7 +182,12 @@
       window.removeEventListener('pointermove', mv);
       window.removeEventListener('pointerup', up);
       delete o._view;
-      if (moved && (fr || pnames)) { renderObj(o); commit(); buildProps(); return; }
+      if (moved && (fr || pnames)) {
+        const bo = tach || (o.tudo && fr) ? dropMarks(o, name) : [];
+        renderObj(o); commit(); buildProps();
+        if (bo.length) msg('Đã bỏ kí hiệu không còn đúng: ' + bo.join(', ') + ' (Ctrl+Z để lấy lại)');
+        return;
+      }
       if (!moved) { // nhấp: chọn / bỏ chọn điểm để dựng nhanh
         if (!S.ptSel || S.ptSel.id !== o.id) S.ptSel = { id: o.id, names: [], planes: [] };
         const k = S.ptSel.names.indexOf(name);
