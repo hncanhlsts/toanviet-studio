@@ -56,7 +56,8 @@ Tên điểm: một chữ in hoa, có thể thêm ' hoặc chữ số: A, B', H1
 | E = dat(A, B, 3) ; E = dat(A, B, C, D) | điểm trên tia AB, cách A một đoạn 3 / bằng đoạn CD |
 | M = tron(O, r, 120) ; M = tron(O, A, 120) | điểm trên đường tròn tâm O, bán kính r (hoặc OA), ở góc 120° |
 | N = giaotronkhac(M, H, O, r, M) | giao thứ hai (khác M) của đường thẳng MH với đường tròn (O; r) |
-| E = giaotron(P, Q, O, r, 1) | giao của đường thẳng PQ với đường tròn: 1 = giao thứ nhất theo hướng P → Q, 2 = giao thứ hai |
+| E = giaotron(P, Q, O, r, 1) | giao của đường thẳng PQ với đường tròn: 1 = gặp TRƯỚC khi đi từ P đến Q, 2 = gặp SAU. Dây AB vuông góc đường kính tại D, muốn A ở trên: dựng H2 phía trên D rồi A = giaotron(D, H2, O, r, 2), B = giaotron(D, H2, O, r, 1) |
+| C = giaotron(M, B, M, A, 2) | điểm trên tia MB sao cho MC = MA (chắc chắn đúng phía, KHÔNG dùng quay rồi đoán chiều) |
 | B = tiepdiem(A, O, r, 1) ; C = tiepdiem(A, O, r, 2) | hai tiếp điểm của tiếp tuyến kẻ từ A (A ở ngoài đường tròn) |
 | M = tohop(0.5, A, 0.5, B) | điểm theo đẳng thức vectơ (tổng hệ số bằng 1) |
 
@@ -300,6 +301,15 @@ a | xanh
 '''
 
 ## 8. Trước khi gửi, tự kiểm tra
+
+BẮT BUỘC: cuối kịch bản hình phẳng, mỗi điều kiện vị trí của đề viết thêm một dòng kiem (không vẽ gì, ToanViet đo lại trên hình và báo nếu sai):
+
+| Viết | Đề nói |
+|---|---|
+| kiem C tren MB | C nằm trên đoạn (dây) MB; D nằm giữa O và Q: kiem D tren OQ |
+| kiem M cung AP O | M trên cung nhỏ AP của đường tròn tâm O |
+| kiem AM = CM | hai đoạn bằng nhau |
+| kiem AB vuonggoc PQ | vuông góc (song song: kiem AB ssong CD) |
 
 - Mọi điểm dùng trong một dòng đã được dựng ở dòng trước. Tên phép dựng, tên lệnh viết đúng như bảng (không dấu, chữ thường).
 - Mọi quan hệ của đề đều có trong kịch bản (song song bằng tinhtien, vuông góc bằng chan / quay 90, giao bằng giao…).

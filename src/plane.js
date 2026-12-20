@@ -68,13 +68,43 @@
   };
 
   function build(script) {
-    const P = {}, V = {}, cmds = [], errors = [], hidden = new Set(), relabel = {}, dots = new Set();
+    const P = {}, V = {}, cmds = [], errors = [], canhBao = [], hidden = new Set(), relabel = {}, dots = new Set();
     // thay tên thông số bằng giá trị rồi mới tính
     const num = (s) => numOf(String(s).replace(/[a-z_][a-z0-9_]*/gi, (m) => (Object.prototype.hasOwnProperty.call(V, m) ? '(' + V[m] + ')' : m)));
     const fmt = (v) => String(Math.round(v * 100) / 100).replace('.', '{,}');
     const pt = (n) => { if (!P[n]) throw new Error('chưa có điểm ' + n); return P[n]; };
     const names = (s) => { const m = s.match(NAME_RE) || []; if (!m.length) throw new Error('thiếu tên điểm'); m.forEach(pt); return m; };
     let tickAuto = 0;
+    // đo lại trên toạ độ thật: ký hiệu bằng nhau, vuông góc, song song và các dòng "kiem …" phải đúng với hình
+    const dai = ([a, b]) => dist(pt(a), pt(b));
+    const huong = ([a, b]) => { const d = sub(pt(b), pt(a)), l = len(d) || 1; return [d[0] / l, d[1] / l]; };
+    const bangNhau = (ds) => ds.every((s) => Math.abs(dai(s) - dai(ds[0])) <= 0.02 * Math.max(dai(s), dai(ds[0])));
+    const songSong = (s, t) => Math.abs(cross(huong(s), huong(t))) < 0.026;
+    const vuongGoc = (s, t) => Math.abs(dot(huong(s), huong(t))) < 0.026;
+    // dòng kiem (khai rõ điều kiện của đề) sai là lỗi; ký hiệu bằng nhau, vuông góc, song song lệch chỉ cảnh báo
+    const sai = (line, ly, nhe) => (nhe ? canhBao : errors).push('Hình sai với đề: ' + line + '  →  ' + ly);
+    const so2 = (v) => String(Math.round(v * 100) / 100).replace('.', ',');
+    const kiemDe = (line, rest) => {
+      const t = rest.split(/\s+/).filter(Boolean), hai = (s) => { const n = names(s); if (n.length !== 2) throw new Error('cần một đoạn, ví dụ AB'); return n; };
+      const bang = rest.split('=');
+      if (bang.length > 1) { const ds = bang.map((s) => hai(s.trim())); if (!bangNhau(ds)) sai(line, ds.map((s) => s.join('') + ' = ' + so2(dai(s))).join(', ')); return; }
+      if (t[1] === 'vuonggoc' || t[1] === 'ssong') { const a = hai(t[0]), b = hai(t[2] || ''); if (!(t[1] === 'ssong' ? songSong(a, b) : vuongGoc(a, b))) sai(line, a.join('') + (t[1] === 'ssong' ? ' không song song với ' : ' không vuông góc với ') + b.join('')); return; }
+      if (t[1] === 'tren') {
+        const x = names(t[0])[0], [a, b] = hai(t[2] || ''), d = sub(pt(b), pt(a)), k = dot(sub(pt(x), pt(a)), d) / dot(d, d);
+        const lech = Math.abs(cross(d, sub(pt(x), pt(a)))) / (len(d) || 1);
+        if (lech > 0.02 * len(d) || k < -0.01 || k > 1.01) sai(line, x + ' không nằm trên đoạn ' + a + b);
+        return;
+      }
+      if (t[1] === 'cung') {
+        // kiem M cung A P O: M nằm trên cung nhỏ AP của đường tròn tâm O
+        const x = names(t[0])[0], [a, b] = hai(t[2] || ''), o = names(t[3] || '')[0];
+        const goc = (p, q) => { const u = sub(pt(p), pt(o)), v = sub(pt(q), pt(o)); return Math.acos(Math.max(-1, Math.min(1, dot(u, v) / ((len(u) * len(v)) || 1)))); };
+        const r = dist(pt(o), pt(a));
+        if (Math.abs(dist(pt(o), pt(x)) - r) > 0.02 * r || Math.abs(goc(a, x) + goc(x, b) - goc(a, b)) > 0.02) sai(line, x + ' không nằm trên cung nhỏ ' + a + b);
+        return;
+      }
+      throw new Error('viết: kiem AM = CM · kiem AB vuonggoc CD · kiem AB ssong CD · kiem C tren MB · kiem M cung AP O');
+    };
     String(script || '').split(/\n/).forEach((raw) => {
       const line = raw.replace(/#.*$/, '').replace(/[−–]/g, '-').trim(); // dấu trừ Unicode (chép từ trang AI)
       if (!line) return;
@@ -93,7 +123,7 @@
         let rest = sp < 0 ? '' : line.slice(sp + 1).trim(), label = '', color = '';
         if (kw !== 'nhan') rest = rest.replace(/\s+(#[0-9a-fA-F]{6}|do|xanh|xanhla|den|xam|cam|tim)\b/g, (m, c) => { color = COLORS[c] || c; return ''; });
         const eq = rest.indexOf('=');
-        if (eq >= 0 && kw !== 'nhan') { label = rest.slice(eq + 1).trim().replace(/^\$(.*)\$$/, '$1').replace(/\s*°/g, '^{\\circ}'); rest = rest.slice(0, eq).trim(); }
+        if (eq >= 0 && kw !== 'nhan' && kw !== 'kiem') { label = rest.slice(eq + 1).trim().replace(/^\$(.*)\$$/, '$1').replace(/\s*°/g, '^{\\circ}'); rest = rest.slice(0, eq).trim(); }
         // tên điểm viết cách nhau ("goc C1 A A2", "doan A B", "dagiac A B C"): ghép lại — ba điểm một góc, cả dãy một đường,
         // từng cặp cho dấu bằng nhau / song song (cách viết tự nhiên của trợ lí AI)
         const groups = () => {
@@ -137,12 +167,14 @@
               if (g.length !== 3) throw new Error('góc cần ba điểm, đỉnh ở giữa');
               let lb = label;
               if (lb === '?') { const u = sub(pt(g[0]), pt(g[1])), v = sub(pt(g[2]), pt(g[1])); lb = fmt(Math.acos(Math.max(-1, Math.min(1, dot(u, v) / (len(u) * len(v))))) * 180 / Math.PI) + '^{\\circ}'; }
+              if (kw === 'vuong' && !vuongGoc([g[1], g[0]], [g[1], g[2]])) sai(line, 'góc ' + g.join('') + ' không vuông', true);
               cmds.push({ k: kw === 'goc' ? 'angle' : 'right', b: g[0], a: g[1], c: g[2], label: lb, n: xm ? +xm[1] : 1 });
             });
             break;
           }
-          case 'bang': { const n = label ? Math.max(1, Math.min(4, parseInt(label, 10) || 1)) : (tickAuto = tickAuto % 3 + 1); pairs().forEach((s) => cmds.push({ k: 'tick', a: s[0], b: s[1], n })); break; }
-          case 'ssong': pairs().forEach((s) => cmds.push({ k: 'par', a: s[0], b: s[1] })); break;
+          case 'bang': { const n = label ? Math.max(1, Math.min(4, parseInt(label, 10) || 1)) : (tickAuto = tickAuto % 3 + 1); const ds = pairs(); if (!bangNhau(ds)) sai(line, ds.map((s) => s.join('') + ' = ' + so2(dai(s))).join(', '), true); ds.forEach((s) => cmds.push({ k: 'tick', a: s[0], b: s[1], n })); break; }
+          case 'ssong': { const ds = pairs(); if (!ds.every((s) => songSong(ds[0], s))) sai(line, 'các đoạn không song song', true); ds.forEach((s) => cmds.push({ k: 'par', a: s[0], b: s[1] })); break; }
+          case 'kiem': kiemDe(line, rest); break;
           case 'to': cmds.push({ k: 'fill', pts: names(rest), color: color || '#aed6f1' }); break;
           case 'ghi': { const n = names(rest); if (n.length !== 2 || !label) throw new Error('viết: ghi AB = 5\\,cm'); let lb = label; if (lb[0] === '?') { const unit = lb.slice(1).trim(); lb = fmt(dist(pt(n[0]), pt(n[1]))) + (unit ? '\\,\\text{' + unit + '}' : ''); } cmds.push({ k: 'len', a: n[0], b: n[1], label: lb }); break; }
           // đường kích thước hai đầu mũi tên / mũi tên chỉ vào đoạn, nằm ngoài hình
@@ -154,7 +186,7 @@
         }
       } catch (e) { errors.push(line + '  →  ' + e.message); }
     });
-    return { P, cmds, errors, hidden, relabel, dots };
+    return { P, cmds, errors, canhBao, hidden, relabel, dots };
   }
 
   // Đặt tên điểm / tên tia, đường thẳng sao cho KHÔNG nét nào cắt ngang chữ (dùng chung cho hình phẳng và hình không gian).
@@ -249,14 +281,22 @@
   }
 
   function render(o, w, h) {
-    const { P, cmds, errors, hidden, relabel, dots } = build(o.script);
+    const { P, cmds, errors, canhBao, hidden, relabel, dots } = build(o.script);
+    errors.push(...canhBao);
     const names = Object.keys(P);
     if (!names.length) return { svg: '', labels: [{ x: w / 2, y: h / 2, text: 'Chưa có điểm nào', size: 13 }], errors };
     // các đầu mút kéo dài của đường thẳng, tia
     const ext = (c) => { const a = P[c.a], b = P[c.b], d = sub(b, a); return c.k === 'line' ? [sub(a, mul(d, 0.3)), add(b, mul(d, 0.3))] : c.k === 'ray' ? [a, add(b, mul(d, 0.3))] : [a, b]; };
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     const grow = (p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); };
-    names.forEach((n) => grow(P[n]));
+    // điểm đã ẩn (an) mà không nét nào đi qua chỉ là điểm phụ để dựng: không tính vào khung, hình không bị thu nhỏ
+    const dung = new Set();
+    cmds.forEach((c) => { ['a', 'b', 'c'].forEach((k) => { if (typeof c[k] === 'string') dung.add(c[k]); }); (c.pts || []).forEach((n) => dung.add(n)); });
+    // mẫu có sẵn (chỉ đổi số đo, toạ độ) giữ nguyên khung như trước; hình dựng từ kịch bản mới bỏ điểm phụ
+    const khung = (t) => String(t || '').split(/\n/).map((l) => l.trim()).filter((l) => l && !/^[A-Za-z][A-Za-z0-9_']*\s*=\s*(\(.*\)|-?[\d.]+)\s*(#.*)?$/.test(l)).join('\n');
+    const cua = khung(o.script), laMau = KINDS.some((g) => Object.keys(g[1]).some((k) => khung(g[1][k][1]) === cua));
+    const trongKhung = names.filter((n) => laMau || !hidden.has(n) || dung.has(n));
+    trongKhung.forEach((n) => grow(P[n]));
     cmds.forEach((c) => {
       if (c.k === 'line' || c.k === 'ray') ext(c).forEach(grow);
       if (c.k === 'axes') { grow([c.x0, c.y0]); grow([c.x1, c.y1]); }
@@ -281,7 +321,7 @@
     }
     const T = (p) => [w / 2 + (p[0] - vx) * sc, h / 2 - (p[1] - vy) * sc];
     const S = {}; names.forEach((n) => { S[n] = T(P[n]); });
-    const cen = T([names.reduce((s, n) => s + P[n][0], 0) / names.length, names.reduce((s, n) => s + P[n][1], 0) / names.length]);
+    const cen = T([0, 1].map((i) => trongKhung.reduce((s, n) => s + P[n][i], 0) / (trongKhung.length || 1)));
     const col = o.color || '#111', sw = parseFloat(o.stroke) || 1.5;
     const fills = [], parts = [], marks = [], labels = [], segs = [];
     const L = (p, q, extra) => `<line x1="${r1(p[0])}" y1="${r1(p[1])}" x2="${r1(q[0])}" y2="${r1(q[1])}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round"${extra || ''}/>`;
