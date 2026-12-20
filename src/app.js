@@ -1368,6 +1368,20 @@
       row(field('bold', 'Đậm', 'chk'), field('italic', 'Nghiêng', 'chk'));
     } else if (o.type === 'graph') {
       add(field('funcs', 'Hàm số y = … (mỗi dòng một hàm)', 'area', { rows: 3 }));
+      // nhập hàm bằng bàn phím công thức; một dòng thì sửa dòng ấy, còn "Thêm" viết thêm dòng mới
+      const nhapHam = (sua) => {
+        const ds = String(o.funcs || '').split('\n').map((t) => t.trim()).filter(Boolean);
+        let dau = '';
+        if (sua) { try { dau = MathExpr.toTex(MathExpr.parse(ds[0].replace(/^\s*(y|f\(x\))\s*=\s*/i, ''))); } catch (e) { dau = ''; } }
+        openFx(dau, (v) => {
+          if (v === null || !v.trim()) return;
+          const f = MathExpr.fromTex(v);
+          try { MathExpr.compile(f); } catch (e) { msg('Chưa vẽ được công thức này: ' + e.message, true); return; }
+          o.funcs = (sua ? [f] : ds.concat(f)).join('\n'); renderObj(o); buildProps(); commit();
+        }, null, sua ? 'Cập nhật' : 'Thêm hàm');
+      };
+      if (String(o.funcs || '').split('\n').filter((t) => t.trim()).length === 1) btn('∑ Sửa bằng bàn phím công thức', () => nhapHam(true));
+      btn('∑ Thêm hàm bằng bàn phím công thức', () => nhapHam(false));
       add(field('legend', 'Hiện công thức hàm số', 'chk'));
       add(field('piTicks', 'Chia trục x theo π/2 (hàm lượng giác)', 'chk'));
       range();

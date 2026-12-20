@@ -86,6 +86,42 @@
     return d;
   }
 
+  // công thức đặt cạnh đường cong của nó (như sách): thử quanh đầu nét bên phải, rồi đầu bên trái, rồi dần vào trong;
+  // nhận chỗ đầu tiên nằm gọn trong khung và không đè lên nét nào hay nhãn khác
+  function datNhan(fs, fr, w, h, labels) {
+    const n = 600, nets = fs.map((it) => {
+      const ds = [];
+      for (let i = 0; i <= n; i++) {
+        const x = fr.xmin + (fr.xmax - fr.xmin) * i / n, y = it.f(x);
+        if (isFinite(y) && y >= fr.ymin && y <= fr.ymax) ds.push([fr.X(x), fr.Y(y)]);
+      }
+      return ds;
+    });
+    const moi = [].concat(...nets), da = [], X0 = fr.X(0), Y0 = fr.Y(0);
+    const de = (b) => moi.some(([x, y]) => x > b.x - 3 && x < b.x + b.w + 3 && y > b.y - 3 && y < b.y + b.h + 3) ||
+      da.some((a) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h);
+    const qua = (b) => (X0 > b.x && X0 < b.x + b.w) || (Y0 > b.y && Y0 < b.y + b.h); // đè lên trục
+    fs.forEach((it, k) => {
+      const tex = 'y=' + it.tex, ngan = tex.replace(/\\[dt]?frac/g, '').replace(/\\(left|right)/g, '').replace(/\\[a-zA-Z]+/g, 'm').replace(/[{}^_ ]/g, '');
+      const bw = Math.min(w / 2, ngan.length * 7.5 + 8), bh = /frac/.test(tex) ? 34 : 20;
+      const ds = nets[k], moc = [];
+      for (let i = 0; i < ds.length; i += 12) moc.push(ds[ds.length - 1 - i], ds[i]);
+      let cho = null, tam = null;
+      for (const [px, py] of moc) {
+        for (const [dx, dy] of [[8, -bh / 2], [-bw - 8, -bh / 2], [8, 2], [-bw - 8, 2], [8, -bh - 2], [-bw - 8, -bh - 2], [-bw / 2, -bh - 8], [-bw / 2, 8]]) {
+          const b = { x: px + dx, y: Math.max(PAD, Math.min(h - PAD - bh, py + dy)), w: bw, h: bh };
+          if (b.x < PAD || b.x + bw > w - PAD || de(b)) continue;
+          if (!qua(b)) { cho = b; break; }
+          tam = tam || b;
+        }
+        if (cho) break;
+      }
+      const b = cho || tam || { x: w - PAD - 4 - bw, y: PAD + 4 + k * 26, w: bw, h: bh };
+      da.push(b);
+      labels.push({ x: r2(b.x), y: r2(b.y + bh / 2), w: bw, h: bh, tex, size: 14, color: it.color, ax: 'l', bg: true });
+    });
+  }
+
   function parsePoint(line) {
     // "A(1; -2)", "(1; 2)" hoặc "1; 2"
     const m = line.match(/^\s*([A-Z][\w']*)?\s*\((.*)\)\s*$/);
@@ -130,9 +166,7 @@
     fs.forEach((it) => {
       parts.push(`<path d="${curvePath(it.f, fr, w, h)}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
     });
-    if (o.legend !== false) {
-      fs.forEach((it, i) => labels.push({ x: w - PAD - 4, y: PAD + 14 + i * 26, tex: 'y=' + it.tex, size: 14, color: it.color, ax: 'r', bg: true }));
-    }
+    if (o.legend !== false) datNhan(fs, fr, w, h, labels);
     // điểm đánh dấu + đường gióng
     String(o.points || '').split('\n').map((s) => s.trim()).filter(Boolean).forEach((line) => {
       const p = parsePoint(line);

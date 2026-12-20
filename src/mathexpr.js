@@ -276,5 +276,35 @@
     return f;
   }
 
-  root.MathExpr = { parse, compile, diff, toTex: (n) => tex(n, 0), domainParts, evalTree: ev };
+  // LaTeX của trình soạn công thức → cách viết biểu thức của ô hàm số
+  function fromTex(tex) {
+    let s = String(tex || '').replace(/\\displaylines|\\displaystyle|\\,|\\;|\\:|\\!|~/g, ' ').replace(/\{,\}/g, '.')
+      .replace(/\\(left|right)\s*/g, '').replace(/\\[lr]vert/g, '|').replace(/\\vert/g, '|').replace(/\\(cdot|times)/g, '*').replace(/\\div/g, '/')
+      .replace(/\\(mathrm|operatorname)\s*\{([a-zA-Z]+)\}/g, ' $2 ').replace(/\\exponentialE/g, ' e ').replace(/\\pi/g, ' pi ')
+      .replace(/\\log\s*_\s*\{?\s*2\s*\}?/g, ' log2 ').replace(/\\log\s*_\s*\{?\s*10\s*\}?/g, ' log ').replace(/\\(dfrac|tfrac)/g, '\\frac');
+    // đối số của \frac, \sqrt: nhóm {…}, hoặc đúng một ký tự / một lệnh
+    const nhom = (i) => {
+      while (s[i] === ' ') i++;
+      if (s[i] !== '{') { const m = /^(\\[a-zA-Z]+|.)/.exec(s.slice(i)); return m ? [m[1], i + m[1].length] : ['', i]; }
+      let sau = 0, j = i;
+      for (; j < s.length; j++) { if (s[j] === '{') sau++; else if (s[j] === '}' && !--sau) break; }
+      return [s.slice(i + 1, j), j + 1];
+    };
+    let m;
+    while ((m = /\\(frac|sqrt)/.exec(s))) {
+      let i = m.index + m[0].length, moi;
+      if (m[1] === 'frac') { const [a, j] = nhom(i), [b, k] = nhom(j); moi = '((' + a + ')/(' + b + '))'; i = k; }
+      else {
+        const bac = /^\s*\[\s*(\d+)\s*\]/.exec(s.slice(i)); if (bac) i += bac[0].length;
+        const [a, j] = nhom(i); i = j;
+        moi = !bac || bac[1] === '2' ? 'sqrt(' + a + ')' : bac[1] === '3' ? 'cbrt(' + a + ')' : '((' + a + ')^(1/' + bac[1] + '))';
+      }
+      s = s.slice(0, m.index) + ' ' + moi + s.slice(i);
+    }
+    s = s.replace(/\\(arcsin|arccos|arctan|sin|cos|tan|cot|ln|log|exp)/g, ' $1 ').replace(/_/g, ' _ ').replace(/\{/g, '(').replace(/\}/g, ')')
+      .replace(/^\s*(y|f\s*\(\s*x\s*\))\s*=/, '').replace(/\^\((\w)\)/g, '^$1').replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
+  root.MathExpr = { fromTex, parse, compile, diff, toTex: (n) => tex(n, 0), domainParts, evalTree: ev };
 })(typeof window !== 'undefined' ? window : globalThis);
