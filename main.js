@@ -714,7 +714,10 @@ ipcMain.handle('pubInfo', async (e, change) => {
     if (r.response !== 0) return { canceled: true };
   }
   pubJob = { full: d.full, name: d.name, folder, images, pdf };
-  return { name: d.name, misaligned: d.misaligned };
+  // đọc từ tệp đã lưu: hỏi Word từng hình mất gần một phút với tài liệu vài trăm công thức
+  let misaligned = false;
+  try { misaligned = require('./docx-canlai').lech(fs.readFileSync(d.full)); } catch (err) { /* tệp không đọc được (web, đang khoá): bỏ qua bước căn */ }
+  return { name: d.name, misaligned };
 });
 ipcMain.handle('pubRun', async () => {
   const j = pubJob; pubJob = null;

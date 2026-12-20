@@ -87,6 +87,17 @@ function scanFlat(flat, shapes) {
   return result(found);
 }
 
+/** Tệp .docx có công thức ToanViet bị đổi thành "chỉ số dưới" (dấu hiệu đã qua Google Docs) không */
+function lech(buf) {
+  const doc = unzip(buf).find((f) => f.name === 'word/document.xml');
+  if (!doc) return false;
+  for (const m of doc.data.toString('utf8').matchAll(RUN)) {
+    const o = m[2] && m[2].includes('w:val="subscript"') ? objOf(m[3]) : null;
+    if (o && o.type === 'formula') return true;
+  }
+  return false;
+}
+
 // thứ tự phần tử trong w:rPr: w:position đứng trước các phần tử này
 const AFTER = /<w:(sz|szCs|highlight|u|effect|bdr|shd|fitText|vertAlign|rtl|cs|em|lang)\b/;
 
@@ -109,4 +120,4 @@ function apply(s, depths) {
   return zip(s.files.map((f) => (f.name === 'word/document.xml' ? { name: f.name, data: xml } : f)));
 }
 
-module.exports = { scan, scanFlat, apply, unzip };
+module.exports = { scan, scanFlat, apply, unzip, lech };

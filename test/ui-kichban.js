@@ -275,6 +275,18 @@
     mf.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, composed: true, cancelable: true })); await w(400);
   });
 
+  await step('Vẽ ngay từ đề: hình chóp đáy hình thang', async () => {
+    __clear(); await w(100);
+    window.__kichban.open(); await w(300);
+    document.getElementById('kbde').value = 'Cho hình chóp S.ABCD có đáy ABCD là hình thang vuông tại A và D, AB song song CD, SA vuông góc với đáy. Gọi M là trung điểm SB.';
+    document.getElementById('kbve').click(); await w(200);
+    const kb = document.getElementById('kbsrc').value;
+    ok('đọc đề ra kịch bản hình chóp', /toanviet-khonggian[\s\S]*chop S ABCD[\s\S]*M = trungdiem\(S, B\)/.test(kb), kb);
+    const truoc = document.querySelectorAll('.obj').length;
+    document.getElementById('kbok').click(); await w(400);
+    ok('chèn được hình vào trang', document.querySelectorAll('.obj').length === truoc + 1);
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {

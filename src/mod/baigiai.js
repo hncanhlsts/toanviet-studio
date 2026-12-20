@@ -424,9 +424,9 @@
       const d = modal('kbdlg', 'Chèn hình theo kịch bản');
       d.classList.add('kbdlg');
       d.querySelector('.tvbody').innerHTML =
-        '<p class="bghint"><b>1.</b> Chưa có kịch bản: nhập (hoặc dán) đề bài, bấm <b>Chép lệnh nhờ AI dựng hình</b>, dán cho ChatGPT / Gemini / Copilot. AI chỉ trả về khối hình, không giải bài.</p>' +
+        '<p class="bghint"><b>1.</b> Nhập (hoặc dán) đề bài rồi bấm <b>Vẽ ngay từ đề</b> (không cần AI). Hình chưa đúng ý: sửa câu đề rồi bấm lại, hoặc sửa các dòng ở ô dưới. Đề quá khó: bấm <b>Chép lệnh nhờ AI dựng hình</b>.</p>' +
         '<textarea id="kbde" rows="3" spellcheck="false" placeholder="Đề bài (ví dụ: Cho hình chóp S.ABCD có đáy là hình vuông, SA ⊥ (ABCD)…)"></textarea>' +
-        '<div class="kbbar"><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
+        '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
         '<p class="bghint"><b>2.</b> Dán câu trả lời của AI (khối mã <b>```toanviet</b> / <b>```toanviet-khonggian</b>, hoặc bấm Copy ở khối mã rồi dán) — hoặc tự viết các dòng kịch bản:</p>' +
         '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n[/HÌNH TOANVIET]"></textarea>' +
         '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
@@ -440,6 +440,18 @@
         stat.innerHTML = (sp.type === 'khtn' ? esc(KhoaHoc.KINDS[sp.kind][0]) : (sp.type === 'space' ? 'Hình không gian' : 'Hình phẳng') + ', ' + sp.script.split('\n').length + ' dòng') + (er.length ? ' — <span class="bgerr" title="' + esc(er.join('\n')) + '">' + esc(deHieu(er).join(' ')) + '</span>' : ' — không có lỗi');
       };
       src.addEventListener('input', show);
+      // đọc đề bằng bộ dựng hình của phần mềm (dedehinh.js): ra kịch bản sửa được, rồi bấm Chèn hình
+      $('#kbve').onclick = () => {
+        const de = $('#kbde').value.trim();
+        if (!de) { msg('Nhập đề bài trước', true); $('#kbde').focus(); return; }
+        const khong = /chóp|lăng trụ|hình hộp|lập phương|tứ diện|hình nón|hình trụ|mặt cầu|khối |không cùng nằm/i.test(de);
+        const r = window.DeHinh[khong ? 'space' : 'plane'](de);
+        if (!r || !r.script) { msg('Chưa dựng được hình từ đề này — thử viết rõ tên hình và các điểm, hoặc dùng "Chép lệnh nhờ AI dựng hình"', true); return; }
+        src.value = '```' + (khong ? 'toanviet-khonggian' : 'toanviet') + '\n' + r.script + '\n```';
+        show();
+        const chua = (r.unknown || []).join('; ');
+        msg(chua ? 'Đã dựng hình, còn ý chưa hiểu: ' + chua : 'Đã dựng hình từ đề' + (r.notes && r.notes.length ? ' (' + r.notes.join(', ') + ')' : '') + ' — bấm Chèn hình', !!chua);
+      };
       $('#kbchep').onclick = () => {
         const de = $('#kbde').value.trim();
         if (!de) { msg('Nhập đề bài trước khi chép lệnh', true); $('#kbde').focus(); return; }

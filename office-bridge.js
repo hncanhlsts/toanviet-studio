@@ -251,9 +251,7 @@ try {
     if (-not $a -or $a.Documents.Count -eq 0) { 'ERR:NOAPP'; exit }
     $doc = $a.ActiveDocument
     $v = @{}; foreach ($k in 'TVS_ThuMuc', 'TVS_Anh', 'TVS_PDF') { try { $v[$k] = "$($doc.Variables.Item($k).Value)" } catch { $v[$k] = '' } }
-    $lech = $false
-    foreach ($s in $doc.InlineShapes) { try { if ("$($s.AlternativeText)".StartsWith('TVS1:') -and $s.Range.Font.Subscript -ne 0) { $lech = $true; break } } catch {} }
-    $o = @{ name = "$($doc.Name)"; full = "$($doc.FullName)"; saved = [bool]"$($doc.Path)"; folder = $v.TVS_ThuMuc; images = $v.TVS_Anh; pdf = $v.TVS_PDF; misaligned = $lech }
+    $o = @{ name = "$($doc.Name)"; full = "$($doc.FullName)"; saved = [bool]"$($doc.Path)"; folder = $v.TVS_ThuMuc; images = $v.TVS_Anh; pdf = $v.TVS_PDF }
     [IO.File]::WriteAllText($env:TVS_OUT, ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
     'OK:1'
   } elseif ($act -eq 'publish') {
