@@ -1394,6 +1394,7 @@
       row(field('xlabel', 'Tên trục ngang, vd: t'), field('ylabel', 'Tên trục đứng, vd: m(t)'));
       h4('Điểm, tiệm cận, hình phẳng');
       add(field('points', 'Điểm đánh dấu, vd: A(1; -2)', 'area', { rows: 2 }));
+      help('Muốn ghi chữ trên hai trục thay cho số, thêm ngoặc vuông: I(1; -1) [-b/(2a); -Δ/(4a)] hoặc M(2; 3) [x_0; f(x_0)].');
       add(field('proj', 'Vẽ đường gióng xuống hai trục', 'chk'));
       add(field('ten', 'Tên đồ thị, vd: (C)'));
       add(field('guides', 'Tiệm cận, vd: x = 1, y = 2, y = x + 1'));

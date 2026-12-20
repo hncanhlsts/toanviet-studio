@@ -899,7 +899,7 @@
     kb2.value = 'B = (0, 0)\nC = (6, 0)\nN = trungdiem(B, Q)'; kb2.dispatchEvent(new Event('input'));
     document.getElementById('kbok').click(); await w(200);
     ok('kịch bản lỗi (điểm Q chưa có): báo lỗi, không chèn', document.getElementById('kbdlg').open && S_count() === n0 + 1 && /điểm Q chưa được dựng/.test(document.getElementById('kbstat').textContent));
-    kb2.value = 'B = (0, 0)\nC = (6, 0)\nA = (2, 4)\ndagiac ABC'; document.getElementById('kbok').click(); await w(300);
+    kb2.value = 'B = (0, 0)\nC = (6, 0)\nA = (2, 4)\ndagiac ABC'; kb2.dispatchEvent(new Event('input')); document.getElementById('kbok').click(); await w(300);
     ok('chèn hình phẳng theo kịch bản', S_count() === n0 + 2 && S_last().type === 'plane' && /dagiac ABC/.test(S_last().script));
     __clear();
   });

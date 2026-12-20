@@ -41,3 +41,14 @@ nhom('Đồ thị: các dạng trong sách');
     bang([r.labels.some((l) => l.text === 't (giờ)'), chu(r).includes('m')], [true, true]);
   });
 }
+
+nhom('Đồ thị: chữ ở chân đường gióng');
+{
+  const chu = (points) => { const r = Graph.renderGraph({ id: 'c', funcs: 'x^2-2x', xmin: -3, xmax: 4, ymin: -3, ymax: 5, xstep: 1, ystep: 1, ticks: true, proj: true, points }, 360, 340); return [r.errors.length, r.labels.map((l) => l.tex).filter(Boolean)]; };
+  thu('ghi chữ thay số trên hai trục; bỏ trống một bên thì trục ấy ghi như thường', () => {
+    const [e, t] = chu('I(1; -1) [-b/(2a); -Δ/(4a)]'), [e2, t2] = chu('M(5/2; 5/4) [x_0; ]');
+    bang([e, t.some((s) => /frac\{-b\}|-\\frac\{b\}/.test(s)), t.some((s) => /Delta/.test(s))], [0, true, true]);
+    bang([e2, t2.includes('x_0'), t2.includes('\\frac{5}{4}'), t2.includes('\\frac{5}{2}'), chu('M(1; 2) [a]')[0]], [0, true, true, false, 1]);
+    bang(chu('M(2; 0) [; f(x_0)]')[1].includes('f(x_0)'), true);
+  });
+}

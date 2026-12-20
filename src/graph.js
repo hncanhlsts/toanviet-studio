@@ -173,14 +173,25 @@
   }
 
   const COLOR_TC = '#0e8a9a';
+  // chữ ghi ở chân đường gióng: "x_0", "-b/(2a)", "f(x_0)", "-Δ/(4a)" (viết được biểu thức thì dựng phân số)
+  function chuTruc(t) {
+    t = t.trim();
+    if (!t) return '';
+    const tho = t.replace(/Δ/g, '\\Delta ');
+    if (/[_\\]|(^|[^a-zA-Z])[a-zA-Z]'?\(/.test(t)) return tho;
+    try { return MathExpr.toTex(MathExpr.parse(t.replace(/Δ/g, 'D'))).replace(/dfrac/g, 'frac').replace(/D/g, '\\Delta '); } catch (e) { return tho; }
+  }
   function parsePoint(line) {
-    // "A(1; -2)", "(1; 2)" hoặc "1; 2"
+    // "A(1; -2)", "(1; 2)" hoặc "1; 2"; thêm "[x_0; y_0]" ở cuối để ghi chữ trên hai trục thay cho số
+    const g = line.match(/\[([^\[\]]*)\]\s*$/);
+    let chu = null;
+    if (g) { chu = g[1].split(';'); if (chu.length !== 2) return null; line = line.slice(0, g.index).trim(); }
     const m = line.match(/^\s*([A-Z][\w']*)?\s*\((.*)\)\s*$/);
     const xy = (m ? m[2] : line).split(';');
     if (xy.length !== 2) return null;
     const x = val(xy[0], NaN), y = val(xy[1], NaN);
     if (!isFinite(x) || !isFinite(y)) return null;
-    return { name: (m && m[1]) || '', x, y };
+    return { name: (m && m[1]) || '', x, y, cx: chu ? chuTruc(chu[0]) : '', cy: chu ? chuTruc(chu[1]) : '' };
   }
 
   // ---------------- Các kiểu dòng ở ô hàm số ----------------
@@ -373,16 +384,16 @@
       parts.push(`<circle cx="${r2(px)}" cy="${r2(py)}" r="3" fill="#111"/>`);
       if (o.proj !== false && o.ticks !== false) {
         // giá trị không rơi vào vạch chia thì ghi ngay ở chân đường gióng; số của vạch sát bên nhường chỗ
-        const ghi = (v, buoc, truc, l) => {
-          if (Math.abs(v) < 1e-9 || Math.abs(v / buoc - Math.round(v / buoc)) < 1e-6) return;
+        const ghi = (v, buoc, truc, l, chu) => {
+          if (!chu && (Math.abs(v) < 1e-9 || Math.abs(v / buoc - Math.round(v / buoc)) < 1e-6)) return;
           for (let i = labels.length - 1; i >= 0; i--) {
             const c = labels[i];
             if (c.truc === truc && Math.abs(c.v - v) < buoc * (c.chan ? 1e-6 : 0.3)) { if (c.chan) return; labels.splice(i, 1); }
           }
-          labels.push(Object.assign({ tex: NumFmt.toTex(v).replace(/dfrac/g, 'frac'), size: 12, truc, v, chan: true }, l));
+          labels.push(Object.assign({ tex: chu || NumFmt.toTex(v).replace(/dfrac/g, 'frac'), size: 12, truc, v, chan: true }, l));
         };
-        if (p.x >= fr.xmin && p.x <= fr.xmax) ghi(p.x, fr.sx, 'x', { x: r2(px), y: r2(fr.Y(0)) + (p.y >= 0 ? 15 : -13) });
-        if (p.y >= fr.ymin && p.y <= fr.ymax) ghi(p.y, fr.sy, 'y', p.x >= 0 ? { x: r2(fr.X(0)) - 6, y: r2(py), ax: 'r' } : { x: r2(fr.X(0)) + 6, y: r2(py), ax: 'l' });
+        if (p.x >= fr.xmin && p.x <= fr.xmax) ghi(p.x, fr.sx, 'x', { x: r2(px), y: r2(fr.Y(0)) + (p.y >= 0 ? 15 : -13) }, p.cx);
+        if (p.y >= fr.ymin && p.y <= fr.ymax) ghi(p.y, fr.sy, 'y', p.x >= 0 ? { x: r2(fr.X(0)) - 6, y: r2(py), ax: 'r' } : { x: r2(fr.X(0)) + 6, y: r2(py), ax: 'l' }, p.cy);
       }
       if (p.name) labels.push({ x: px + 7, y: py - 9, tex: p.name, size: 14, ax: 'l' });
     });
