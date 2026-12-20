@@ -370,7 +370,7 @@ Tôi gửi kèm tệp PDF / ảnh chụp một đề bài (đề kiểm tra, phi
   const gem = () => text() + '\n---\n\n# NHIỆM VỤ (áp dụng cho MỌI tin nhắn trong cuộc trò chuyện)\n\nNgười dùng là giáo viên. Mỗi tin nhắn là MỘT đề hình: ảnh chụp hoặc chữ, không cần kèm lời yêu cầu. Luôn trả lời đúng hai phần, không chào hỏi, không viết gì khác:\n\n' +
     '1. Đề chép NGUYÊN VĂN, đặt giữa hai dòng như sau (chỗ trong ảnh không đọc rõ viết [KHÔNG RÕ: chữ đoán]):\n[ĐỀ]\n…\n[/ĐỀ]\n\n' +
     '2. MỘT khối mã toanviet (hoặc toanviet-khonggian) dựng đúng hình của đề đó theo hướng dẫn trên. Hình phẳng: mỗi điều kiện vị trí của đề thêm một dòng kiem.\n\n' +
-    'Ảnh có nhiều câu: chỉ làm câu đầu tiên có hình, trừ khi người dùng ghi rõ số câu. Người dùng gửi lại lỗi ToanViet báo: sửa và trả lại đủ cả hai phần.\n\nKHÔNG giải bài. Trả lời bằng chữ, không tạo ảnh.\n';
+    'Ảnh có nhiều câu: chỉ làm câu đầu tiên có hình, trừ khi người dùng ghi rõ số câu. Người dùng gửi lại lỗi ToanViet báo: sửa và trả lại đủ cả hai phần. Nếu tin nhắn chỉ là lời dặn này, chưa có đề nào: trả lời đúng một câu "Đã sẵn sàng, thầy cô gửi đề." rồi chờ.\n\nKHÔNG giải bài. Trả lời bằng chữ, không tạo ảnh.\n';
   function tachDe(t) {
     const s = String(t || ''), m = /(?:\*\*)?\\?\[\s*ĐỀ\s*\\?\](?:\*\*)?([\s\S]*?)(?:\*\*)?\\?\[\s*\/\s*ĐỀ\s*\\?\](?:\*\*)?/i.exec(s.normalize('NFC'));
     if (!m) return { de: '', conLai: s };

@@ -455,11 +455,14 @@
       d.classList.add('kbdlg');
       d.querySelector('.tvbody').innerHTML =
         '<ol class="bgsteps">' +
-          '<li><b>Đề là chữ:</b> dán vào ô dưới, bấm <b>Vẽ ngay từ đề</b>. <b>Đề là ảnh:</b> gửi ảnh cho Gem ToanViet trong Gemini, chép câu trả lời, dán vào ô cuối.</li>' +
-          '<li><b>Xem bảng từng ý:</b> ✔ đúng · ? chưa đọc được · ✘ sai. Với đề chữ còn ? hoặc ✘: gửi đề cho Gem (hoặc bấm <b>Chép lệnh nhờ AI dựng hình</b>), dán câu trả lời vào ô cuối.</li>' +
+          '<li><b>Đề là chữ:</b> dán vào ô dưới, bấm <b>Vẽ ngay từ đề</b>. <b>Đề là ảnh:</b> gửi ảnh cho AI đã cài lời dặn (xem bên dưới), chép câu trả lời, dán vào ô cuối.</li>' +
+          '<li><b>Xem bảng từng ý:</b> ✔ đúng · ? chưa đọc được · ✘ sai. Với đề chữ còn ? hoặc ✘: gửi đề cho AI đó (hoặc bấm <b>Chép lệnh nhờ AI dựng hình</b>), dán câu trả lời vào ô cuối.</li>' +
           '<li><b>Bấm Chèn hình.</b></li></ol>' +
-        '<details class="kbgem"><summary>Chưa có Gem ToanViet? Cài một lần, dùng mãi</summary>' +
-          '<p>① Bấm <button type="button" id="kbgem">Chép lời dặn cho Gem</button><br>② Mở gemini.google.com → <b>Gem</b> → <b>Gem mới</b>, đặt tên ToanViet<br>③ Dán (Ctrl+V) vào ô hướng dẫn rồi <b>Lưu</b>. Khi ToanViet có bản mới, chép và dán lại.</p></details>' +
+        '<details class="kbgem"><summary>Gửi ảnh đề lần đầu? Cài lời dặn cho AI một lần</summary>' +
+          '<p><button type="button" id="kbgem">Chép lời dặn cho AI</button><br>' +
+          '<b>Gemini:</b> mở <b>Gem</b> → <b>Gem mới</b>, dán vào ô hướng dẫn rồi lưu. Sau đó chỉ việc gửi ảnh cho Gem này.<br>' +
+          '<b>ChatGPT, Copilot, Claude…:</b> mở một cuộc trò chuyện, dán lời dặn làm tin nhắn đầu, rồi giữ cuộc trò chuyện đó và gửi ảnh lần lượt.<br>' +
+          'Khi ToanViet có bản mới, chép và dán lại.</p></details>' +
         '<textarea id="kbde" rows="3" spellcheck="false" placeholder="Đề bài (ví dụ: Cho hình chóp S.ABCD có đáy là hình vuông, SA ⊥ (ABCD)…)"></textarea>' +
         '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
         '<div id="kbbang" class="kbbang" hidden></div>' +
@@ -496,10 +499,10 @@
         msg('Đã lấy đề từ câu trả lời — dò lại với đề gốc' + (/KHÔNG RÕ/.test(de) ? ', nhất là chỗ [KHÔNG RÕ]' : ''), /KHÔNG RÕ/.test(de));
       });
       src.addEventListener('input', show);
-      $('#kbgem').onclick = () => window.TVSChep(LoiNhacAI.gem()).then(() => msg('Đã chép lời dặn — dán vào ô hướng dẫn của Gem rồi lưu'));
+      $('#kbgem').onclick = () => window.TVSChep(LoiNhacAI.gem()).then(() => msg('Đã chép lời dặn — dán cho AI theo hướng dẫn bên dưới'));
       // ảnh đề không đưa vào ô đề: AI đọc ảnh, câu trả lời của Gem tự mang đề về
       const coAnh = (files) => [...(files || [])].some((x) => /^image\//.test(x.type));
-      const chiCach = () => msg('Ảnh đề: gửi thẳng cho Gem ToanViet trong Gemini, rồi dán câu trả lời vào ô cuối');
+      const chiCach = () => msg('Ảnh đề: gửi thẳng cho AI đã cài lời dặn, rồi dán câu trả lời vào ô cuối');
       $('#kbde').addEventListener('paste', (e) => { if (e.clipboardData && !e.clipboardData.getData('text/plain') && coAnh(e.clipboardData.files)) { e.preventDefault(); chiCach(); } });
       $('#kbde').addEventListener('dragover', (e) => { if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault(); });
       $('#kbde').addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files.length) { e.preventDefault(); if (coAnh(e.dataTransfer.files)) chiCach(); else msg('Ô này nhận chữ', true); } });
