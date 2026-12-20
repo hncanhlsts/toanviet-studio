@@ -1828,6 +1828,7 @@
     demo: async () => { if (await confirmDiscard()) window.__demo(); },
     lib: () => openLib(),
     exam: () => openExam(),
+    canword: () => canLaiWord(),
     baigiai: () => openBaiGiai(),
     chuyende: () => openBaiGiai('de'),
     'mo-md': () => openBaiGiai('md'),
@@ -2145,6 +2146,47 @@
   };
   const b64ToBytes = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const objToB64 = (o) => { const bytes = new TextEncoder().encode(JSON.stringify(o, (k, v) => (k[0] === '_' || k === 'id' ? undefined : v))); let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
+  // Căn lại công thức trong một tệp Word: tạm thay trang bằng các công thức cần dựng, chụp, rồi trả trang như cũ
+  let dangCan = false;
+  async function canLaiWord() {
+    if (!api || !api.canPick || dangCan) return null;
+    dangCan = true;
+    try {
+      const job = await api.canPick();
+      if (job.canceled) return null;
+      if (job.error) { msg(job.error, true); return job; }
+      if (!job.count) { msg(job.name + ': không có công thức ToanViet nào để căn', true); return job; }
+      const veil = document.createElement('div');
+      veil.style.cssText = 'position:fixed;inset:0;z-index:9999;cursor:progress'; // trong suốt: lớp che có màu sẽ lọt vào ảnh chụp
+      document.body.append(veil);
+      const files = {}, saved = S.objs, savedSel = S.sel;
+      try {
+        S.objs = []; S.sel = null; page.innerHTML = '';
+        let y = 10, batch = [], done = 0;
+        const shoot = async () => {
+          if (!batch.length) return;
+          msg('Đang căn lại công thức ' + (done + batch.length) + ' / ' + job.list.length + '…');
+          const rs = await api.renderBatch(batch.map((b) => b.o.id));
+          batch.forEach((b, n) => { if (rs[n]) files[b.key] = { file: rs[n].file, depthPt: rs[n].depthPt }; });
+          done += batch.length; batch = []; S.objs = []; page.innerHTML = ''; y = 10;
+        };
+        for (let k = 0; k < job.list.length; k++) {
+          const o = Object.assign({}, job.list[k].o, { id: 'cl' + k, x: 30, y });
+          S.objs.push(o);
+          y += Math.ceil(renderObj(o).offsetHeight) + 24;
+          batch.push({ o, key: job.list[k].key });
+          if (y > page.clientHeight - 60) await shoot();
+        }
+        await shoot();
+      } finally { S.objs = saved; S.sel = savedSel; renderAll(); veil.remove(); }
+      const r = await api.canApply(files);
+      if (r.ok) msg('Đã căn ' + r.count + ' / ' + r.total + ' công thức, lưu thành ' + r.file);
+      else msg(r.error, true);
+      return r;
+    } finally { dangCan = false; }
+  }
+  window.__canWord = () => canLaiWord(); // kiểm thử
+
   async function runConvert() {
     const cv = CONVERT[OFFICE.op];
     const veil = document.createElement('div');

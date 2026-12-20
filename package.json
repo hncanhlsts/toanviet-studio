@@ -1,12 +1,12 @@
 {
   "name": "toanviet-studio",
   "productName": "ToanViet Studio",
-  "version": "2.12.0",
+  "version": "2.13.0",
   "description": "Soan cong thuc Toan, do thi, bang bien thien, mien nghiem, hinh khong gian cho Toan pho thong Viet Nam",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node build/tao-cau-noi.js --kiem-tra && node build/tao-ngan-hang.js --kiem-tra && node build/dong-goi-skill.js --kiem-tra && electron test/run.js && node test/kiem-hinh-lop.js && node test/kiem-ngan-hang.js && node test/kiem-de-loi-giai.js && node test/kiem-chuyen-de.js && node test/kiem-bo-de.js && node test/ui.js && node test/baigiai-chay.js",
+    "test": "node build/tao-cau-noi.js --kiem-tra && node build/tao-ngan-hang.js --kiem-tra && node build/dong-goi-skill.js --kiem-tra && electron test/run.js && node test/kiem-hinh-lop.js && node test/kiem-ngan-hang.js && node test/kiem-de-loi-giai.js && node test/kiem-chuyen-de.js && node test/kiem-bo-de.js && node test/can-lai.js && node test/ui.js && node test/baigiai-chay.js",
     "dist": "electron-packager . \"ToanViet Studio\" --platform=win32 --arch=x64 --out=dist --overwrite --ignore=\"^/dist\" --ignore=\"^/test\"",
     "installer": "node build/tao-cau-noi.js && node build/dong-goi-skill.js && electron-builder --win nsis --x64"
   },
@@ -25,7 +25,7 @@
   },
   "build": {
     "appId": "vn.toanviet.studio",
-    "buildNumber": "11",
+    "buildNumber": "12",
     "productName": "ToanViet Studio",
     "files": [
       "main.js",
@@ -33,7 +33,8 @@
       "src/**/*",
       "package.json",
       "office-bridge.js",
-      "docx-writer.js"
+      "docx-writer.js",
+      "docx-canlai.js"
     ],
     "directories": {
       "output": "cai-dat"

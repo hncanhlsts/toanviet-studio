@@ -596,6 +596,48 @@ ipcMain.handle('makeDocx', async (e, o) => {
   if (!process.env.TVS_DOCX_OUT) require('electron').shell.openPath(file);
   return { ok: true, file, count: r.count, missing: r.missing };
 });
+// Căn lại công thức trong tệp Word (bị mất độ hạ dòng sau khi qua Google Docs): chọn tệp → cửa sổ soạn dựng lại
+// từng công thức → đo nét so với ảnh đang có trong tệp → ghi độ hạ vào bản sao "…-da-can.docx"
+let canJob = null;
+ipcMain.handle('canPick', async () => {
+  let file = process.env.TVS_CAN_IN || '';
+  if (!file) {
+    const r = await dialog.showOpenDialog(win, { title: 'Chọn tệp Word cần căn lại công thức', properties: ['openFile'], filters: [{ name: 'Tài liệu Word', extensions: ['docx'] }] });
+    if (r.canceled || !r.filePaths[0]) return { canceled: true };
+    file = r.filePaths[0];
+  }
+  try { canJob = Object.assign(require('./docx-canlai').scan(fs.readFileSync(file)), { path: file }); } catch (err) { return { error: 'Không đọc được tệp: ' + err.message }; }
+  return { name: path.basename(file), count: canJob.jobs.length, list: canJob.list };
+});
+// các hàng có nét của ảnh PNG: hàng đầu, hàng cuối, chiều cao (điểm ảnh)
+function inkRows(png) {
+  const img = nativeImage.createFromBuffer(png), { width: W, height: H } = img.getSize(), bmp = img.toBitmap();
+  let t = -1, b = -1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; if (bmp[i + 3] > 30 && Math.min(bmp[i], bmp[i + 1], bmp[i + 2]) < 215) { if (t < 0) t = y; b = y; break; } }
+  return { H, t, b };
+}
+ipcMain.handle('canApply', async (e, files) => {
+  if (capture.keep) { capture.keep = false; try { if (e.sender.debugger.isAttached()) { await e.sender.debugger.sendCommand('Emulation.clearDeviceMetricsOverride'); e.sender.debugger.detach(); } } catch (err) { /* bỏ qua */ } }
+  const s = canJob; canJob = null;
+  if (!s) return { error: 'Chưa chọn tệp' };
+  const ref = {};
+  for (const key of Object.keys(files || {})) { const f = files[key]; try { ref[key] = Object.assign(inkRows(fs.readFileSync(f.file)), { depthPt: f.depthPt || 0 }); } catch (err) { /* công thức lỗi: để nguyên */ } fs.unlink(f.file, () => {}); }
+  const depths = new Map();
+  for (const j of s.jobs) {
+    const r = ref[j.key], x = inkRows(j.png);
+    if (!r || r.t < 0 || x.t < 0) continue;
+    // ảnh dựng lại chụp ở 4 điểm ảnh / 0,75 pt; k = tỉ lệ cỡ ảnh trong tệp so với ảnh chuẩn (người dùng có thể đã co giãn)
+    const below = (r.b + 1 - (r.H - r.depthPt / 0.75 * 4)) / 4 * 0.75, pt = j.h / x.H, k = (x.b - x.t + 1) * pt / ((r.b - r.t + 1) / 4 * 0.75);
+    depths.set(j.i, Math.max(0, (x.H - x.b - 1) * pt + k * below));
+  }
+  if (!depths.size) return { error: 'Không căn được công thức nào' };
+  const base = s.path.replace(/\.docx$/i, '').replace(/-da-can( \(\d+\))?$/, '') + '-da-can';
+  let out = process.env.TVS_CAN_OUT || base + '.docx';
+  for (let n = 2; !process.env.TVS_CAN_OUT && fs.existsSync(out); n++) out = base + ' (' + n + ').docx';
+  try { fs.writeFileSync(out, require('./docx-canlai').apply(s, depths)); } catch (err) { return { error: 'Không ghi được tệp: ' + err.message }; }
+  if (!process.env.TVS_CAN_OUT) require('electron').shell.openPath(out);
+  return { ok: true, file: out, count: depths.size, total: s.jobs.length };
+});
 // dựng ảnh PNG của một đối tượng ra tệp tạm (dùng khi chuyển đổi hàng loạt)
 ipcMain.handle('renderPng', async (e, target, withData, release) => {
   const scale = 4;
