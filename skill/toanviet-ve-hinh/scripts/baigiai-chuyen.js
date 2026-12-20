@@ -507,6 +507,12 @@
     };
     const giOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return gi < 0 ? '' : blk.slice(gi + 1).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim().slice(0, 2500); };
     const deOf = (blk) => { const gi = blk.findIndex((l) => /^#G/.test(l)); return blk.slice(0, gi < 0 ? blk.length : gi).filter((l) => !/^#|^\[FIG /.test(l)).join('\n').trim(); };
+    // hình phẳng do AI viết: đo lại theo đề (src/de-y.js); câu có nhiều hình thì không biết hình nào ứng với ý nào: bỏ qua
+    const doTheoDe = (blk, json) => {
+      const G = typeof globalThis !== 'undefined' ? globalThis : root, DY = root.DeY || G.DeY, DHN = root.DeHinh || G.DeHinh;
+      if (!DY || !DHN || blk.filter((l) => /^#FIG tv\d+ /.test(l)).length !== 1) return null;
+      try { const sp = JSON.parse(json), de = deOf(blk); return sp.type === 'plane' && de ? DY.kiemAI(DHN.norm(de), sp.script) : null; } catch (e) { return null; }
+    };
     for (const blk of blocks) {
       const f0 = fig;
       // hình kịch bản ToanViet do AI viết: đánh số theo thứ tự hình, kiểm tra kịch bản dựng được; câu này không đọc đề vẽ thêm
@@ -517,6 +523,10 @@
           let err = '';
           try { const er = loiKhoi(JSON.parse(m[2])); if (er.length) err = er.slice(0, 2).join('; '); } catch (e) { err = e && e.message ? e.message : String(e); }
           if (err) loi.push({ cau: nhan(blk), loai: 'kịch bản AI', chuaHieu: [], thieu: [], diem: [], loiKB: err, key: m[1], de: deOf(blk) });
+          else {
+            const k = doTheoDe(blk, m[2]);
+            if (k && !k.dat) loi.push({ cau: nhan(blk), loai: 'kịch bản AI', chuaHieu: [], thieu: [], diem: [], tam: [], lech: k.loi, chuaDo: k.y.filter((x) => x.trangThai === 'chua').map((x) => x.cau), du: !k.loi.length, key: m[1], de: deOf(blk) });
+          }
         }
       });
       const text = blk.join('\n');
