@@ -173,7 +173,7 @@
   function labelsHtml(labels) {
     return labels.map((l) => {
       const tr = (l.ax === 'l' ? '0' : l.ax === 'r' ? '-100%' : '-50%') + ',-50%';
-      return `<span class="lb${l.bg ? ' bg' : ''}" style="left:${Math.round(l.x * 10) / 10}px;top:${Math.round(l.y * 10) / 10}px;font-size:${l.size || 14}px;color:${l.color || '#111'};transform:translate(${tr})">${l.tex !== undefined ? tex(l.tex, true) : l.rich !== undefined ? textHtml({ text: l.rich }) : esc(l.text)}</span>`;
+      return `<span class="lb${l.bg ? ' bg' : ''}" style="left:${Math.round(l.x * 10) / 10}px;top:${Math.round(l.y * 10) / 10}px;font-size:${l.size || 14}px;color:${l.color || '#111'};transform:translate(${tr})${l.xoay ? ' rotate(' + l.xoay + 'deg)' : ''}">${l.tex !== undefined ? tex(l.tex, true) : l.rich !== undefined ? textHtml({ text: l.rich }) : esc(l.text)}</span>`;
     }).join('');
   }
   function shapeSvg(o) {

@@ -86,8 +86,40 @@
     return d;
   }
 
-  // công thức đặt cạnh đường cong của nó (như sách): thử quanh đầu nét bên phải, rồi đầu bên trái, rồi dần vào trong;
-  // nhận chỗ đầu tiên nằm gọn trong khung và không đè lên nét nào hay nhãn khác
+  // chỗ viết nghiêng dọc theo một nét (như sách): đi từ đầu nét vào trong, lấy đoạn đủ thẳng dài bằng công thức,
+  // đặt chữ sát một bên, song song với đoạn ấy. Trả về tâm, góc xoay (đọc từ dưới lên) và khung bao
+  function docNet(ds, bw, bh, hop) {
+    for (const chieu of [ds.slice().reverse(), ds]) {
+      for (let i = 0; i < chieu.length; i += 4) {
+        const p = chieu[i];
+        let j = i + 1, truoc = p, dai = 0;
+        for (; j < chieu.length && Math.hypot(chieu[j][0] - p[0], chieu[j][1] - p[1]) < bw; j++) {
+          dai = Math.hypot(chieu[j][0] - truoc[0], chieu[j][1] - truoc[1]);
+          if (dai > 40) break; // nét đứt đoạn (tiệm cận)
+          truoc = chieu[j];
+        }
+        if (j >= chieu.length || dai > 40) continue;
+        const q = chieu[j], L = Math.hypot(q[0] - p[0], q[1] - p[1]), ux = (q[0] - p[0]) / L, uy = (q[1] - p[1]) / L;
+        let lech = 0;
+        for (let k = i; k <= j; k++) lech = Math.max(lech, Math.abs((chieu[k][0] - p[0]) * uy - (chieu[k][1] - p[1]) * ux));
+        if (lech > 9) continue;
+        let goc = Math.atan2(uy, ux) * 180 / Math.PI;
+        while (goc >= 80) goc -= 180;
+        while (goc < -100) goc += 180;
+        const cg = Math.cos(goc * Math.PI / 180), sg = Math.sin(goc * Math.PI / 180);
+        const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, cach = bh / 2 + 3 + lech;
+        for (const phia of [-1, 1]) { // phía trên dòng chữ trước (bên trái khi nét dốc đứng)
+          const cx = mx - phia * sg * cach, cy = my + phia * cg * cach;
+          const rx = (Math.abs(cg) * bw + Math.abs(sg) * bh) / 2, ry = (Math.abs(sg) * bw + Math.abs(cg) * bh) / 2;
+          const b = { x: cx - rx, y: cy - ry, w: 2 * rx, h: 2 * ry, cx, cy, goc };
+          if (hop(b, cg, sg)) return b;
+        }
+      }
+    }
+    return null;
+  }
+  // công thức đặt cạnh đường cong của nó: ưu tiên viết dọc theo nét; nét uốn gắt thì viết ngang quanh đầu nét.
+  // Chỗ nào cũng phải nằm gọn trong khung, không đè lên nét nào hay nhãn khác
   function datNhan(fs, fr, w, h, labels) {
     const n = 600, nets = fs.map((it) => {
       const ds = [];
@@ -106,6 +138,16 @@
       const bw = Math.min(w / 2, ngan.length * 7.5 + 8), bh = /frac/.test(tex) ? 34 : 20;
       const ds = nets[k], moc = [];
       for (let i = 0; i < ds.length; i += 12) moc.push(ds[ds.length - 1 - i], ds[i]);
+      // khung nghiêng: nét nào cũng không được lọt vào, không ra ngoài khung hình, không chồng nhãn khác, tránh trục
+      const hop = (b, cg, sg) => b.x >= PAD && b.x + b.w <= w - PAD && b.y >= PAD - 4 && b.y + b.h <= h - PAD && !qua(b) &&
+        !da.some((a) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h) &&
+        !moi.some(([x, y]) => Math.abs((x - b.cx) * cg + (y - b.cy) * sg) < bw / 2 + 2 && Math.abs((y - b.cy) * cg - (x - b.cx) * sg) < bh / 2 + 1);
+      const nghieng = docNet(ds, bw, bh, hop);
+      if (nghieng) {
+        da.push(nghieng);
+        labels.push({ x: r2(nghieng.cx), y: r2(nghieng.cy), w: bw, h: bh, xoay: r2(nghieng.goc), tex, size: 14, color: it.color });
+        return;
+      }
       let cho = null, tam = null;
       for (const [px, py] of moc) {
         for (const [dx, dy] of [[8, -bh / 2], [-bw - 8, -bh / 2], [8, 2], [-bw - 8, 2], [8, -bh - 2], [-bw - 8, -bh - 2], [-bw / 2, -bh - 8], [-bw / 2, 8]]) {

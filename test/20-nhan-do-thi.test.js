@@ -5,14 +5,22 @@ nhom('Nhãn hàm số trên đồ thị');
   const ve = (funcs) => Graph.renderGraph(o(funcs), 360, 340);
   const nhan = (r) => r.labels.filter((l) => /^y=/.test(l.tex || ''));
   const diem = (r) => (r.svg.match(/<path d="[^"]*" fill="none"[^>]*stroke-linejoin[^>]*>/g) || []).flatMap((p) => p.match(/d="([^"]*)"/)[1].split(/[ML]/).filter(Boolean).map((s) => s.split(',').map(Number)));
-  const de = (r) => nhan(r).map((l) => { const x0 = l.ax === 'r' ? l.x - l.w : l.x; return diem(r).some(([x, y]) => x > x0 && x < x0 + l.w && Math.abs(y - l.y) < l.h / 2); });
+  const tamNhan = (l) => (l.xoay !== undefined ? l.x : l.x + l.w / 2);
+  const trong = (l, x, y) => { const a = (l.xoay || 0) * Math.PI / 180, dx = x - tamNhan(l), dy = y - l.y; return Math.abs(dx * Math.cos(a) + dy * Math.sin(a)) < l.w / 2 && Math.abs(dy * Math.cos(a) - dx * Math.sin(a)) < l.h / 2; };
+  const de = (r) => nhan(r).map((l) => diem(r).some(([x, y]) => trong(l, x, y)));
   thu('nhãn không đè lên đường cong nào, và ở gần đường của nó', () => {
     for (const f of ['x^3 - 3x', 'x^2', '-x^2 + 2x + 1', 'x', '(x+1)/(x-1)', 'x^2\n2x - 1']) {
       const r = ve(f);
       bang([f, nhan(r).length, de(r).some(Boolean)], [f, f.split('\n').length, false]);
     }
-    const r = ve('x^3 - 3x'), l = nhan(r)[0], gan = Math.min(...diem(r).filter((p) => p[1] > 0 && p[1] < 340).map(([x, y]) => Math.hypot(x - (l.ax === 'r' ? l.x - l.w / 2 : l.x + l.w / 2), y - l.y)));
+    const r = ve('x^3 - 3x'), l = nhan(r)[0], gan = Math.min(...diem(r).filter((p) => p[1] > 0 && p[1] < 340).map(([x, y]) => Math.hypot(x - tamNhan(l), y - l.y)));
     bang(gan < 60, true);
+  });
+  thu('như sách: công thức viết nghiêng dọc theo đường cong, đọc từ dưới lên', () => {
+    for (const f of ['x^3', 'x^3 - 3x', 'x', '-x']) {
+      const l = nhan(ve(f))[0];
+      bang([f, l.xoay !== undefined, Math.abs(l.xoay) > 30, l.xoay >= -100 && l.xoay < 80], [f, true, true, true]);
+    }
   });
 }
 nhom('Công thức nhập trực quan → biểu thức hàm số');
