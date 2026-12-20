@@ -634,6 +634,12 @@
 
   function plane(text) {
     let t = norm(text);
+    // đọc từng ý (de-y.js): chỉ dùng khi ý nào của đề cũng hiểu được và mọi điều kiện đo trên hình đều đạt
+    {
+      const DY = typeof require === 'function' && typeof module !== 'undefined' ? require('./de-y.js') : (typeof window !== 'undefined' ? window : globalThis).DeY;
+      const d = DY && (typeof window !== 'undefined' ? window : globalThis).Plane ? DY.doc(t) : null;
+      if (d && d.dat) return { kind: 'duongtron', script: d.script, notes: ['đã kiểm ' + d.kiem.split('\n').length + ' điều kiện của đề trên hình'], unknown: [], chuaHieu: [], thieu: [], diem: [], tam: [], y: d.y };
+    }
     // bài toán thực tế: "hai trạm A và B cách nhau 24 km cùng xác định vị trí máy bay T; góc giữa hướng AB và AT là 46°…" → tam giác ABT
     t = t.replace(re('hai\\s+(?:[a-zà-ỹ]+\\s+){1,3}?(PN)\\s+và\\s+(PN)\\s+cách nhau\\s+(\\d+(?:[.,]\\d+)?)\\s*([a-z]{1,3})?[^.]*?(?:một|vị trí)\\s+(?:[a-zà-ỹ]+\\s+){0,3}?(PN)\\s*\\.', 'g'), (m0, a1, b1, d1, u1, c1) => 'cho tam giác ' + a1 + b1 + c1 + ' có ' + a1 + b1 + ' = ' + d1 + ' ' + (u1 || '') + ' .')
       .replace(re('góc giữa hướng\\s+(PN)(PN)\\s+và\\s+\\1(PN)\\s+là\\s+', 'g'), 'góc $2$1$3 = ');

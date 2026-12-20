@@ -220,11 +220,21 @@
   }
 
   // ---------- Văn bản (Markdown + LaTeX) → nội dung chuẩn ----------
-  function fromText(input) {
+  // opt.taiLieu: tài liệu Markdown thường (không phải bài giải AI): giữ dấu đầu dòng, liên kết, câu chữ, khối mã
+  function fromText(input, opt) {
+    const taiLieu = !!(opt && opt.taiLieu);
     const notes = {};
     const note = (k, n) => { notes[k] = (notes[k] || 0) + (n || 1); };
     // chữ có dấu tách rời (I + dấu huyền) từ một số trang AI: gộp lại (NFC)
     let s = String(input || '').normalize('NFC').replace(/\r\n?/g, '\n').replace(/[\u200b\u200c\u200d\ufeff]/g, '').replace(/\u00a0/g, ' ');
+    // ảnh và khối mã: cất riêng để các bước làm sạch không sửa vào đường dẫn, mã nguồn; trả lại ở cuối
+    const giu = [], cat = (t) => '@@GIU' + (giu.push(t) - 1) + '@@';
+    if (taiLieu) {
+      s = s.replace(/^```(?!toanviet)[\w+-]*[ \t]*\n([\s\S]*?)\n```[ \t]*$/gm, (m, ma) => ma.split('\n').map((l) => (l.trim() ? cat(l) : l)).join('\n'));
+      s = s.replace(/~~([^~\n]+)~~/g, '$1').replace(/^[ \t]*>[ \t]?/gm, '').replace(/^[ \t]{0,3}\[[^\]\n]+\]:[ \t]*\S+.*$/gm, '');
+    }
+    s = s.replace(/!\[[^\]\n]*\]\([^)\s]+\)/g, (m) => cat(m));
+    if (taiLieu) s = s.replace(/\[([^\]\n]+)\]\((https?:[^)\s]+)\)/g, (m, t, u) => cat(t === u ? u : t + ' (' + u + ')'));
     // trích dẫn, đánh dấu nguồn của trợ lí AI
     const s0 = s;
     s = s.replace(/\[cite(?:_start|_end)?(?::[^\]]*)?\]/gi, '').replace(/【[^】]*】/g, '').replace(/\[\d+(?:,\s*\d+)*\](?=\s|$|[.,;])/g, '');
@@ -289,7 +299,7 @@
       if (h) { level = h[1].length; ln = h[2].trim(); }
       const plain = ln.replace(/\*\*/g, '').replace(/^\*(.*)\*$/, '$1').trim();
       // câu "xã giao" của AI
-      if (!/\$/.test(plain) && FILLER.test(plain)) { note('bỏ câu dẫn / câu chào của AI'); continue; }
+      if (!taiLieu && !/\$/.test(plain) && FILLER.test(plain)) { note('bỏ câu dẫn / câu chào của AI'); continue; }
       // Lời giải
       if (GIAI.test(plain)) { out.push(/^lời giải$/i.test(plain.replace(/[:.]\s*$/, '')) ? '#G' : '#G ' + plain.replace(/[:.]\s*$/, '')); continue; }
       // Câu n. / Bài n. …: nhãn câu đậm, phần còn lại thành đoạn riêng
@@ -314,6 +324,7 @@
       // mục là câu nhỏ "a) …", "**b)** …", "c. …": SGK không đặt gạch đầu dòng trước câu nhỏ
       if (b && /^(\*\*)?\s*[a-zđ]\s*[).](\*\*)?\s/i.test(b[1] + ' ')) { out.push(b[1]); continue; }
       // ý liệt kê của AI (•, -, *): lời giải SGK viết thành từng đoạn, không có dấu đầu dòng
+      if (b && taiLieu) { out.push('- ' + b[1]); continue; }
       if (b) { out.push(b[1]); note('bỏ dấu đầu dòng (•) của AI'); continue; }
       // công thức riêng dòng lẫn trong đoạn: tách ra
       if (/\$\$/.test(ln) && !/^\$\$[^$]+\$\$$/.test(ln)) {
@@ -332,7 +343,7 @@
         .replace(/(^|[^*])\*([^*\s$][^*$]*?)\*(?!\*)/g, '$1$2').replace(/`([^`]+)`/g, '$1');
     });
     delete notes['bảng'];
-    return { markup: res.join('\n'), notes };
+    return { markup: res.join('\n').replace(/@@GIU(\d+)@@/g, (m, i) => giu[+i]), notes };
   }
 
   // ---------- HTML (dán từ trang web trợ lí AI) → văn bản Markdown + LaTeX ----------

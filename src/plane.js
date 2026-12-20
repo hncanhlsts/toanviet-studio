@@ -89,6 +89,11 @@
       const bang = rest.split('=');
       if (bang.length > 1) { const ds = bang.map((s) => hai(s.trim())); if (!bangNhau(ds)) sai(line, ds.map((s) => s.join('') + ' = ' + so2(dai(s))).join(', ')); return; }
       if (t[1] === 'vuonggoc' || t[1] === 'ssong') { const a = hai(t[0]), b = hai(t[2] || ''); if (!(t[1] === 'ssong' ? songSong(a, b) : vuongGoc(a, b))) sai(line, a.join('') + (t[1] === 'ssong' ? ' không song song với ' : ' không vuông góc với ') + b.join('')); return; }
+      if (t[1] === 'thang') {
+        const x = names(t[0])[0], [a, b] = hai(t[2] || ''), d = sub(pt(b), pt(a));
+        if (Math.abs(cross(d, sub(pt(x), pt(a)))) / (len(d) || 1) > 0.02 * len(d)) sai(line, x + ' không thuộc đường thẳng ' + a + b);
+        return;
+      }
       if (t[1] === 'tren') {
         const x = names(t[0])[0], [a, b] = hai(t[2] || ''), d = sub(pt(b), pt(a)), k = dot(sub(pt(x), pt(a)), d) / dot(d, d);
         const lech = Math.abs(cross(d, sub(pt(x), pt(a)))) / (len(d) || 1);
@@ -156,7 +161,7 @@
           case 'duongtron': {
             const m = rest.match(new RegExp('^(' + NAME + ')[,\\s]+(.+)$'));
             if (!m) throw new Error('viết: duongtron O A  hoặc  duongtron O 2.5');
-            const c = pt(m[1]); cmds.push({ k: 'circle', c, r: NAME_FULL.test(m[2].trim()) ? dist(c, pt(m[2].trim())) : num(m[2]) }); break;
+            const c = pt(m[1]), dut = /\s+netdut$/.test(m[2]), bk = m[2].replace(/\s+netdut$/, '').trim(); cmds.push({ k: 'circle', c, dash: dut, r: NAME_FULL.test(bk) ? dist(c, pt(bk)) : num(bk) }); break;
           }
           case 'ngoaitiep': { const n = names(rest), c = circum(pt(n[0]), pt(n[1]), pt(n[2])); cmds.push({ k: 'circle', c, r: dist(c, pt(n[0])) }); break; }
           case 'noitiep': { const n = names(rest), c = incenter(pt(n[0]), pt(n[1]), pt(n[2])); cmds.push({ k: 'circle', c, r: dist(c, foot(c, pt(n[0]), pt(n[1]))) }); break; }
@@ -354,7 +359,7 @@
         segs.push([c.a, c.b, c.k]);
       } else if (c.k === 'circle') {
         const p = T(c.c);
-        parts.push(`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(c.r * sc)}" fill="none" stroke="${col}" stroke-width="${sw}"/>`);
+        parts.push(`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(c.r * sc)}" fill="none" stroke="${col}" stroke-width="${sw}"${c.dash ? ' stroke-dasharray="6 4"' : ''}/>`);
       } else if (c.k === 'arc' || c.k === 'sector') {
         const ct = S[c.c], a = S[c.a], b = S[c.b], R = dist(ct, a);
         const t1 = Math.atan2(P[c.a][1] - P[c.c][1], P[c.a][0] - P[c.c][0]), t2 = Math.atan2(P[c.b][1] - P[c.c][1], P[c.b][0] - P[c.c][0]);
