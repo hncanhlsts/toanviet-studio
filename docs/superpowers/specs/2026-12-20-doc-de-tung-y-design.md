@@ -132,3 +132,12 @@ sai thì giáo viên quyết định.
 ## Phần người làm tự quyết
 
 Cách viết mẫu nhận dạng, cấu trúc bên trong của điều kiện, ngưỡng đo (điểm khởi đầu: lệch độ dài 2%, góc 1,5°), bố cục chi tiết của bảng.
+
+## Trạng thái (20/12/2026)
+
+- **Đợt 3 đã làm:** `DeY.lenhAI` (lời nhắc kèm bảng ý, ý chưa đọc, lỗi lần trước), `DeY.kiemAI` (đo kịch bản theo điều kiện máy đọc
+  và dòng `kiem … # ý n` của AI), bảng ý trong hộp "Chèn hình theo kịch bản", nút đổi thành "Chèn bản nháp" khi chưa đạt.
+  Phần mã nằm trong `src/de-y.js`, không tách tệp như mục 7.
+- **Chưa làm:** tô sáng hình theo ý, "bỏ qua ý này", xem từng bước; với "Bài giải AI → Word" mới đo và báo (không chặn), câu có nhiều hình thì chưa đo;
+  hình không gian.
+- **Giới hạn:** ý do AI đọc chỉ được đo bằng dòng `kiem` do chính AI viết, nên bảng ghi "thầy cô xem lại".

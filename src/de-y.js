@@ -411,7 +411,7 @@
     }));
     viec.forEach((c) => noiTheoCau(s, c));
     // chốt chặn: điểm nào đề nhắc tới mà chưa dựng thì không đạt (R là bán kính, "S = …" là biểu thức)
-    const nhac = new Set(gon(de).replace(/(?<![A-Za-z])S(?=\s*=)/g, ' ').replace(/(?<![A-Za-zÀ-ỹ])[A-Z]{1,4}(?![a-zà-ỹ])/g, (w) => ' ' + w.split('').join(' ') + ' ').match(/(?<![A-Za-zÀ-ỹ])[A-Z](?![A-Za-zÀ-ỹ])/g) || []);
+    const nhac = tenDiem(de);
     if (y.some((x) => x.ketQua === 've')) nhac.forEach((x) => { if (x !== 'R' && !s.co(x)) y.push({ cau: 'điểm ' + x + ' chưa dựng được', loai: 'cho', ketQua: 'chua' }); });
     // "noi ABX": thẳng hàng → một đoạn nối hai điểm xa nhất
     const veDong = s.V.map((d) => d.replace(/^noi (.)(.)(.)$/, 'thanghang $1 $2 $3'));
@@ -433,6 +433,61 @@
     return { y, script, kiem, loi, dat: hieu && !loi.length };
   }
 
+  // tên điểm mà đề nhắc tới ("S = …" là biểu thức)
+  function tenDiem(de) {
+    return new Set(gon(de).replace(/(?<![A-Za-z])S(?=\s*=)/g, ' ').replace(/(?<![A-Za-zÀ-ỹ])[A-Z]{1,4}(?![a-zà-ỹ])/g, (w) => ' ' + w.split('').join(' ') + ' ').match(/(?<![A-Za-zÀ-ỹ])[A-Z](?![A-Za-zÀ-ỹ])/g) || []);
+  }
+
+  // ===== nhờ AI đọc ý chưa hiểu: AI viết kịch bản + dòng kiem gắn "# ý n", ToanViet đo lại =====
+  const bangY = (r) => r.y.filter((x) => !/^điểm [A-Z] chưa dựng được$/.test(x.cau)).map((x, i) => ({ n: i + 1, cau: x.cau, ketQua: x.ketQua }));
+  const docAnToan = (de) => { try { return doc(de); } catch (e) { return { y: [{ cau: String(de).trim(), loai: 'cho', ketQua: 'chua' }], kiem: '' }; } };
+  // các dòng kiem của kịch bản theo số ý: "kiem AM = CM  # ý 3" hoặc một dòng "# ý 3" đứng trên
+  function kiemTheoY(script) {
+    const theo = new Map(); let dang = [];
+    String(script || '').split('\n').forEach((dong) => {
+      const h = dong.indexOf('#'), ma = (h < 0 ? dong : dong.slice(0, h)).trim();
+      const m = h < 0 ? null : /(?:^|\s)ý\s*(\d+(?:\s*,\s*\d+)*)/i.exec(dong.slice(h + 1).normalize('NFC'));
+      const so = m ? m[1].split(',').map(Number) : null;
+      if (!ma) { dang = so || []; return; }
+      if (!/^kiem\s/i.test(ma)) { dang = []; return; }
+      // "kiem AB = BA" lúc nào cũng đúng: không tính
+      const hai = /^kiem\s+([A-Z]'?)([A-Z]'?)\s*=\s*([A-Z]'?)([A-Z]'?)$/i.exec(ma);
+      if (hai && ((hai[1] === hai[3] && hai[2] === hai[4]) || (hai[1] === hai[4] && hai[2] === hai[3]))) return;
+      (so || dang).forEach((n) => theo.set(n, (theo.get(n) || []).concat(ma)));
+    });
+    return theo;
+  }
+  // đo một kịch bản bất kỳ (AI, bộ đọc cũ, sửa tay) theo đề → { y: [{n, cau, trangThai}], loi, dat }
+  function kiemAI(de, script) {
+    const r = docAnToan(de), theo = kiemTheoY(script), Pl = root.Plane;
+    const loi = Pl.loi(script).slice(), P = Pl.points(script);
+    const can = [...tenDiem(de)].filter((x) => x !== 'R');
+    can.forEach((x) => { if (!P[x]) loi.push('đề có điểm ' + x + ' nhưng kịch bản chưa dựng'); });
+    // điều kiện ToanViet tự đọc từ đề: đo trên hình của AI, AI không bỏ hay thay được
+    const nen = Pl.loi(script).length;
+    const dk = [...new Set(dieuKien(de).concat((r.kiem || '').split('\n')))].filter((k) => k && !/Z\d/.test(k));
+    dk.forEach((k) => {
+      const ten = k.slice(5).match(/[A-Z]'?/g) || [];
+      if (ten.every((x) => P[x]) && Pl.loi(script + '\n' + k).length > nen) loi.push('sai điều kiện của đề: ' + k.slice(5).replace(' vuonggoc ', ' ⊥ ').replace(' ssong ', ' ∥ ').replace(' tren ', ' nằm trên '));
+    });
+    const co = can.filter((x) => P[x]), xs = co.map((x) => P[x][0]), ys = co.map((x) => P[x][1]);
+    const nguong = co.length ? 0.03 * Math.hypot(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)) : 0;
+    co.forEach((a, i) => co.slice(i + 1).forEach((b) => { if (Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) <= nguong) loi.push('hai điểm ' + a + ', ' + b + ' trùng hoặc quá sát nhau'); }));
+    const y = bangY(r).map((x) => ({ n: x.n, cau: x.cau, trangThai: x.ketQua === 'khong_ve' ? 'bo' : x.ketQua === 've' ? 'may' : theo.has(x.n) ? 'ai' : 'chua' }));
+    return { y, loi, dat: !loi.length && !y.some((x) => x.trangThai === 'chua') && y.some((x) => x.trangThai !== 'bo') };
+  }
+  // lệnh chép cho AI: lời nhắc dựng hình + bảng ý; kèm lỗi nếu đã có kịch bản chưa đạt
+  function lenhAI(goc, de, script) {
+    const ten = { ve: 'đã đọc', chua: 'CHƯA ĐỌC ĐƯỢC', khong_ve: 'phải chứng minh, không vẽ' };
+    let s = goc + '\n## Đọc đề theo từng ý\n\nToanViet đã tách đề trên thành các ý dưới đây. Hãy dựng hình đúng với MỌI ý đề cho. Với mỗi ý [CHƯA ĐỌC ĐƯỢC], sau phần dựng hãy viết các dòng kiem đo đúng điều ý đó nói, cuối mỗi dòng ghi "# ý n" (n là số của ý), ví dụ: kiem AM = CM  # ý 3. Thuộc đường tròn tâm O viết kiem OA = OB; tiếp tuyến viết kiem OA vuonggoc AB. Không vẽ sẵn điều phải chứng minh.\n\n' +
+      bangY(docAnToan(de)).map((x) => 'Ý ' + x.n + ' [' + ten[x.ketQua] + ']: ' + x.cau).join('\n') + '\n';
+    if (script) {
+      const loi = kiemAI(de, script).loi;
+      if (loi.length) s += '\nKịch bản lần trước còn sai:\n' + loi.map((e) => '- ' + e).join('\n') + '\n\n```toanviet\n' + script + '\n```\nHãy sửa và gửi lại cả khối.\n';
+    }
+    return s;
+  }
+
   // điều kiện viết rõ trong phần đề cho (độc lập với cách dựng) → các dòng kiem
   function dieuKien(de) {
     const t = String(de || '').split(/(?<![a-zà-ỹ])(?:chứng minh|chứng tỏ|so sánh|tính|hỏi)(?![a-zà-ỹ])/i)[0], out = [];
@@ -452,6 +507,6 @@
     return dieuKien(de).filter((k) => root.Plane.loi(script + '\n' + k).slice(nen).some((e) => e.indexOf('Hình sai với đề') === 0)).map((k) => k.slice(5).replace(' vuonggoc ', ' ⊥ ').replace(' ssong ', ' ∥ ').replace(' tren ', ' nằm trên '));
   }
 
-  const api = { doc, dieuKien, lechDe };
+  const api = { doc, dieuKien, lechDe, kiemAI, lenhAI };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.DeY = api;
 })(typeof window !== 'undefined' ? window : globalThis);

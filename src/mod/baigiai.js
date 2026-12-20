@@ -145,7 +145,7 @@
     window.TVSChep = chep;
     // nhờ AI dựng hình cho một câu: chép lệnh (lời nhắc + đề, không cần lời giải), dán khối mã ```toanviet AI trả về
     const aiRow = (L) => (L.key && L.de ? '<div class="bgai" data-key="' + esc(L.key) + '" data-de="' + esc(L.de) + '">' +
-      '<button type="button" class="bgaicopy">🤖 Chép lệnh nhờ AI dựng hình câu này</button> <span>dán cho ChatGPT / Gemini… — AI chỉ trả về khối hình (không giải bài); chép khối đó dán vào ô dưới:</span>' +
+      '<button type="button" class="bgaicopy">🤖 Chép lệnh nhờ AI dựng hình câu này</button> <span>gửi cho ChatGPT / Gemini, rồi dán khối hình AI trả về vào ô dưới:</span>' +
       '<div class="bglin"><textarea class="bgaiin" rows="2" spellcheck="false" placeholder="Dán câu trả lời của AI (khối mã ```toanviet … ```, hoặc bấm Copy ở khối mã rồi dán)"></textarea><button type="button" class="primary bgaiok">Dùng hình này</button></div></div>' : '');
     // khung hình chưa vẽ đủ: báo gọn câu nào, điểm nào (chưa dựng được / đặt tạm) — kèm nhờ AI dựng hình câu đó
     // nhật ký lỗi vẽ hình: ghi các hình chưa vẽ đủ ý đề / lệch lời giải vào tệp (thư mục dữ liệu) để mỗi lần cập nhật tính năng vẽ hình
@@ -162,21 +162,22 @@
       let h = '';
       const sai = loi.filter((L) => !L.du);
       if (sai.length) {
-        h += '<div class="bgloi"><b>Hình chưa vẽ đủ ý đề</b> — ToanViet đã vẽ phần đọc được (điểm đề chưa cho đủ vị trí được đặt tạm ở chỗ hợp lý). Muốn hình đúng hẳn: nhờ AI dựng hình câu đó.';
+        h += '<div class="bgloi"><b>Hình chưa đủ hoặc chưa đúng đề</b> — nhờ AI dựng lại hình câu đó.';
         sai.forEach((L) => {
           const ds = [], th = (L.thieu || []).map((t) => t.ten), tm = (L.tam || []).map((t) => t.ten);
           if (L.loiKB) ds.push('kịch bản AI viết bị lỗi: ' + deHieu(L.loiKB.split('; ')).join(' '));
+          if (L.loai === 'kịch bản AI' && (L.lech || []).length) ds.push('hình AI dựng chưa đúng đề: ' + L.lech.join('; '));
           if (th.length) ds.push('chưa dựng được điểm ' + th.join(', '));
           if (tm.length) ds.push('đặt tạm điểm ' + tm.join(', '));
           if (!th.length && !tm.length && (L.chuaHieu || []).length) ds.push('chưa hiểu: ' + L.chuaHieu.map((c) => '“' + c + '”').join('; '));
           h += '<div class="bgloic">' + esc(L.cau || 'Hình') + ' <span>(hình ' + esc(L.loai) + ')</span> — ' + esc(ds.join(' · ')) + '</div>' + aiRow(L);
         });
-        h += '<div class="bgnk">📝 Các lỗi vẽ hình này được ghi vào <b>nhật ký</b> (mỗi lần cập nhật phần mềm sẽ chạy lại). <button type="button" class="nkai">📋 Chép lệnh nhờ AI chỉnh lại đề từ nhật ký</button> <button type="button" class="nkmo">Mở nhật ký</button></div>';
+        h += '<div class="bgnk">📝 Đã ghi <b>nhật ký</b> lỗi vẽ. <button type="button" class="nkai">📋 Chép lệnh nhờ AI chỉnh lại đề từ nhật ký</button> <button type="button" class="nkmo">Mở nhật ký</button></div>';
         h += '</div>';
       }
       // hình đã vẽ đủ mà chưa đúng ý: nhờ AI dựng lại cả hình
       const tot = loi.filter((L) => L.du && L.key);
-      if (tot.length) h += '<details class="bgsua"><summary>Hình chưa đúng ý? Nhờ AI dựng hình</summary>' + tot.map((L) => (tot.length > 1 ? '<div class="bgloic">' + esc(L.cau || 'Hình') + '</div>' : '') + aiRow(L)).join('') + '</details>';
+      if (tot.length) h += '<details class="bgsua"' + (tot.some((L) => (L.chuaDo || []).length) ? ' open' : '') + '><summary>Hình chưa đúng ý? Nhờ AI dựng hình</summary>' + tot.map((L) => (tot.length > 1 || L.chuaDo ? '<div class="bgloic">' + esc(L.cau || 'Hình') + (L.chuaDo && L.chuaDo.length ? ' <span>— chưa đo được, thầy cô xem lại: ' + esc(L.chuaDo.map((c) => '“' + c + '”').join('; ')) + '</span>' : '') + '</div>' : '') + aiRow(L)).join('') + '</details>';
       return h;
     }
 
@@ -195,9 +196,9 @@
           '② Mở ChatGPT, Gemini hoặc Claude, đính kèm tệp PDF hoặc ảnh chụp đề, dán lời nhắc (<kbd>Ctrl</kbd>+<kbd>V</kbd>) rồi gửi. AI tạo tệp Markdown (đề dài: nhiều tệp theo trang, nhắn "tiếp" để AI làm phần sau). ' +
           '③ Tải các tệp về rồi bấm <button type="button" id="bgmomd" class="bgnhac">📂 Mở tệp Markdown…</button> (chọn cùng lúc nhiều tệp, hoặc kéo thả tệp vào ô bên trái); AI không tạo được tệp thì chép câu trả lời, bấm vào ô bên trái, nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd> (nhiều phần: dán lần lượt). ' +
           'AI chỉ chép đề, không giải; công thức thành công thức ToanViet, hình thành hình ToanViet sửa được. ToanViet ghép các phần, đối chiếu số câu và <mark class="bgkr">tô vàng</mark> chỗ AI đọc không rõ để thầy cô dò lại với đề gốc. Lưu ý: tệp đề được gửi tới trang AI thầy cô chọn.</p>'
-        : '<p class="bghint">Sao chép bài giải từ ChatGPT, Gemini, Copilot… (nút <b>Sao chép</b> của trang, hoặc bôi đen cả bài rồi <kbd>Ctrl</kbd>+<kbd>C</kbd>), bấm vào ô bên trái rồi nhấn <kbd>Ctrl</kbd>+<kbd>V</kbd>. ' +
-        'ToanViet tự bỏ phần thừa, dựng bố cục Câu – Lời giải, đổi ký hiệu theo SGK và <b>tự vẽ hình</b> ở chỗ SGK có hình (miền nghiệm, bảng biến thiên, bảng xét dấu). Không cần tài khoản AI nào. ' +
-        'Hình chưa đúng ý đề: bấm <button type="button" id="bgnhac" class="bgnhac">📋 Chép lời nhắc vẽ hình cho AI</button> — lệnh gắn sẵn đề đang có trong ô, chỉ nhờ AI vẽ hình (không giải); dán cho ChatGPT / Gemini, rồi chép câu trả lời (các khối mã <b>```toanviet</b>) dán vào ô bên trái: hình từng câu được thay. Có đề dạng PDF / ảnh chụp: <button type="button" id="bgsangde" class="bgnhac">📄 Chuyển đề PDF / ảnh</button></p>') +
+        : '<p class="bghint">① Sao chép bài giải từ ChatGPT, Gemini, Copilot… rồi dán vào ô bên trái (<kbd>Ctrl</kbd>+<kbd>V</kbd>): ToanViet dàn bố cục Câu – Lời giải, đổi ký hiệu theo SGK và <b>tự vẽ hình</b>. ' +
+        '② Khung báo bên dưới nêu hình nào chưa đúng đề: bấm <b>Chép lệnh nhờ AI dựng hình câu này</b>, dán câu trả lời vào ô ngay đó — ToanViet <b>đo lại hình theo đề</b>. ' +
+        '③ Nhờ AI vẽ mọi hình một lần: <button type="button" id="bgnhac" class="bgnhac">📋 Chép lời nhắc vẽ hình cho AI</button> rồi dán các khối mã <b>```toanviet</b> vào ô bên trái. Đề dạng PDF / ảnh: <button type="button" id="bgsangde" class="bgnhac">📄 Chuyển đề PDF / ảnh</button></p>') +
         '<div class="bgrow"><div class="bgcol"><div class="bglab">Nội dung — sửa được <span>#C nhãn câu · #G lời giải · $…$ công thức · $$…$$ công thức riêng dòng · **đậm** · [FIG h1|Hình 1] chỗ đặt hình</span></div>' +
         '<textarea id="bgsrc" spellcheck="false" placeholder="Bấm vào đây rồi dán bài giải (Ctrl+V)…"></textarea></div>' +
         '<div class="bgcol"><div class="bglab">Xem trước</div><div id="bgview" class="bgview"></div></div></div>' +
@@ -300,7 +301,14 @@
           return;
         }
         const aiCopy = e.target.closest('.bgaicopy'), aiOk = e.target.closest('.bgaiok');
-        if (aiCopy) { chep(LoiNhacAI.nhoDung(aiCopy.closest('.bgai').dataset.de)).then(() => msg('Đã chép lệnh nhờ AI dựng hình — dán (Ctrl+V) cho ChatGPT / Gemini, rồi chép khối hình AI trả về vào ô bên dưới')); return; }
+        if (aiCopy) {
+          // lệnh theo từng ý (de-y.js), kèm chỗ sai của kịch bản đang có (vừa dán, hoặc hình đang dùng)
+          const box = aiCopy.closest('.bgai'), de = box.dataset.de;
+          let sp = BaiGiai.docKhoi(box.querySelector('.bgaiin').value)[0];
+          if (!sp) { const m = src.value.split('\n').find((l) => l.startsWith('#FIG ' + box.dataset.key + ' ')); try { sp = m && JSON.parse(m.slice(m.indexOf('{'))); } catch (e) { sp = null; } }
+          chep(DeY.lenhAI(LoiNhacAI.nhoDung(de), DeHinh.norm(de), sp && sp.type === 'plane' ? sp.script : '')).then(() => msg('Đã chép lệnh nhờ AI dựng hình — dán (Ctrl+V) cho ChatGPT / Gemini, rồi chép khối hình AI trả về vào ô bên dưới'));
+          return;
+        }
         if (aiOk) {
           const box = aiOk.closest('.bgai'), key = box.dataset.key, sp = BaiGiai.docKhoi(box.querySelector('.bgaiin').value)[0];
           if (!sp) { msg('Chưa thấy kịch bản hình (khối mã ```toanviet) — dán đúng phần AI trả về', true); return; }
@@ -312,7 +320,9 @@
           if (!c) { msg('Không tìm thấy chỗ đặt hình của câu này — bấm Dựng lại hình rồi thử lại', true); return; }
           thayHinh(L0, c, sp);
           const f = rebuildFigures(L0.join('\n')); src.value = f.markup; refresh();
-          msg('Đã thay bằng hình AI dựng theo kịch bản');
+          const k = sp.type === 'plane' ? DeY.kiemAI(DeHinh.norm(box.dataset.de), sp.script) : null;
+          if (k && k.loi.length) msg('Đã thay hình, nhưng còn ' + k.loi.length + ' chỗ sai với đề: ' + k.loi[0], true);
+          else msg('Đã thay bằng hình AI dựng theo kịch bản');
           return;
         }
       });
@@ -469,22 +479,37 @@
       const d = modal('kbdlg', 'Chèn hình theo kịch bản');
       d.classList.add('kbdlg');
       d.querySelector('.tvbody').innerHTML =
-        '<p class="bghint"><b>1.</b> Nhập (hoặc dán) đề bài rồi bấm <b>Vẽ ngay từ đề</b> (không cần AI). Hình chưa đúng ý: sửa câu đề rồi bấm lại, hoặc sửa các dòng ở ô dưới. Đề quá khó: bấm <b>Chép lệnh nhờ AI dựng hình</b>.</p>' +
+        '<p class="bghint"><b>1.</b> Nhập đề rồi bấm <b>Vẽ ngay từ đề</b>. Bảng dưới cho biết từng ý: ✔ đã đo, ? chưa đọc được, ✘ sai. Còn ? hoặc ✘: bấm <b>Chép lệnh nhờ AI dựng hình</b>.</p>' +
         '<textarea id="kbde" rows="3" spellcheck="false" placeholder="Đề bài (ví dụ: Cho hình chóp S.ABCD có đáy là hình vuông, SA ⊥ (ABCD)…)"></textarea>' +
         '<div class="kbbar"><button type="button" id="kbve" class="primary">✏️ Vẽ ngay từ đề</button><button type="button" id="kbchep">🤖 Chép lệnh nhờ AI dựng hình</button></div>' +
+        '<div id="kbbang" class="kbbang" hidden></div>' +
         '<p class="bghint"><b>2.</b> Dán câu trả lời của AI (khối mã <b>```toanviet</b> / <b>```toanviet-khonggian</b>, hoặc bấm Copy ở khối mã rồi dán) — hoặc tự viết các dòng kịch bản:</p>' +
         '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n[/HÌNH TOANVIET]"></textarea>' +
         '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
       const src = $('#kbsrc'), stat = $('#kbstat');
       const doc = () => BaiGiai.docKhoi(src.value)[0]; // phẳng / không gian: theo thẻ hoặc toạ độ ba số
+      // bảng ý (hình phẳng có đề): ý nào máy đọc, ý nào AI đọc, ý nào chưa đo được; kèm chỗ hình sai với đề
+      let kiem = null;
+      const bang = (sp) => {
+        const de = $('#kbde').value.trim(), o = $('#kbbang');
+        kiem = de && sp && sp.type === 'plane' ? DeY.kiemAI(DeHinh.norm(de), sp.script) : null;
+        o.hidden = !kiem;
+        $('#kbok').textContent = kiem && !kiem.dat ? 'Chèn bản nháp (chưa kiểm đủ)' : 'Chèn hình';
+        if (!kiem) return;
+        const nhan = { may: ['✔', 'đã đo'], ai: ['✔', 'AI đọc — thầy cô xem lại'], bo: ['–', 'phải chứng minh, không vẽ'], chua: ['?', 'chưa đọc được, chưa đo'] };
+        o.innerHTML = kiem.y.map((x) => '<div class="kby ' + x.trangThai + '"><b>' + nhan[x.trangThai][0] + '</b> <span>' + esc(x.cau) + '</span><i>' + nhan[x.trangThai][1] + '</i></div>').join('') +
+          kiem.loi.map((e) => '<div class="kby sai"><b>✘</b> <span>' + esc(e) + '</span></div>').join('');
+      };
       const show = () => {
         const sp = doc();
+        bang(sp);
         if (!src.value.trim()) { stat.textContent = ''; return; }
         if (!sp) { stat.innerHTML = '<span class="bgerr">Chưa thấy kịch bản hình</span>'; return; }
         const er = BaiGiai.loiKhoi(sp);
         stat.innerHTML = (sp.type === 'khtn' ? esc(KhoaHoc.KINDS[sp.kind][0]) : (sp.type === 'space' ? 'Hình không gian' : 'Hình phẳng') + ', ' + sp.script.split('\n').length + ' dòng') + (er.length ? ' — <span class="bgerr" title="' + esc(er.join('\n')) + '">' + esc(deHieu(er).join(' ')) + '</span>' : ' — không có lỗi');
       };
       src.addEventListener('input', show);
+      $('#kbde').addEventListener('input', show);
       // đọc đề bằng bộ dựng hình của phần mềm (dedehinh.js): ra kịch bản sửa được, rồi bấm Chèn hình
       $('#kbve').onclick = () => {
         const de = $('#kbde').value.trim();
@@ -500,17 +525,20 @@
       $('#kbchep').onclick = () => {
         const de = $('#kbde').value.trim();
         if (!de) { msg('Nhập đề bài trước khi chép lệnh', true); $('#kbde').focus(); return; }
-        window.TVSChep(LoiNhacAI.nhoDung(de)).then(() => msg('Đã chép lệnh — dán (Ctrl+V) cho ChatGPT / Gemini, rồi dán khối hình AI trả về vào ô thứ hai'));
+        const sp = doc(), goc = LoiNhacAI.nhoDung(de), khong = /chóp|lăng trụ|hình hộp|lập phương|tứ diện|hình nón|hình trụ|mặt cầu|khối |không cùng nằm/i.test(de);
+        window.TVSChep(khong ? goc : DeY.lenhAI(goc, DeHinh.norm(de), sp && sp.type === 'plane' ? sp.script : '')).then(() => msg('Đã chép lệnh — dán (Ctrl+V) cho ChatGPT / Gemini, rồi dán khối hình AI trả về vào ô thứ hai'));
       };
       $('#kbok').onclick = () => {
         const sp = doc();
         if (!sp) { msg('Chưa thấy kịch bản hình — dán khối mã ```toanviet AI trả về', true); return; }
         const er = BaiGiai.loiKhoi(sp);
-        if (er.length) { msg('Kịch bản còn lỗi: ' + deHieu(er)[0], true); return; }
+        // lỗi "Hình sai với đề" vẫn chèn được làm bản nháp; lỗi cú pháp thì không
+        if (er.some((e) => e.indexOf('Hình sai với đề') !== 0)) { msg('Kịch bản còn lỗi: ' + deHieu(er)[0], true); return; }
         // hình theo môn (```toanviet-mon): mọi trường của mẫu; hình học: kịch bản
         if (sp.type === 'khtn') { const o = Object.assign({}, sp); delete o.type; delete o.scale; C.insert('khtn', sp.kind, o); } else C.insert(sp.type, sp.kind, { script: sp.script, w: sp.w, h: sp.h });
         C.commit();
         d.close();
+        if (kiem && !kiem.dat) { msg('Đã chèn BẢN NHÁP — còn ' + (kiem.loi.length ? kiem.loi.length + ' chỗ sai với đề: ' + kiem.loi[0] : kiem.y.filter((x) => x.trangThai === 'chua').length + ' ý chưa đo được'), true); return; }
         msg('Đã chèn ' + (sp.type === 'khtn' ? KhoaHoc.KINDS[sp.kind][0].toLowerCase() : sp.type === 'space' ? 'hình không gian' : 'hình phẳng') + ' theo kịch bản — sửa tiếp ở khung Thuộc tính');
       };
       d.showModal();

@@ -421,6 +421,12 @@ body.capturing dialog::backdrop { display: none !important; background: transpar
 .kbdlg textarea { width: 100%; box-sizing: border-box; font: 13px Consolas, monospace; padding: 6px; }
 .kbdlg .kbbar { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin: 6px 0 10px; }
 .kbdlg .kbbar .bgstat { flex: 1; }
+.kbbang { max-height: 190px; overflow: auto; border: 1px solid #ccd; border-radius: 6px; padding: 4px 8px; margin: 0 0 8px; font-size: 13px; }
+.kbbang .kby { display: flex; gap: 8px; padding: 2px 0; }
+.kbbang .kby span { flex: 1; }
+.kbbang .kby i { opacity: .7; }
+.kbbang .may b, .kbbang .ai b { color: #1a7f37; }
+.kbbang .ai i, .kbbang .chua, .kbbang .sai { color: #b3261e; opacity: 1; }
 /* thanh công cụ thu gọn khi cửa sổ hẹp (app.js: fitRibbon) */
 #ribbon.gon .grp { padding: 0 4px; }
 #ribbon.gon button { min-width: 44px; padding: 2px 3px; font-size: 11px; }
