@@ -118,7 +118,7 @@
     }
     return null;
   }
-  // công thức đặt cạnh đường cong của nó: viết ngang quanh đầu nét; chọn kiểu lớp 12 (o.docNet) thì ưu tiên
+  // công thức đặt cạnh đường cong của nó: viết ngang quanh đầu nét; chọn "viết theo đường cong" (o.kieuNhan) thì ưu tiên
   // viết dọc theo nét, nét uốn gắt mới viết ngang.
   // Chỗ nào cũng phải nằm gọn trong khung, không đè lên nét nào hay nhãn khác
   function datNhan(fs, fr, w, h, labels, theoNet) {
@@ -209,7 +209,7 @@
     fs.forEach((it) => {
       parts.push(`<path d="${curvePath(it.f, fr, w, h)}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
     });
-    if (o.legend !== false) datNhan(fs, fr, w, h, labels, o.docNet);
+    if (o.legend !== false) datNhan(fs, fr, w, h, labels, o.kieuNhan === 'duong');
     // điểm đánh dấu + đường gióng
     String(o.points || '').split('\n').map((s) => s.trim()).filter(Boolean).forEach((line) => {
       const p = parsePoint(line);
