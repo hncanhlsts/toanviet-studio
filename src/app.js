@@ -1383,6 +1383,7 @@
       if (String(o.funcs || '').split('\n').filter((t) => t.trim()).length === 1) btn('∑ Sửa bằng bàn phím công thức', () => nhapHam(true));
       btn('∑ Thêm hàm bằng bàn phím công thức', () => nhapHam(false));
       add(field('legend', 'Hiện công thức hàm số', 'chk'));
+      if (o.legend !== false) add(field('docNet', 'Viết công thức dọc theo đường cong (kiểu lớp 12)', 'chk'));
       add(field('piTicks', 'Chia trục x theo π/2 (hàm lượng giác)', 'chk'));
       range();
       h4('Điểm, tiệm cận, hình phẳng');

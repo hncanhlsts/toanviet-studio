@@ -2,7 +2,7 @@
 nhom('Nhãn hàm số trên đồ thị');
 {
   const o = (funcs) => ({ funcs, xmin: -4, xmax: 4, ymin: -4, ymax: 4, xstep: 1, ystep: 1, grid: true, ticks: true, legend: true });
-  const ve = (funcs) => Graph.renderGraph(o(funcs), 360, 340);
+  const ve = (funcs, docNet) => Graph.renderGraph(Object.assign(o(funcs), { docNet }), 360, 340);
   const nhan = (r) => r.labels.filter((l) => /^y=/.test(l.tex || ''));
   const diem = (r) => (r.svg.match(/<path d="[^"]*" fill="none"[^>]*stroke-linejoin[^>]*>/g) || []).flatMap((p) => p.match(/d="([^"]*)"/)[1].split(/[ML]/).filter(Boolean).map((s) => s.split(',').map(Number)));
   const tamNhan = (l) => (l.xoay !== undefined ? l.x : l.x + l.w / 2);
@@ -16,9 +16,11 @@ nhom('Nhãn hàm số trên đồ thị');
     const r = ve('x^3 - 3x'), l = nhan(r)[0], gan = Math.min(...diem(r).filter((p) => p[1] > 0 && p[1] < 340).map(([x, y]) => Math.hypot(x - tamNhan(l), y - l.y)));
     bang(gan < 60, true);
   });
-  thu('như sách: công thức viết nghiêng dọc theo đường cong, đọc từ dưới lên', () => {
+  thu('mặc định nằm ngang; chọn kiểu lớp 12 thì viết nghiêng dọc theo đường cong, đọc từ dưới lên', () => {
+    for (const f of ['x^3', 'x^3 - 3x', 'x']) bang([f, nhan(ve(f))[0].xoay], [f, undefined]);
+    for (const f of ['x^3 - 3x', 'x^2\n2x - 1', '(x+1)/(x-1)']) bang([f, de(ve(f, true)).some(Boolean)], [f, false]);
     for (const f of ['x^3', 'x^3 - 3x', 'x', '-x']) {
-      const l = nhan(ve(f))[0];
+      const l = nhan(ve(f, true))[0];
       bang([f, l.xoay !== undefined, Math.abs(l.xoay) > 30, l.xoay >= -100 && l.xoay < 80], [f, true, true, true]);
     }
   });

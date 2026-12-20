@@ -118,9 +118,10 @@
     }
     return null;
   }
-  // công thức đặt cạnh đường cong của nó: ưu tiên viết dọc theo nét; nét uốn gắt thì viết ngang quanh đầu nét.
+  // công thức đặt cạnh đường cong của nó: viết ngang quanh đầu nét; chọn kiểu lớp 12 (o.docNet) thì ưu tiên
+  // viết dọc theo nét, nét uốn gắt mới viết ngang.
   // Chỗ nào cũng phải nằm gọn trong khung, không đè lên nét nào hay nhãn khác
-  function datNhan(fs, fr, w, h, labels) {
+  function datNhan(fs, fr, w, h, labels, theoNet) {
     const n = 600, nets = fs.map((it) => {
       const ds = [];
       for (let i = 0; i <= n; i++) {
@@ -142,7 +143,7 @@
       const hop = (b, cg, sg) => b.x >= PAD && b.x + b.w <= w - PAD && b.y >= PAD - 4 && b.y + b.h <= h - PAD && !qua(b) &&
         !da.some((a) => b.x < a.x + a.w && a.x < b.x + b.w && b.y < a.y + a.h && a.y < b.y + b.h) &&
         !moi.some(([x, y]) => Math.abs((x - b.cx) * cg + (y - b.cy) * sg) < bw / 2 + 2 && Math.abs((y - b.cy) * cg - (x - b.cx) * sg) < bh / 2 + 1);
-      const nghieng = docNet(ds, bw, bh, hop);
+      const nghieng = theoNet && docNet(ds, bw, bh, hop);
       if (nghieng) {
         da.push(nghieng);
         labels.push({ x: r2(nghieng.cx), y: r2(nghieng.cy), w: bw, h: bh, xoay: r2(nghieng.goc), tex, size: 14, color: it.color });
@@ -208,7 +209,7 @@
     fs.forEach((it) => {
       parts.push(`<path d="${curvePath(it.f, fr, w, h)}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
     });
-    if (o.legend !== false) datNhan(fs, fr, w, h, labels);
+    if (o.legend !== false) datNhan(fs, fr, w, h, labels, o.docNet);
     // điểm đánh dấu + đường gióng
     String(o.points || '').split('\n').map((s) => s.trim()).filter(Boolean).forEach((line) => {
       const p = parsePoint(line);
