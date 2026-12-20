@@ -1368,24 +1368,30 @@
       row(field('bold', 'Đậm', 'chk'), field('italic', 'Nghiêng', 'chk'));
     } else if (o.type === 'graph') {
       add(field('funcs', 'Hàm số y = … (mỗi dòng một hàm)', 'area', { rows: 3 }));
+      help('Mỗi dòng một đường, viết được: log_3 x · x^2 nếu 0 <= x <= 3 · -x nếu x < 0; 1 nếu x >= 0 · qua (-2; 0) (0; 2) (2; -1) · f\'(x) qua (…) (…) · tiếp tuyến x = 1.');
       // nhập hàm bằng bàn phím công thức; một dòng thì sửa dòng ấy, còn "Thêm" viết thêm dòng mới
+      const dong1 = (t) => MathExpr.toTex(MathExpr.parse(t.replace(/^\s*(y|f\(x\))\s*=\s*/i, '')));
       const nhapHam = (sua) => {
         const ds = String(o.funcs || '').split('\n').map((t) => t.trim()).filter(Boolean);
         let dau = '';
-        if (sua) { try { dau = MathExpr.toTex(MathExpr.parse(ds[0].replace(/^\s*(y|f\(x\))\s*=\s*/i, ''))); } catch (e) { dau = ''; } }
+        if (sua) { try { dau = dong1(ds[0]); } catch (e) { dau = ''; } }
         openFx(dau, (v) => {
           if (v === null || !v.trim()) return;
           const f = MathExpr.fromTex(v);
           try { MathExpr.compile(f); } catch (e) { msg('Chưa vẽ được công thức này: ' + e.message, true); return; }
-          o.funcs = (sua ? [f] : ds.concat(f)).join('\n'); renderObj(o); buildProps(); commit();
+          o.funcs = (sua ? [f].concat(ds.slice(1)) : ds.concat(f)).join('\n'); renderObj(o); buildProps(); commit();
         }, null, sua ? 'Cập nhật' : 'Thêm hàm');
       };
-      if (String(o.funcs || '').split('\n').filter((t) => t.trim()).length === 1) btn('∑ Sửa bằng bàn phím công thức', () => nhapHam(true));
+      const dongHam = String(o.funcs || '').split('\n').filter((t) => t.trim());
+      let suaDuoc = dongHam.length === 1;
+      if (suaDuoc) { try { dong1(dongHam[0]); } catch (e) { suaDuoc = false; } } // dòng có điều kiện, "qua …" thì sửa ngay ở ô chữ
+      if (suaDuoc) btn('∑ Sửa bằng bàn phím công thức', () => nhapHam(true));
       btn('∑ Thêm hàm bằng bàn phím công thức', () => nhapHam(false));
       add(field('legend', 'Hiện công thức hàm số', 'chk'));
       add(field('kieuNhan', 'Cách viết công thức trên đồ thị', 'sel', { ngang: 'Viết ngang', duong: 'Viết theo đường cong' }));
       add(field('piTicks', 'Chia trục x theo π/2 (hàm lượng giác)', 'chk'));
       range();
+      row(field('xlabel', 'Tên trục ngang, vd: t'), field('ylabel', 'Tên trục đứng, vd: m(t)'));
       h4('Điểm, tiệm cận, hình phẳng');
       add(field('points', 'Điểm đánh dấu, vd: A(1; -2)', 'area', { rows: 2 }));
       add(field('proj', 'Vẽ đường gióng xuống hai trục', 'chk'));

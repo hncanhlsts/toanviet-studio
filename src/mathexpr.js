@@ -12,8 +12,25 @@
   };
   const CONSTS = { pi: Math.PI, 'π': Math.PI, e: Math.E };
 
+  // log_a, log_{1/2}: tách cơ số ra trước, chỗ ấy đánh dấu '§'
+  function tachCoSo(s, coSo) {
+    let m;
+    while ((m = /log\s*_\s*/i.exec(s))) {
+      let i = m.index + m[0].length, j = i, b;
+      if (s[i] === '{' || s[i] === '(') {
+        for (let sau = 0; j < s.length; j++) { if (s[j] === '{' || s[j] === '(') sau++; else if ((s[j] === '}' || s[j] === ')') && !--sau) break; }
+        b = s.slice(i + 1, j); j++;
+      } else { b = (/^(\d+([.,]\d+)?|[a-z])/i.exec(s.slice(i)) || [''])[0]; j = i + b.length; }
+      if (!b.trim()) throw new Error('Thiếu cơ số của lôgarit');
+      coSo.push(b);
+      s = s.slice(0, m.index) + ' § ' + s.slice(j);
+    }
+    return s;
+  }
+
   function tokenize(s) {
-    s = s.replace(/−/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/,/g, '.');
+    const coSo = [];
+    s = tachCoSo(s, coSo).replace(/−/g, '-').replace(/[·×]/g, '*').replace(/÷/g, '/').replace(/√/g, 'sqrt').replace(/,/g, '.');
     const out = [];
     let i = 0;
     while (i < s.length) {
@@ -44,6 +61,11 @@
         i = j; continue;
       }
       if ('+-*/^()|'.includes(c)) { out.push({ t: c }); i++; continue; }
+      if (c === '§') {
+        const c2 = parse(coSo.shift()), v = ev(c2, {});
+        if (!(v > 0) || v === 1) throw new Error('Cơ số lôgarit phải là số dương khác 1');
+        out.push({ t: 'fn', v: 'logb', c: c2 }); i++; continue;
+      }
       throw new Error('Ký tự không hợp lệ: ' + c);
     }
     return out;
@@ -104,6 +126,7 @@
         if (eat('(')) { arg = expr(); if (!eat(')')) throw new Error('Thiếu dấu )'); }
         else arg = unaryTight();
         const f = { k: 'fn', name: t.v, a: arg };
+        if (t.c) f.c = t.c;
         return pw ? { k: 'pow', a: f, b: pw } : f;
       }
       if (t.t === '(') { const e = expr(); if (!eat(')')) throw new Error('Thiếu dấu )'); return e; }
@@ -146,7 +169,9 @@
         }
         return Math.pow(a, b);
       }
-      case 'fn': return FUNCS[n.name](ev(n.a, env));
+      case 'fn':
+        if (n.name === 'logb') { const u = ev(n.a, env); return u > 0 ? Math.log(u) / Math.log(ev(n.c, env)) : NaN; }
+        return FUNCS[n.name](ev(n.a, env));
     }
     return NaN;
   }
@@ -192,6 +217,7 @@
           log: () => div(num(1), mul(u, num(Math.LN10))),
           log2: () => div(num(1), mul(u, num(Math.LN2))),
           exp: () => fn('exp', u),
+          logb: () => div(num(1), mul(u, num(Math.log(ev(n.c, {}))))),
           asin: () => div(num(1), fn('sqrt', sub(num(1), pow(u, num(2))))),
           acos: () => ({ k: 'neg', a: div(num(1), fn('sqrt', sub(num(1), pow(u, num(2))))) }),
           atan: () => div(num(1), add(num(1), pow(u, num(2)))),
@@ -213,7 +239,7 @@
     if (n.k === 'pow' && n.b.k === 'num' && !Number.isInteger(n.b.v)) out.nonneg.push(n.a);
     if (n.k === 'fn') {
       if (n.name === 'sqrt') out.nonneg.push(n.a);
-      if (n.name === 'ln' || n.name === 'log' || n.name === 'log2') out.pos.push(n.a);
+      if (n.name === 'ln' || n.name === 'log' || n.name === 'log2' || n.name === 'logb') out.pos.push(n.a);
       if (n.name === 'tan') out.zero.push(fn('cos', n.a));
       if (n.name === 'cot') out.zero.push(fn('sin', n.a));
     }
@@ -242,7 +268,7 @@
       }
       case 'div': return '\\dfrac{' + tex(n.a, 0) + '}{' + tex(n.b, 0) + '}';
       case 'pow':
-        if (n.a.k === 'fn' && n.a.name !== 'sqrt' && n.a.name !== 'abs' && n.a.name !== 'cbrt') {
+        if (n.a.k === 'fn' && n.a.name !== 'sqrt' && n.a.name !== 'abs' && n.a.name !== 'cbrt' && n.a.name !== 'logb') {
           return '\\' + texFn(n.a.name) + '^{' + tex(n.b, 0) + '}' + texArg(n.a.a);
         }
         return tex(n.a, 5) + '^{' + tex(n.b, 0) + '}';
@@ -251,6 +277,7 @@
         if (n.name === 'cbrt') return '\\sqrt[3]{' + tex(n.a, 0) + '}';
         if (n.name === 'abs') return '\\left|' + tex(n.a, 0) + '\\right|';
         if (n.name === 'exp') return 'e^{' + tex(n.a, 0) + '}';
+        if (n.name === 'logb') return '\\log_{' + tex(n.c, 0).replace(/dfrac/g, 'frac') + '}' + texArg(n.a);
         if (n.name === 'log2') return '\\log_{2}' + texArg(n.a);
         return wrap('\\' + texFn(n.name) + texArg(n.a), 3);
     }

@@ -48,8 +48,10 @@
     // trục
     parts.push(`<line x1="${PAD - 8}" y1="${r2(Y0)}" x2="${w - 4}" y2="${r2(Y0)}" stroke="#222" stroke-width="1.2" marker-end="url(#ah${o.id})"/>`);
     parts.push(`<line x1="${r2(X0)}" y1="${h - PAD + 8}" x2="${r2(X0)}" y2="4" stroke="#222" stroke-width="1.2" marker-end="url(#ah${o.id})"/>`);
-    labels.push({ x: w - 8, y: Y0 + 12, tex: o.xlabel || 'x', size: 15 });
-    labels.push({ x: X0 - 11, y: 9, tex: o.ylabel || 'y', size: 15 });
+    // tên trục: một hai chữ thì là kí hiệu toán, dài hơn ("t (giờ)") thì viết chữ thường
+    const tenTruc = (v, ngan, dai) => (/[\s()]/.test(v) ? Object.assign({ text: v, size: 13 }, dai) : Object.assign({ tex: v, size: 15 }, ngan));
+    labels.push(tenTruc(String(o.xlabel || '').trim() || 'x', { x: w - 8, y: Y0 + 12 }, { x: w - 2, y: Y0 + 26, ax: 'r' }));
+    labels.push(tenTruc(String(o.ylabel || '').trim() || 'y', { x: X0 - 11, y: 9 }, { x: X0 + 8, y: 9, ax: 'l' }));
     labels.push({ x: X0 - 9, y: Y0 + 11, tex: 'O', size: 15 });
     if (o.ticks !== false) {
       let t = '';
@@ -57,24 +59,26 @@
         if (Math.abs(x - ox) < 1e-9 || X(x) > w - PAD - 10) continue;
         t += `M${r2(X(x))},${r2(Y0 - 3)}v6`;
         const tt = tickTex(x, sx);
-        labels.push(tt ? { x: X(x), y: Y0 + 14, tex: tt, size: 11 } : { x: X(x), y: Y0 + 12, text: NumFmt.plain(x), size: 12 });
+        labels.push(Object.assign({ truc: 'x', v: x }, tt ? { x: X(x), y: Y0 + 14, tex: tt, size: 11 } : { x: X(x), y: Y0 + 12, text: NumFmt.plain(x), size: 12 }));
       }
       for (const y of ty) {
         if (Math.abs(y - oy) < 1e-9 || Y(y) < PAD + 10) continue;
         t += `M${r2(X0 - 3)},${r2(Y(y))}h6`;
-        labels.push({ x: X0 - 6, y: Y(y), text: NumFmt.plain(y), size: 12, ax: 'r' });
+        labels.push({ x: X0 - 6, y: Y(y), text: NumFmt.plain(y), size: 12, ax: 'r', truc: 'y', v: y });
       }
       parts.push(`<path d="${t}" stroke="#222" stroke-width="1" fill="none"/>`);
     }
-    return { X, Y, xmin, xmax, ymin, ymax, parts, labels, clip };
+    return { X, Y, xmin, xmax, ymin, ymax, sx, sy, parts, labels, clip };
   }
 
-  function curvePath(f, fr, w, h) {
+  function curvePath(f, fr, w, h, tu, den) {
     const n = Math.max(200, Math.round(w * 2));
     const span = fr.ymax - fr.ymin;
     let d = '', pen = false, py = NaN;
+    const a = Math.max(fr.xmin, tu === undefined ? fr.xmin : tu), b = Math.min(fr.xmax, den === undefined ? fr.xmax : den);
+    if (!(b > a)) return d;
     for (let i = 0; i <= n; i++) {
-      const x = fr.xmin + (fr.xmax - fr.xmin) * i / n;
+      const x = i === n ? b : a + (b - a) * i / n;
       const y = f(x);
       if (!isFinite(y)) { pen = false; py = NaN; continue; }
       // ngắt nét tại tiệm cận đứng
@@ -179,6 +183,109 @@
     return { name: (m && m[1]) || '', x, y };
   }
 
+  // ---------------- Các kiểu dòng ở ô hàm số ----------------
+  // tách theo ';' nằm ngoài mọi dấu ngoặc
+  function tachKhuc(s) {
+    const out = [''];
+    let sau = 0;
+    for (const c of s) {
+      if ('([{'.includes(c)) sau++; else if (')]}'.includes(c)) sau--;
+      if (c === ';' && sau <= 0) out.push(''); else out[out.length - 1] += c;
+    }
+    return out.map((t) => t.trim()).filter(Boolean);
+  }
+  const bien = (s) => { const t = s.trim(); if (/^[+]?(∞|inf)$/i.test(t)) return Infinity; if (/^[-−](∞|inf)$/i.test(t)) return -Infinity; return val(t, NaN); };
+  // "x < 1", "0 <= x < 3", "x ∈ [0; 3)" → {lo, hi, loC, hiC}
+  function dieuKien(s) {
+    const t = s.replace(/≤/g, '<=').replace(/≥/g, '>=').trim(), d = { lo: -Infinity, hi: Infinity, loC: false, hiC: false };
+    let m = /^x\s*(?:∈|thuộc|in)\s*([([])(.+);(.+)([)\]])$/i.exec(t);
+    if (m) { d.lo = bien(m[2]); d.hi = bien(m[3]); d.loC = m[1] === '['; d.hiC = m[4] === ']'; }
+    else {
+      const p = t.split(/(<=|>=|<|>)/).map((v) => v.trim());
+      const dat = (op, v, xTrai) => { // xTrai: "x op v"
+        const tren = (op[0] === '<') === xTrai;
+        if (tren) { d.hi = bien(v); d.hiC = op.length === 2; } else { d.lo = bien(v); d.loC = op.length === 2; }
+      };
+      if (p.length === 3 && p[0] === 'x') dat(p[1], p[2], true);
+      else if (p.length === 3 && p[2] === 'x') dat(p[1], p[0], false);
+      else if (p.length === 5 && p[2] === 'x' && p[1][0] === p[3][0]) { dat(p[1], p[0], false); dat(p[3], p[4], true); }
+      else return null;
+    }
+    return !Number.isNaN(d.lo) && !Number.isNaN(d.hi) && d.hi > d.lo ? d : null;
+  }
+  const trong = (s, x) => (x > s.lo || (s.loC && x === s.lo)) && (x < s.hi || (s.hiC && x === s.hi));
+  // đường cong trơn qua các điểm cho trước; chỗ đổi chiều thì tiếp tuyến nằm ngang, nên cực trị đúng tại điểm đã cho
+  function quaDiem(ds) {
+    const n = ds.length, d = [], m = [];
+    for (let i = 0; i + 1 < n; i++) d.push((ds[i + 1].y - ds[i].y) / (ds[i + 1].x - ds[i].x));
+    for (let i = 1; i + 1 < n; i++) {
+      const a = d[i - 1], b = d[i];
+      m[i] = a * b <= 0 ? 0 : Math.sign(a) * Math.min(Math.abs(a + b) / 2, 3 * Math.abs(a), 3 * Math.abs(b));
+    }
+    const dau = (s, ke) => { const v = (3 * s - ke) / 2; return v * s <= 0 ? 0 : v; };
+    m[0] = n === 2 ? d[0] : dau(d[0], m[1]);
+    m[n - 1] = n === 2 ? d[0] : dau(d[n - 2], m[n - 2]);
+    return (x) => {
+      if (x < ds[0].x || x > ds[n - 1].x) return NaN;
+      let i = 0;
+      while (i < n - 2 && x > ds[i + 1].x) i++;
+      const p = ds[i], q = ds[i + 1], H = q.x - p.x, t = (x - p.x) / H, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * p.y + (t3 - 2 * t2 + t) * H * m[i] + (-2 * t3 + 3 * t2) * q.y + (t3 - t2) * H * m[i + 1];
+    };
+  }
+  // tiếp tuyến của hàm thứ nhất tại x = a
+  function tiepTuyen(f, a) {
+    const e = 1e-5, y = f(a), trai = (y - f(a - e)) / e, phai = (f(a + e) - y) / e;
+    if (!isFinite(y + trai + phai) || Math.abs(trai - phai) > 1e-2 * (1 + Math.abs(trai))) throw new Error('không có tiếp tuyến tại điểm này');
+    const gon = (v) => Math.round(v * 1e5) / 1e5, k = gon((f(a + e) - f(a - e)) / (2 * e)), b = gon(y - k * a);
+    const so = (v) => NumFmt.toTex(v).replace(/dfrac/g, 'frac');
+    const dauK = k === 0 ? '' : (k === 1 ? '' : k === -1 ? '-' : so(k)) + 'x';
+    const tex = dauK + (b === 0 && dauK ? '' : (dauK && b > 0 ? '+' : '') + so(b));
+    return { f: (x) => k * x + b, tex };
+  }
+  // một dòng ô hàm số → {khuc: [{f, lo, hi, loC, hiC}], tex}
+  function docDong(line, truoc) {
+    const tron = (f, tex) => ({ khuc: [{ f, lo: -Infinity, hi: Infinity }], tex });
+    let m = /^tiếp\s*tuyến\s*(?:tại\s*)?x\s*=\s*(.+)$/i.exec(line);
+    if (m) {
+      if (!truoc) throw new Error('cần một hàm số ở dòng trên');
+      const t = tiepTuyen(truoc.f, val(m[1], NaN));
+      return tron(t.f, t.tex);
+    }
+    m = /^(?:y\s*=\s*)?([a-zA-Z]'*\s*\(\s*x\s*\))?\s*=?\s*qua\s+(\(.+\))$/i.exec(line);
+    if (m) {
+      const ds = m[2].slice(1, -1).split(/\)\s*,?\s*\(/).map(parsePoint).sort((p, q) => p && q ? p.x - q.x : 0);
+      if (ds.length < 2 || ds.some((p, i) => !p || (i && ds[i - 1] && p.x <= ds[i - 1].x))) throw new Error('viết dạng qua (-1; 2) (0; 0) (2; 3), các hoành độ khác nhau');
+      return { khuc: [{ f: quaDiem(ds), lo: ds[0].x, hi: ds[ds.length - 1].x, loC: true, hiC: true }], tex: (m[1] || 'f(x)').replace(/\s/g, '') };
+    }
+    const khuc = tachKhuc(line.replace(/^\s*(y|f\(x\))\s*=\s*/i, '')).map((k) => {
+      const c = /^(.*?)\s+(?:nếu|với|khi)\s+(.+)$/i.exec(k);
+      const dk = c ? dieuKien(c[2]) : { lo: -Infinity, hi: Infinity };
+      if (!dk) throw new Error('điều kiện viết dạng x < 1, 0 <= x < 3 hoặc x ∈ [0; 3]');
+      const f = MathExpr.compile(c ? c[1] : k);
+      return Object.assign({ f, tex: MathExpr.toTex(f.tree) }, dk);
+    });
+    if (!khuc.length) throw new Error('chưa có biểu thức');
+    return { khuc, tex: khuc.length > 1 ? 'f(x)' : khuc[0].tex };
+  }
+  // chấm đặc, chấm rỗng ở đầu mút các khúc (hàm cho theo từng khoảng, hàm trên một đoạn)
+  function dauMut(khuc, color, fr) {
+    const bang = (a, b) => Math.abs(a - b) < 1e-7;
+    let out = '';
+    khuc.forEach((s) => {
+      [[s.lo, s.loC], [s.hi, s.hiC]].forEach(([x, dong]) => {
+        if (!isFinite(x) || x < fr.xmin - 1e-9 || x > fr.xmax + 1e-9) return;
+        const y = s.f(x);
+        if (!isFinite(y) || y < fr.ymin || y > fr.ymax) return;
+        const khac = khuc.filter((t) => t !== s && (bang(t.lo, x) || bang(t.hi, x)));
+        // đầu kín chỉ cần chấm khi hàm nhảy bậc tại đó; đầu hở không cần vòng tròn khi khúc khác đã lấp
+        if (dong ? !khac.some((t) => !bang(t.f(x), y)) : khuc.some((t) => trong(t, x) && bang(t.f(x), y))) return;
+        out += `<circle class="mut" cx="${r2(fr.X(x))}" cy="${r2(fr.Y(y))}" r="3" fill="${dong ? color : '#fff'}" stroke="${color}" stroke-width="1.3"/>`;
+      });
+    });
+    return out;
+  }
+
   function renderGraph(o, w, h) {
     const fr = frame(o, w, h);
     const parts = fr.parts, labels = fr.labels;
@@ -186,9 +293,9 @@
     const fs = [];
     String(o.funcs || '').split('\n').map((s) => s.trim()).filter(Boolean).forEach((line, i) => {
       try {
-        const src = line.replace(/^\s*(y|f\(x\))\s*=\s*/i, '');
-        const f = MathExpr.compile(src);
-        fs.push({ f, color: COLORS[i % COLORS.length], tex: MathExpr.toTex(f.tree) });
+        const d = docDong(line, fs[0]);
+        const f = (x) => { const s = d.khuc.find((k) => trong(k, x)); return s ? s.f(x) : NaN; };
+        fs.push({ f, khuc: d.khuc, color: COLORS[i % COLORS.length], tex: d.tex });
       } catch (e) { errors.push(line + ': ' + e.message); }
     });
     // tô hình phẳng giới hạn bởi đồ thị (ứng dụng tích phân)
@@ -223,8 +330,10 @@
       parts.push(`<line class="tc" x1="${r2(fr.X(A[0]))}" y1="${r2(fr.Y(A[1]))}" x2="${r2(fr.X(B[0]))}" y2="${r2(fr.Y(B[1]))}" stroke="${COLOR_TC}" stroke-width="1.2"${nutTC} clip-path="url(#${fr.clip})"/>`);
     });
     fs.forEach((it) => {
-      parts.push(`<path d="${curvePath(it.f, fr, w, h)}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
+      const d = it.khuc.map((k) => curvePath(k.f, fr, w, h, k.lo, k.hi)).join('');
+      parts.push(`<path d="${d}" fill="none" stroke="${it.color}" stroke-width="${o.stroke || 1.8}" stroke-linejoin="round" clip-path="url(#${fr.clip})"/>`);
     });
+    fs.forEach((it) => parts.push(dauMut(it.khuc, it.color, fr)));
     // điểm M trên đồ thị, MH vuông góc với tiệm cận đầu tiên, gióng M xuống trục hoành
     const xm = val(o.mhx, NaN), tranh = [], netMH = [];
     if (isFinite(xm) && fs.length && tc.length) {
@@ -262,6 +371,19 @@
         parts.push(`<path d="M${r2(px)},${r2(py)}V${r2(fr.Y(0))}M${r2(px)},${r2(py)}H${r2(fr.X(0))}" stroke="#555" stroke-width="0.9" stroke-dasharray="4 3" fill="none" clip-path="url(#${fr.clip})"/>`);
       }
       parts.push(`<circle cx="${r2(px)}" cy="${r2(py)}" r="3" fill="#111"/>`);
+      if (o.proj !== false && o.ticks !== false) {
+        // giá trị không rơi vào vạch chia thì ghi ngay ở chân đường gióng; số của vạch sát bên nhường chỗ
+        const ghi = (v, buoc, truc, l) => {
+          if (Math.abs(v) < 1e-9 || Math.abs(v / buoc - Math.round(v / buoc)) < 1e-6) return;
+          for (let i = labels.length - 1; i >= 0; i--) {
+            const c = labels[i];
+            if (c.truc === truc && Math.abs(c.v - v) < buoc * (c.chan ? 1e-6 : 0.3)) { if (c.chan) return; labels.splice(i, 1); }
+          }
+          labels.push(Object.assign({ tex: NumFmt.toTex(v).replace(/dfrac/g, 'frac'), size: 12, truc, v, chan: true }, l));
+        };
+        if (p.x >= fr.xmin && p.x <= fr.xmax) ghi(p.x, fr.sx, 'x', { x: r2(px), y: r2(fr.Y(0)) + (p.y >= 0 ? 15 : -13) });
+        if (p.y >= fr.ymin && p.y <= fr.ymax) ghi(p.y, fr.sy, 'y', p.x >= 0 ? { x: r2(fr.X(0)) - 6, y: r2(py), ax: 'r' } : { x: r2(fr.X(0)) + 6, y: r2(py), ax: 'l' });
+      }
       if (p.name) labels.push({ x: px + 7, y: py - 9, tex: p.name, size: 14, ax: 'l' });
     });
     return { svg: parts.join(''), labels, errors };
