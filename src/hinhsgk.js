@@ -691,6 +691,230 @@
     return o.an ? V.out(B.W + 2, B.H + 2) : V.out(Math.max(B.W, C.W) + 8, B.H + C.H + V.size * 0.8);
   }
 
+  // ================= CHUYÊN ĐỀ =================
+  // ---------- Giải hệ ba ẩn bằng phương pháp Gauss ----------
+  function gauss(o) {
+    const src = String(o.he || '').split(/\n/).map((t) => t.trim()).filter(Boolean);
+    if (src.length !== 3) throw new Error('Nhập đúng ba phương trình theo x, y, z, mỗi phương trình một dòng');
+    const he = src.map((p) => { const { n, d } = docMP(p); return [n[0], n[1], n[2], -d]; }), ten = ['x', 'y', 'z'];
+    const lam = (v) => (Math.abs(v) < 1e-9 ? 0 : Math.round(v * 1e9) / 1e9);
+    const ve = (r) => { let t = ''; [0, 1, 2].forEach((j) => { const c = lam(r[j]); if (!c) return; t += (c < 0 ? '-' : t ? '+' : '') + (Math.abs(c) === 1 ? '' : soTex(Math.abs(c))) + ten[j]; }); return (t || '0') + '=' + soTex(lam(r[3])); };
+    const cases = (m) => '\\begin{cases}' + m.map(ve).join('\\\\') + '\\end{cases}';
+    const buoc = [{ m: he.map((r) => r.slice()), chu: '' }];
+    const M = he.map((r) => r.slice());
+    let hang = 0;
+    for (let cot = 0; cot < 3 && hang < 3; cot++) {
+      let p = M.findIndex((r, i) => i >= hang && lam(r[cot]));
+      if (p < 0) continue;
+      const nhan = [];
+      // ưu tiên hàng có hệ số ±1 để khử cho gọn
+      const q = M.findIndex((r, i) => i >= hang && Math.abs(Math.abs(r[cot]) - 1) < 1e-9);
+      if (q >= 0) p = q;
+      if (p !== hang) { [M[p], M[hang]] = [M[hang], M[p]]; nhan.push('đổi chỗ (' + (hang + 1) + ') và (' + (p + 1) + ')'); }
+      for (let i = hang + 1; i < 3; i++) {
+        const k = M[i][cot] / M[hang][cot];
+        if (!lam(k)) continue;
+        M[i] = M[i].map((v, j) => lam(v - k * M[hang][j]));
+        nhan.push('(' + (i + 1) + ') ' + (k < 0 ? '+' : '−') + ' ' + (Math.abs(Math.abs(k) - 1) < 1e-9 ? '' : String(Math.round(Math.abs(k) * 1000) / 1000).replace('.', ',') + '·') + '(' + (hang + 1) + ')');
+      }
+      if (nhan.length) buoc.push({ m: M.map((r) => r.slice()), chu: nhan.join(';  ') });
+      hang++;
+    }
+    const voNghiem = M.some((r) => !lam(r[0]) && !lam(r[1]) && !lam(r[2]) && lam(r[3]));
+    let ket;
+    if (voNghiem) ket = '\\text{Hệ vô nghiệm}';
+    else if (hang < 3) ket = '\\text{Hệ có vô số nghiệm}';
+    else { const x = [0, 0, 0]; for (let i = 2; i >= 0; i--) { let s2 = M[i][3]; for (let j = i + 1; j < 3; j++) s2 -= M[i][j] * x[j]; x[i] = s2 / M[i][i]; } ket = '\\text{Nghiệm của hệ: }(x;y;z)=\\left(' + x.map((v) => soTex(lam(v))).join(';') + '\\right)'; }
+    const V = Ve(o), s = V.size, cao = s * 5.2;
+    let W = 0;
+    buoc.forEach((b, i) => {
+      const y = s * 2.4 + i * cao, rong = Math.max(...b.m.map((r) => rongTex(ve(r)))) * s * 0.6 + s * 2;
+      if (i) V.tex(s, y, '\\Leftrightarrow');
+      V.tex(s * 2.6, y, cases(b.m), { ax: 'l' });
+      if (b.chu) V.text(s * 2.6 + rong + s, y, b.chu, { ax: 'l', color: '#2471a3', size: s - 3 });
+      W = Math.max(W, s * 2.6 + rong + s + b.chu.length * (s - 3) * 0.52);
+    });
+    const H = s * 2.4 + (buoc.length - 1) * cao + s * 3.2;
+    if (!o.an) V.tex(s, H + s * 0.6, ket, { ax: 'l', color: '#c0392b' });
+    return V.out(Math.max(W, rongTex(ket) * s * 0.55) + s, H + s * 2);
+  }
+
+  // ---------- Phép biến hình: tịnh tiến, đối xứng trục, đối xứng tâm, quay, vị tự ----------
+  function bienhinh(o) {
+    const loai = o.loai || 'vitu', ds = list(String(o.hinh || '').replace(/\)\s*;/g, ')\n').replace(/\(([^()]*);([^()]*)\)/g, '($1|$2)')).map((t) => { const m = t.match(/^([A-Z])\s*\(([^|]+)\|([^)]+)\)$/); if (!m) throw new Error('Viết đỉnh dạng A(1; 2)'); return { n: m[1], p: [num(m[2]), num(m[3])] }; });
+    if (ds.length < 2) throw new Error('Hình cần ít nhất hai đỉnh');
+    const hai = (t) => { const v = String(t).replace(/[()]/g, '').split(';').map(num); if (v.length !== 2) throw new Error('Cần hai số cách nhau dấu ; — ' + t); return v; };
+    let anh, tam = null, truc = null, note;
+    if (loai === 'tinhtien') { const v = hai(o.vecto); anh = (p) => [p[0] + v[0], p[1] + v[1]]; note = 'Phép tịnh tiến theo vectơ (' + o.vecto + ')'; }
+    else if (loai === 'dxtruc') { const d = docDuong(o.truc), [a, b, c] = d, nn = a * a + b * b; truc = d; anh = (p) => { const k = 2 * (a * p[0] + b * p[1] + c) / nn; return [p[0] - k * a, p[1] - k * b]; }; note = 'Phép đối xứng trục d: ' + o.truc; }
+    else {
+      tam = hai(o.tam);
+      const k = loai === 'dxtam' ? -1 : loai === 'vitu' ? num(o.k) : 1, g = loai === 'quay' ? num(o.goc) * Math.PI / 180 : 0;
+      if (loai === 'vitu' && !k) throw new Error('Tỉ số vị tự phải khác 0');
+      anh = (p) => { const dx = p[0] - tam[0], dy = p[1] - tam[1]; return [tam[0] + k * (dx * Math.cos(g) - dy * Math.sin(g)), tam[1] + k * (dx * Math.sin(g) + dy * Math.cos(g))]; };
+      note = loai === 'dxtam' ? 'Phép đối xứng tâm O' : loai === 'vitu' ? 'Phép vị tự tâm O, tỉ số k = ' + o.k : 'Phép quay tâm O, góc ' + o.goc + '°';
+    }
+    const moi = ds.map((d) => ({ n: d.n + "'", p: anh(d.p) })), tat = ds.concat(moi).map((d) => d.p).concat(tam ? [tam] : []);
+    const x0 = Math.min(...tat.map((p) => p[0])) - 1, x1 = Math.max(...tat.map((p) => p[0])) + 1, y0 = Math.min(...tat.map((p) => p[1])) - 1, y1 = Math.max(...tat.map((p) => p[1])) + 1;
+    if (x1 - x0 > 60 || y1 - y0 > 60) throw new Error('Toạ độ quá lớn để vẽ');
+    const V = Ve(o), s = V.size, u = Math.min(s * 2.6, 480 / (x1 - x0), 380 / (y1 - y0)), X = (x) => 14 + (x - x0) * u, Y = (y) => 14 + (y1 - y) * u, P = (p) => [X(p[0]), Y(p[1])];
+    if (o.luoi) { for (let i = Math.ceil(x0); i <= x1; i++) V.line(X(i), Y(y0), X(i), Y(y1), '#d5d8dc', 0.7); for (let j = Math.ceil(y0); j <= y1; j++) V.line(X(x0), Y(j), X(x1), Y(j), '#d5d8dc', 0.7); }
+    if (truc) { const [a, b, c] = truc, pts = b ? [[x0, -(a * x0 + c) / b], [x1, -(a * x1 + c) / b]] : [[-c / a, y0], [-c / a, y1]]; const A = P(pts[0]), B = P(pts[1]); V.line(A[0], A[1], B[0], B[1], '#c0392b', 1.6); V.tex(B[0] - s, B[1] + s * 0.4, 'd', { color: '#c0392b' }); }
+    if (o.noi !== false) ds.forEach((d, i) => { const A = P(d.p), B = P(moi[i].p); if (tam && loai !== 'quay') { const T = P(tam); const xa = [A, B, T].sort((p, q) => p[0] - q[0] || p[1] - q[1]); V.line(xa[0][0], xa[0][1], xa[2][0], xa[2][1], '#7f8c8d', 0.8, true); } else if (tam) { const T = P(tam); V.line(T[0], T[1], A[0], A[1], '#7f8c8d', 0.8, true); V.line(T[0], T[1], B[0], B[1], '#7f8c8d', 0.8, true); } else V.line(A[0], A[1], B[0], B[1], '#7f8c8d', 0.8, true); });
+    V.poly(ds.map((d) => P(d.p)), 'rgba(46,134,193,0.18)', '#2e86c1', 1.6); V.poly(moi.map((d) => P(d.p)), 'rgba(230,126,34,0.18)', '#e67e22', 1.6);
+    const nhan = (tap, mau) => { const g = tap.reduce((t, d) => [t[0] + d.p[0] / tap.length, t[1] + d.p[1] / tap.length], [0, 0]); tap.forEach((d) => { const A = P(d.p), G = P(g), dx = A[0] - G[0], dy = A[1] - G[1], l = Math.hypot(dx, dy) || 1; V.circle(A[0], A[1], 2.5, mau, mau); V.tex(A[0] + dx / l * s, A[1] + dy / l * s, d.n, { color: mau }); }); };
+    nhan(ds, '#1f618d'); nhan(moi, '#a04000');
+    if (tam) { const T = P(tam); V.circle(T[0], T[1], 3, '#c0392b', '#c0392b'); V.tex(T[0] - s * 0.3, T[1] + s * 0.9, 'O', { color: '#c0392b' }); }
+    return V.out(X(x1) + 14, Y(y0) + 14, note);
+  }
+
+  // ---------- Đồ thị đỉnh – cạnh: bậc, Euler, Hamilton, đường đi ngắn nhất ----------
+  function dothiG(o) {
+    const canh = list(o.canh).map((t) => { const m = t.match(/^([A-Z])\s*[-–]?\s*([A-Z])(?:\s+(\d+(?:[.,]\d+)?))?$/); if (!m || m[1] === m[2]) throw new Error('Viết cạnh dạng AB hoặc AB 4 — ' + t); return { a: m[1], b: m[2], w: m[3] === undefined ? null : num(m[3]) }; });
+    if (!canh.length) throw new Error('Nhập các cạnh, mỗi cạnh một dòng hoặc cách nhau dấu ;');
+    const dinh = [...new Set(canh.flatMap((e) => [e.a, e.b]))].sort();
+    if (dinh.length > 12) throw new Error('Tối đa 12 đỉnh');
+    const bac = {}; dinh.forEach((d) => { bac[d] = canh.filter((e) => e.a === d || e.b === d).length; });
+    const ke = (u) => canh.filter((e) => e.a === u || e.b === u).map((e) => ({ v: e.a === u ? e.b : e.a, e }));
+    const thay = new Set(); (function di(u) { thay.add(u); ke(u).forEach((q) => { if (!thay.has(q.v)) di(q.v); }); })(dinh[0]);
+    const lienThong = thay.size === dinh.length, le = dinh.filter((d) => bac[d] % 2);
+    let note = '', duongDi = null;
+    const kieu = o.kieu || 'none';
+    if (kieu === 'euler') {
+      if (!lienThong || (le.length !== 0 && le.length !== 2)) note = lienThong ? 'Có ' + le.length + ' đỉnh bậc lẻ: không có đường đi Euler' : 'Đồ thị không liên thông: không có đường đi Euler';
+      else {
+        const dung = new Set(), st = [le[0] || dinh[0]], ra = [];
+        while (st.length) { const u = st[st.length - 1], q = ke(u).find((x) => !dung.has(x.e)); if (q) { dung.add(q.e); st.push(q.v); } else ra.push(st.pop()); }
+        duongDi = ra.reverse(); note = (le.length ? 'Có hai đỉnh bậc lẻ: có đường đi Euler ' : 'Mọi đỉnh bậc chẵn: có chu trình Euler ') + duongDi.join(' → ');
+      }
+    } else if (kieu === 'hamilton') {
+      const di = [dinh[0]];
+      const thu = () => { if (di.length === dinh.length) return ke(di[di.length - 1]).some((q) => q.v === di[0]) && dinh.length > 2; for (const q of ke(di[di.length - 1])) { if (di.includes(q.v)) continue; di.push(q.v); if (thu()) return true; di.pop(); } return false; };
+      if (thu()) { duongDi = di.concat(di[0]); note = 'Chu trình Hamilton: ' + duongDi.join(' → '); } else note = 'Không có chu trình Hamilton';
+    } else if (kieu === 'ngan') {
+      const tu = String(o.tu || dinh[0]).trim().toUpperCase(), den = String(o.den || dinh[dinh.length - 1]).trim().toUpperCase();
+      if (!dinh.includes(tu) || !dinh.includes(den)) throw new Error('Đỉnh đầu, đỉnh cuối phải có trong đồ thị');
+      const d = {}, truoc = {}, con = new Set(dinh); dinh.forEach((v) => { d[v] = Infinity; }); d[tu] = 0;
+      while (con.size) { const u = [...con].reduce((a, b) => (d[b] < d[a] ? b : a)); con.delete(u); if (d[u] === Infinity) break; ke(u).forEach((q) => { const t = d[u] + (q.e.w === null ? 1 : q.e.w); if (t < d[q.v]) { d[q.v] = t; truoc[q.v] = u; } }); }
+      if (d[den] === Infinity) note = 'Không có đường đi từ ' + tu + ' đến ' + den;
+      else { duongDi = [den]; while (duongDi[0] !== tu) duongDi.unshift(truoc[duongDi[0]]); note = 'Đường đi ngắn nhất: ' + duongDi.join(' → ') + ', độ dài ' + String(Math.round(d[den] * 100) / 100).replace('.', ','); }
+    }
+    const V = Ve(o), s = V.size, R = Math.max(110, dinh.length * 18), c = R + s * 2.2;
+    const cho = {}; list(String(o.vitri || '').replace(/\(([^()]*);([^()]*)\)/g, '($1|$2)')).forEach((t) => { const m = t.match(/^([A-Z])\s*\(([^|]+)\|([^)]+)\)$/); if (m) cho[m[1]] = [num(m[2]), num(m[3])]; });
+    let toaDo = {};
+    if (dinh.every((d) => cho[d])) {
+      const xs = dinh.map((d) => cho[d][0]), ys = dinh.map((d) => cho[d][1]), k = 2 * R / Math.max(1e-6, Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+      dinh.forEach((d) => { toaDo[d] = [s * 2.2 + (cho[d][0] - Math.min(...xs)) * k, s * 2.2 + (Math.max(...ys) - cho[d][1]) * k]; });
+    } else dinh.forEach((d, i) => { const a = -Math.PI / 2 - Math.PI / dinh.length + i * 2 * Math.PI / dinh.length; toaDo[d] = [c + R * Math.cos(a), c + R * Math.sin(a)]; });
+    const tren = (a, b) => duongDi && duongDi.some((v, i) => i && ((v === a && duongDi[i - 1] === b) || (v === b && duongDi[i - 1] === a)));
+    canh.forEach((e, i) => {
+      const A = toaDo[e.a], B = toaDo[e.b], noi = tren(e.a, e.b), mau = noi ? '#c0392b' : '#34495e';
+      V.line(A[0], A[1], B[0], B[1], mau, noi ? 2.6 : 1.3);
+      // số trên cạnh đặt lệch khỏi trung điểm để hai cạnh chéo nhau không đè số
+      if (e.w !== null) V.tex(A[0] + (B[0] - A[0]) * (0.38 + (i % 3) * 0.07), A[1] + (B[1] - A[1]) * (0.38 + (i % 3) * 0.07), soTex(e.w), { bg: true, size: s - 3, color: mau });
+    });
+    dinh.forEach((d) => { const p = toaDo[d]; V.circle(p[0], p[1], r1(s * 0.9), '#d6eaf8', '#2471a3'); V.tex(p[0], p[1], d); });
+    const xs = dinh.map((d) => toaDo[d][0]), ys = dinh.map((d) => toaDo[d][1]);
+    let W = Math.max(...xs) + s * 2.2, H = Math.max(...ys) + s * 2.2;
+    if (o.bac) { const B = bang(V, 1, H, [['\\text{Đỉnh}'].concat(dinh), ['\\text{Bậc}'].concat(dinh.map((d) => String(bac[d])))], true, true); W = Math.max(W, B.W + 2); H += B.H + 2; }
+    if (note && o.ketluan !== false) { V.text(4, H + s, note, { ax: 'l', color: '#c0392b', size: s - 2 }); W = Math.max(W, note.length * (s - 2) * 0.54 + 8); H += s * 2.2; }
+    return V.out(W, H, note);
+  }
+
+  // ---------- Ba hình chiếu và hình chiếu trục đo của vật thể ghép từ các khối hộp ----------
+  function banve(o) {
+    const hop = String(o.khoi || '').split(/\n/).map((t) => t.trim()).filter(Boolean).map((t) => { const v = t.split(/[;\s]+/).filter(Boolean).map(num); if (v.length !== 6 || v.slice(3).some((u) => u <= 0)) throw new Error('Mỗi khối một dòng: x y z dài rộng cao — ' + t); return v; });
+    if (!hop.length || hop.length > 12) throw new Error('Nhập từ 1 đến 12 khối');
+    // lưới toạ độ nén: mỗi ô hoặc đặc hoặc rỗng
+    const moc = [0, 1, 2].map((i) => [...new Set(hop.flatMap((h) => [h[i], h[i] + h[i + 3]]))].sort((a, b) => a - b));
+    const n = moc.map((m) => m.length - 1);
+    const dac = (i, j, k) => i >= 0 && j >= 0 && k >= 0 && i < n[0] && j < n[1] && k < n[2] && hop.some((h) => [i, j, k].every((c, a) => moc[a][c] >= h[a] - 1e-9 && moc[a][c + 1] <= h[a] + h[a + 3] + 1e-9));
+    // cạnh thật của vật thể: quanh đoạn lưới có 1 hoặc 3 ô đặc, hoặc 2 ô đặc chéo nhau
+    const canh = [];
+    for (let a = 0; a < 3; a++) {
+      const b = (a + 1) % 3, c = (a + 2) % 3;
+      for (let i = 0; i < n[a]; i++) for (let j = 0; j <= n[b]; j++) for (let k = 0; k <= n[c]; k++) {
+        const o4 = [[j - 1, k - 1], [j, k - 1], [j, k], [j - 1, k]].map(([p, q]) => { const t = []; t[a] = i; t[b] = p; t[c] = q; return dac(t[0], t[1], t[2]) ? 1 : 0; });
+        const dem = o4[0] + o4[1] + o4[2] + o4[3];
+        if (dem === 1 || dem === 3 || (dem === 2 && o4[0] === o4[2])) { const id = []; id[a] = i; id[b] = j; id[c] = k; canh.push({ a, id }); }
+      }
+    }
+    // một hình chiếu: trục ngang h, trục đứng v, trục nhìn w (dau = +1: nhìn từ phía toạ độ nhỏ)
+    const chieu = (h, v, w, dau) => {
+      const sau = (p, q) => { if (p < 0 || q < 0 || p >= n[h] || q >= n[v]) return Infinity; for (let t = 0; t < n[w]; t++) { const r = dau > 0 ? t : n[w] - 1 - t, c = []; c[h] = p; c[v] = q; c[w] = r; if (dac(c[0], c[1], c[2])) return dau > 0 ? moc[w][r] : -moc[w][r + 1]; } return Infinity; };
+      const doan = new Map();
+      canh.forEach((e) => {
+        if (e.a === w) return;
+        const z = dau * moc[w][e.id[w]], ngang = e.a === h, p = e.id[h], q = e.id[v];
+        const thay = z <= Math.max(ngang ? sau(p, q - 1) : sau(p - 1, q), sau(p, q)) + 1e-9;
+        const key = (ngang ? 'n' : 'd') + ',' + p + ',' + q;
+        doan.set(key, doan.get(key) || thay);
+      });
+      return [...doan].map(([key, thay]) => { const [t, p, q] = key.split(','); const i = +p, j = +q; return { x1: moc[h][i], y1: moc[v][j], x2: moc[h][t === 'n' ? i + 1 : i], y2: moc[v][t === 'n' ? j : j + 1], thay }; });
+    };
+    const kich = [0, 1, 2].map((i) => moc[i][n[i]] - moc[i][0]);
+    const V = Ve(o), s = V.size, k = Math.min(s * 2.2, 260 / Math.max(...kich)), m = s * 2, gap = s * 3;
+    const ve = (ds, x0, y0, hmin, vmax) => ds.sort((a, b) => a.thay - b.thay).forEach((d) => { if (!d.thay && o.khuat === false) return; V.line(x0 + (d.x1 - hmin) * k, y0 + (vmax - d.y1) * k, x0 + (d.x2 - hmin) * k, y0 + (vmax - d.y2) * k, null, d.thay ? 1.6 : 1, !d.thay); });
+    const zmax = moc[2][n[2]], ymax = moc[1][n[1]];
+    const xD = m, yD = m, xC = m + kich[0] * k + gap, yB = m + kich[2] * k + gap;
+    // bố trí theo phương pháp góc chiếu thứ nhất: đứng ở trên trái, cạnh bên phải, bằng ở dưới
+    ve(chieu(0, 2, 1, 1), xD, yD, moc[0][0], zmax);
+    const canhBen = chieu(1, 2, 0, 1); // nhìn từ trái: phía trước vật (y nhỏ) nằm bên phải hình chiếu cạnh
+    ve(canhBen.map((d) => ({ x1: -d.x1, y1: d.y1, x2: -d.x2, y2: d.y2, thay: d.thay })), xC, yD, -ymax, zmax);
+    ve(chieu(0, 1, 2, -1), xD, yB, moc[0][0], ymax);
+    V.text(xD + kich[0] * k / 2, yD + kich[2] * k + s, 'Hình chiếu đứng', { size: s - 3 });
+    V.text(xC + kich[1] * k / 2, yD + kich[2] * k + s, 'Hình chiếu cạnh', { size: s - 3 });
+    V.text(xD + kich[0] * k / 2, yB + kich[1] * k + s, 'Hình chiếu bằng', { size: s - 3 });
+    let W = xC + kich[1] * k + m, H = yB + kich[1] * k + s * 2.4;
+    if (o.trucdo !== false) {
+      // trục đo vuông góc đều
+      const c30 = Math.cos(Math.PI / 6), T = (p) => [(p[0] + p[1]) * c30, (p[0] - p[1]) * 0.5 - p[2]];
+      const goc = []; for (const x of [moc[0][0], moc[0][n[0]]]) for (const y of [moc[1][0], ymax]) for (const z of [moc[2][0], zmax]) goc.push(T([x, y, z]));
+      const ux = Math.min(...goc.map((p) => p[0])), uy = Math.min(...goc.map((p) => p[1])), rong = (Math.max(...goc.map((p) => p[0])) - ux) * k * 0.8, cao = (Math.max(...goc.map((p) => p[1])) - uy) * k * 0.8;
+      const x0 = W + s, y0 = m, Q = (p) => { const q = T(p); return [x0 + (q[0] - ux) * k * 0.8, y0 + (q[1] - uy) * k * 0.8]; };
+      const coCanh = new Set(canh.map((e) => e.a + ':' + e.id.join(',')));
+      const mat = [];
+      for (let i = 0; i < n[0]; i++) for (let j = n[1] - 1; j >= 0; j--) for (let l = 0; l < n[2]; l++) {
+        if (!dac(i, j, l)) continue;
+        // ba mặt nhìn thấy: trước (+x), trái (−y), trên (+z)
+        [[0, 1, '#d6eaf8'], [1, -1, '#aed6f1'], [2, 1, '#ebf5fb']].forEach(([a, d, mau]) => {
+          const ke = [i, j, l]; ke[a] += d; if (dac(ke[0], ke[1], ke[2])) return;
+          const b = (a + 1) % 3, c = (a + 2) % 3, g = [i, j, l]; if (d > 0) g[a] += 1;
+          const dinh = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([p, q]) => { const t = g.slice(); t[b] += p; t[c] += q; return t; });
+          const pts = dinh.map((t) => Q([moc[0][t[0]], moc[1][t[1]], moc[2][t[2]]]));
+          const vien = [[b, g, 0], [c, (() => { const t = g.slice(); t[b] += 1; return t; })(), 1], [b, (() => { const t = g.slice(); t[c] += 1; return t; })(), 2], [c, g, 3]].filter(([truc, id]) => coCanh.has(truc + ':' + id.join(','))).map(([, , t]) => [pts[t], pts[(t + 1) % 4]]);
+          mat.push({ pts, mau, vien });
+        });
+      }
+      mat.forEach((f) => { V.poly(f.pts, f.mau, f.mau, 0.8); f.vien.forEach(([p, q]) => V.line(p[0], p[1], q[0], q[1], null, 1.5)); });
+      V.text(x0 + rong / 2, y0 + cao + s, 'Hình chiếu trục đo', { size: s - 3 });
+      W = x0 + rong + m; H = Math.max(H, y0 + cao + s * 2.4);
+    }
+    return V.out(W, H);
+  }
+
+  // ---------- Bảng lãi tiết kiệm, trả góp ----------
+  function laisuat(o) {
+    const V = Ve(o), loai = o.loai || 'kep', A = num(o.tien), r = num(o.lai) / 100, n = num(o.ky);
+    if (!(A > 0) || !(r >= 0 && r < 1) || !Number.isInteger(n) || n < 1 || n > 24) throw new Error('Số tiền dương, lãi suất mỗi kì từ 0 đến dưới 100%, số kì từ 1 đến 24');
+    const tien = (v) => '\\text{' + Math.round(v).toLocaleString('de-DE') + '}';
+    let rows, ct;
+    if (loai === 'don' || loai === 'kep') {
+      rows = [['\\text{Kì}', '\\text{Vốn đầu kì}', '\\text{Tiền lãi}', '\\text{Cuối kì}']];
+      let v = A;
+      for (let i = 1; i <= n; i++) { const lai = (loai === 'don' ? A : v) * r; rows.push([String(i), tien(v), tien(lai), tien(v + lai)]); v += lai; }
+      ct = loai === 'don' ? 'T_n=A(1+nr)' : 'T_n=A(1+r)^n';
+    } else {
+      rows = [['\\text{Kì}', '\\text{Dư nợ đầu kì}', '\\text{Lãi}', '\\text{Gốc}', '\\text{Trả mỗi kì}', '\\text{Dư nợ còn lại}']];
+      let du = A; const deu = r ? A * r / (1 - (1 + r) ** -n) : A / n;
+      for (let i = 1; i <= n; i++) { const lai = du * r, goc = loai === 'deu' ? deu - lai : A / n; rows.push([String(i), tien(du), tien(lai), tien(goc), tien(goc + lai), tien(Math.max(0, du - goc))]); du -= goc; }
+      ct = loai === 'deu' ? 'a=\\frac{Ar(1+r)^n}{(1+r)^n-1}' : '\\text{Gốc mỗi kì}=\\frac{A}{n}';
+    }
+    const B = bang(V, 1, 1, rows, true, true);
+    V.tex(4, B.H + V.size * 2, ct, { ax: 'l' });
+    return V.out(B.W + 2, B.H + V.size * 4);
+  }
+
   // ---------- Danh sách ----------
   const F = (k, label, type, extra) => Object.assign({ k, label, type: type || 'text' }, extra);
   const KINDS = {
@@ -715,6 +939,11 @@
     capso: { ten: 'Cấp số cộng, cấp số nhân', ve: capso, md: { loai: 'cong', u1: '2', d: '3', n: '8', tong: true, an: false }, o: [F('loai', 'Loại', 'sel', { opts: { cong: 'Cấp số cộng', nhan: 'Cấp số nhân' } }), F('u1', 'Số hạng đầu u₁'), F('d', 'Công sai d / công bội q'), F('n', 'Số số hạng'), F('tong', 'Thêm hàng tổng Sₙ', 'chk'), F('an', 'Để trống từ số hạng thứ tư', 'chk')] },
     pascal: { ten: 'Tam giác Pascal, nhị thức Newton', ve: pascal, md: { n: '5', a: 'x', b: '1', tamgiac: true }, o: [F('n', 'Số mũ n'), F('a', 'Số hạng thứ nhất (chữ)'), F('b', 'Số hạng thứ hai (số)'), F('tamgiac', 'Vẽ tam giác Pascal', 'chk')] },
     phanbo: { ten: 'Phân bố xác suất, kì vọng, phương sai', ve: phanbo, md: { loai: 'bang', x: '0; 1; 2; 3', ps: '1/8; 3/8; 3/8; 1/8', n: '4', p: '1/2', an: false }, o: [F('loai', 'Cách nhập', 'sel', { opts: { bang: 'Nhập bảng', nhithuc: 'Phân bố nhị thức B(n, p)' } }), F('x', 'Các giá trị của X'), F('ps', 'Xác suất tương ứng'), F('n', 'n (nhị thức)'), F('p', 'p (nhị thức)'), F('an', 'Để trống xác suất', 'chk')] },
+    gauss: { ten: 'Hệ ba ẩn: phương pháp Gauss từng bước', ve: gauss, md: { he: 'x + y - 2z = 3\n2x - y + z = 0\n3x + 2y + z = 7', an: false }, o: [F('he', 'Ba phương trình (mỗi dòng một phương trình)', 'area'), F('an', 'Giấu kết luận', 'chk')] },
+    bienhinh: { ten: 'Phép biến hình: tịnh tiến, đối xứng, quay, vị tự', ve: bienhinh, md: { loai: 'vitu', hinh: 'A(1; 1); B(3; 1); C(2; 3)', tam: '0; 0', k: '2', goc: '90', vecto: '4; 1', truc: 'x = 4', noi: true, luoi: true }, o: [F('loai', 'Phép biến hình', 'sel', { opts: { tinhtien: 'Tịnh tiến', dxtruc: 'Đối xứng trục', dxtam: 'Đối xứng tâm', quay: 'Quay', vitu: 'Vị tự' } }), F('hinh', 'Đỉnh của hình (vd A(1; 1); B(3; 1); C(2; 3))', 'area'), F('tam', 'Tâm O (quay, vị tự, đối xứng tâm)'), F('k', 'Tỉ số vị tự k'), F('goc', 'Góc quay (độ)'), F('vecto', 'Vectơ tịnh tiến'), F('truc', 'Trục đối xứng (phương trình)'), F('noi', 'Đường nối điểm với ảnh', 'chk'), F('luoi', 'Lưới ô vuông', 'chk')] },
+    dothiG: { ten: 'Đồ thị đỉnh – cạnh: Euler, Hamilton, đường ngắn nhất', ve: dothiG, md: { canh: 'AB 4; AC 2; BC 1; BD 5; CD 8; CE 10; DE 2', kieu: 'ngan', tu: 'A', den: 'E', vitri: '', bac: false, ketluan: true }, o: [F('canh', 'Các cạnh (AB hoặc AB 4, cách nhau dấu ;)', 'area'), F('kieu', 'Tô đường đi', 'sel', { opts: { none: 'Không', ngan: 'Đường đi ngắn nhất', euler: 'Đường đi, chu trình Euler', hamilton: 'Chu trình Hamilton' } }), F('tu', 'Từ đỉnh'), F('den', 'Đến đỉnh'), F('vitri', 'Vị trí đỉnh (tuỳ chọn): A(0; 0); B(2; 1) …', 'area'), F('bac', 'Bảng bậc của đỉnh', 'chk'), F('ketluan', 'Ghi kết luận dưới hình', 'chk')] },
+    banve: { ten: 'Ba hình chiếu và hình chiếu trục đo', ve: banve, md: { khoi: '0 0 0 4 3 1\n0 0 1 1 3 2', khuat: true, trucdo: true }, o: [F('khoi', 'Khối hộp: x y z dài rộng cao (mỗi dòng một khối)', 'area'), F('khuat', 'Vẽ nét khuất', 'chk'), F('trucdo', 'Vẽ hình chiếu trục đo', 'chk')] },
+    laisuat: { ten: 'Lãi tiết kiệm, vay trả góp', ve: laisuat, md: { loai: 'kep', tien: '100000000', lai: '0.5', ky: '6' }, o: [F('loai', 'Loại', 'sel', { opts: { don: 'Gửi, lãi đơn', kep: 'Gửi, lãi kép', deu: 'Vay, trả đều mỗi kì', gocdeu: 'Vay, gốc đều (dư nợ giảm dần)' } }), F('tien', 'Số tiền (đồng)'), F('lai', 'Lãi suất mỗi kì (%)'), F('ky', 'Số kì')] },
   };
 
   function render(o) {

@@ -44,6 +44,7 @@ Tên điểm: một chữ in hoa, có thể thêm ' hoặc chữ số: A, B', H1
 | D = phangiac(A, B, C) | chân đường phân giác kẻ từ A (D nằm trên BC) |
 | T = phangiacgoc(X, O, Y) | một điểm trên tia phân giác của góc XOY (đỉnh ở giữa) |
 | D = phangiacgoc(X, O, Y, P, Q) | giao của tia phân giác góc XOY với đường thẳng PQ |
+| P = vitu(A, O, 2) | ảnh của A qua phép vị tự tâm O tỉ số 2 (tỉ số âm: khác phía đối với O) |
 | P = quay(A, O, 90) | quay A quanh O một góc (độ, dương = ngược chiều kim đồng hồ) |
 | A = dinh(B, C, 5, 4) | đỉnh A biết AB = 5, AC = 4 (A ở bên trái hướng B → C, tức phía trên khi B bên trái C) |
 | E = dat(A, B, 3) ; E = dat(A, B, C, D) | điểm trên tia AB, cách A một đoạn 3 / bằng đoạn CD |

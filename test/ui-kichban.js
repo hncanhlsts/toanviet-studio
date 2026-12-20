@@ -399,7 +399,7 @@
       __clear(); await w(60);
       document.getElementById('sbKind').value = 'h:' + k; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(220);
       const el = document.querySelector('.obj.sel');
-      ok('chèn ' + k, !!el && !el.querySelector('.empty') && el.querySelector('svg').innerHTML.length > 80 && !!document.querySelector('#props input, #props textarea'), el && el.textContent.slice(0, 120));
+      ok('chèn ' + k, !!el && !el.querySelector('.empty') && (el.querySelector('svg').innerHTML.length > 80 || el.querySelectorAll('.lb').length > 3) && !!document.querySelector('#props input, #props textarea'), el && el.textContent.slice(0, 120));
     }
     for (const kb of ['```toanviet\nA = (0, 0)\nB = (5, 0)\nC = (1, 3)\ndagiac ABC\n```', '```toanviet-khonggian\nA = (0, 0, 0)\nB = (4, 0, 0)\nC = (4, 3, 0)\nS = (1, 1, 4)\nchop S ABC\n```']) {
       __clear(); await w(80); window.__kichban.open(); await w(150); document.getElementById('kbsrc').value = kb; document.getElementById('kbok').click(); await w(300);

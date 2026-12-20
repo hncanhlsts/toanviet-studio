@@ -47,6 +47,7 @@
     doixungtruc: (p, a, b) => sub(mul(foot(p, a, b), 2), p),
     quay: (p, o, deg) => { const t = deg * Math.PI / 180, d = sub(p, o); return [o[0] + d[0] * Math.cos(t) - d[1] * Math.sin(t), o[1] + d[0] * Math.sin(t) + d[1] * Math.cos(t)]; },
     tinhtien: (p, a, b) => add(p, sub(b, a)),
+    vitu: (p, o, k) => add(o, mul(sub(p, o), k)), // phép vị tự tâm O tỉ số k
     hbh: (a, b, c) => sub(add(a, c), b),
     tron: (o, a, deg) => { const r = typeof a === 'number' ? a : dist(o, a), t = deg * Math.PI / 180; return [o[0] + r * Math.cos(t), o[1] + r * Math.sin(t)]; },
     // đỉnh A của tam giác biết B, C và hai cạnh AB = c, AC = b (A nằm bên trái hướng B -> C)
