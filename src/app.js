@@ -1191,7 +1191,17 @@
     }
     const row = (...els) => { const r = mk('div', 'row'); els.forEach((e) => r.appendChild(e)); return add(r); };
     const btn = (label, fn, primary) => { const b = mk('button', primary ? 'primary' : '', label); b.onclick = fn; return add(b); };
-    const help = (html) => add(mk('div', 'help', html));
+    // trợ giúp dài (cú pháp, cách dùng) gấp chung vào một dòng "Trợ giúp"; câu ngắn hiện thẳng
+    let troGiup = null;
+    const help = (html) => {
+      if (html.replace(/<[^>]*>/g, '').length <= 70) return add(mk('div', 'help', html));
+      if (!troGiup) {
+        troGiup = add(mk('details', 'help trogiup', '<summary>Trợ giúp</summary>'));
+        troGiup.open = !!buildProps.moTroGiup;
+        troGiup.ontoggle = () => { buildProps.moTroGiup = troGiup.open; };
+      }
+      const d = mk('div', '', html); troGiup.appendChild(d); return d;
+    };
     const h4 = (t) => add(mk('h4', '', t));
     // dựng nhanh bằng nút bấm từ các điểm đã chọn trên hình
     const quickEd = (dim) => {
@@ -1233,7 +1243,7 @@
         // đường cao của hình chóp: chọn đỉnh (đáy lấy theo lệnh chop), hoặc chọn điểm rồi ba điểm của mặt đáy
         const chop = String(o.script).match(/^\s*chop\s+([A-Z]'?)[\s.]+([A-Z'_0-9 ]+)/m);
         const day = N === 4 ? sel.slice(1) : N === 1 && chop && chop[1] === sel[0] ? (chop[2].match(/[A-Z](?:'{1,2}|_?\d)?/g) || []) : [];
-        B('Đường cao xuống đáy', () => day.length >= 3, 'Chọn đỉnh hình chóp rồi bấm: hạ đường vuông góc xuống mặt đáy (hoặc chọn 1 điểm rồi 3 điểm của mặt phẳng)', (a) => {
+        B('Đường cao xuống đáy', () => day.length >= 3, 'Hạ đường vuông góc từ đỉnh xuống đáy', (a) => {
           const P3 = Space.points(o.script), S0 = P3[a[0]], kc = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
           const n = freshName(o, 'H'), foot = n + ' = chanmp(' + a[0] + ', ' + day.slice(0, 3).join(', ') + ')';
           const H = Space.points(o.script + '\n' + foot)[n];
@@ -1652,7 +1662,7 @@
       if (MH.HELP[o.ve]) help(MH.HELP[o.ve]);
       if (o.type === 'minhhoa') add(field('color', 'Màu chữ, màu nét', 'color'));
       if (o.type === 'minhhoa' || o.type === 'khtn' || o.type === 'tinhoc') btn('⤢ Thu gọn khung vừa hình', () => { if (khungVua(o)) { commit(); buildProps(); msg('Đã thu gọn khung vừa hình'); } else msg('Khung đã vừa hình'); });
-      help('Kéo ô vuông ở góc để đổi kích thước. Hình được vẽ lại bằng nét, in rõ ở mọi cỡ.');
+      help('Kéo ô vuông ở góc để đổi cỡ');
     } else if (o.type === 'shape') {
       if (sodo.CLOSED.includes(o.kind)) {
         // chữ trong ô (sơ đồ): nhấp đúp vào ô để gõ ngay trên trang
@@ -1665,8 +1675,7 @@
       if (o.kind === 'conn') {
         add(field('style', 'Kiểu đường', 'sel', { thang: 'Thẳng', cong: 'Cong (sơ đồ tư duy)', gap: 'Gấp khúc (sơ đồ khối)' }));
         add(field('head', 'Mũi tên', 'sel', { end: 'Một đầu', both: 'Hai đầu', none: 'Không có (đoạn thẳng)' }));
-        help('Kéo nút tròn ở một đầu để xoay, kéo dài về hướng cần chỉ (gần nằm ngang / thẳng đứng thì tự bắt thẳng; giữ Shift: góc tròn 15°). ' +
-          (o.from || o.to ? 'Đầu gắn với ô: kéo ô thì đường chạy theo; kéo đầu mút ra ngoài ô để gỡ.' : 'Thả đầu mút lên ô chữ để gắn vào ô. Kéo thân đường để dời cả đường.'));
+        help('Kéo đầu mút để xoay, kéo dài · Shift: góc 15°');
       } else if (o.kind === 'line' || o.kind === 'arrow') {
         add(field('flip', 'Đảo hướng chéo', 'chk'));
         if (o.kind === 'arrow') add(field('head', 'Mũi tên', 'sel', { end: 'Một đầu', both: 'Hai đầu' }));

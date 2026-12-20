@@ -120,7 +120,7 @@
         connect(root0, n, { color: col, sw: 2.4, head: 'none' });
       });
       setSel([root0.id], root0.id); commit(); buildProps();
-      msg('Sơ đồ tư duy: nhấp đúp vào ô để sửa chữ; chọn một ô rồi bấm Tab để thêm nhánh con; kéo ô thì đường nối chạy theo');
+      msg('Nhấp đúp sửa chữ · Tab thêm nhánh');
       return root0;
     }
     return { isConn, connSvg, ends, refreshConns, refreshAll, connect, connectSelected, addBranch, mindmap, CLOSED };

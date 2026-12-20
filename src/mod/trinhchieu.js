@@ -23,13 +23,13 @@
       renderAll();
       const bar = document.createElement('div');
       bar.id = 'presbar';
-      bar.innerHTML = '<button data-p="prev" title="Lùi (←)">◀</button><button data-p="next" title="Tiếp (→, Space)">▶</button><button data-p="ans" title="Hiện / ẩn mọi đáp án (D)">Đáp án</button><button data-p="exit" title="Thoát trình chiếu (Esc)">Thoát</button><span>Nhấp vào phép đặt tính để giải từng bước · nhấp vào bài tập để hiện đáp án · kéo để di chuyển</span>';
+      bar.innerHTML = '<button data-p="prev" title="Lùi (←)">◀</button><button data-p="next" title="Tiếp (→, Space)">▶</button><button data-p="ans" title="Hiện / ẩn mọi đáp án (D)">Đáp án</button><button data-p="exit" title="Thoát trình chiếu (Esc)">Thoát</button><span>Nhấp phép tính / bài tập để hiện lời giải</span>';
       bar.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (!b) return; ({ prev, next, ans: allAnswers, exit: stopPresent })[b.dataset.p](); });
       document.body.appendChild(bar);
       if (step) { P.shown = 0; applyShown(); }
       setTimeout(fit, 120);
       window.addEventListener('resize', fit);
-      msg(step ? 'Trình chiếu hiện dần: bấm → hoặc Space để hiện phần tiếp theo (hình phẳng hiện từng nét); Esc để thoát' : 'Trình chiếu: nhấp vào hình phẳng để dựng lại từng nét; Esc để thoát');
+      msg(step ? '→ / Space: hiện tiếp · Esc: thoát' : 'Esc: thoát');
     }
     function fit() {
       if (!P) return;
@@ -155,7 +155,7 @@
       const draw = () => {
         const L = MAU.find((x) => x.lop === lop) || MAU[0];
         body.innerHTML = '<div class="tvtabs">' + MAU.map((x) => `<button data-lop="${x.lop}" class="${x.lop === lop ? 'on' : ''}">Lớp ${x.lop}</button>`).join('') + '</div>' +
-          '<p class="tvhint">Chọn bài đang dạy rồi bấm <b>Chèn</b>: các dạng bài, phép đặt tính, hình minh hoạ được đặt sẵn trên trang để thầy cô sửa số liệu ở khung Thuộc tính. Tên bài theo sách; đề bài, số liệu là bài tập tự soạn.</p>' +
+          
           '<div class="maulist">' + L.chude.map(([cd, bais], ci) => `<div class="maucd">${esc(cd)}</div>` + bais.map(([ten, items], bi) => `<div class="maubai"><span>${esc(ten)}</span><span class="maucnt">${items.length} mục</span><button class="primary" data-c="${ci}" data-b="${bi}">Chèn</button></div>`).join('')).join('') + '</div>';
         body.querySelectorAll('[data-lop]').forEach((b) => { b.onclick = () => { lop = +b.dataset.lop; try { localStorage.setItem('tvs-mau-lop', String(lop)); } catch (e) { /* bỏ qua */ } draw(); }; });
         body.querySelectorAll('[data-c]').forEach((b) => {

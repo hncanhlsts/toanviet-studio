@@ -388,7 +388,7 @@
       bieudo: 'Ghi đúng tên cột như ở dòng đầu bảng. Biểu đồ tròn: bỏ trống "Cột số liệu" thì đếm số dòng theo từng giá trị của cột nhãn. Biểu đồ hộp: "Cột nhãn" là cột để chia nhóm so sánh.',
       nhomdl: 'Giống df.groupby(…) của thư viện pandas: gom các dòng có cùng giá trị ở một cột rồi đếm / tính tổng / trung bình… Dòng mã Python tương ứng hiện ở trên bảng.',
       tuongquan: 'Hệ số tương quan Pearson giữa từng cặp cột số (ô thiếu bị bỏ qua).',
-      robot: 'Bấm ⏮ ◀ ▶ ⏭ để chạy từng lệnh; dòng lệnh đang chạy được tô vàng, đường đi màu cam. Ô (cột, hàng) đánh số từ góc trên bên trái; hướng: đông, tây, nam, bắc. Robot dừng khi gặp vật cản, ra ngoài sân hoặc tới đích.',
+      robot: 'Hướng: đông, tây, nam, bắc. Ô (cột, hàng) tính từ góc trên trái.',
     },
     label: { robot: (o, key, l) => (key === 'st' ? 'Bước đang xem (0 – ' + (robotBuoc(o).S.length - 1) + ')' : l) },
     use: { bieudo: (o, key) => (key === 'nhom' ? o.kieu === 'tanso' : key === 'xuhuong' ? o.kieu === 'phantan' : true) },

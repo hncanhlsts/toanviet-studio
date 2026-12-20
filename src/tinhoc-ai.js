@@ -435,7 +435,7 @@
       noron: 'Nơ-ron tính tổng có trọng số z = w₁x₁ + w₂x₂ + … + b rồi đưa qua hàm kích hoạt để ra y. Đổi đầu vào, trọng số, độ lệch để học sinh thấy đầu ra thay đổi (vd mô phỏng cổng AND: w = 1; 1, b = −1,5).',
       mangnoron: 'Mỗi lớp nhiều hơn 8 nơ-ron sẽ vẽ gọn bằng dấu ⋮. Lớp đầu vào màu xanh lá, các lớp ẩn màu xanh dương, lớp đầu ra màu cam.',
       knn: 'k-NN: tìm k điểm dữ liệu gần điểm mới nhất (đường tròn nét đứt), lớp nào chiếm nhiều hơn thì điểm mới thuộc lớp đó (hoà thì theo điểm gần nhất). Thử đổi k = 1, 3, 5 để thấy kết quả thay đổi.',
-      kmeans: 'Bấm ⏮ ◀ ▶ ⏭ để xem từng bước: gán mỗi điểm vào tâm gần nhất, rồi dời tâm về trung bình cộng các điểm của cụm; lặp đến khi tâm không đổi.',
+      kmeans: 'Bấm ⏮ ◀ ▶ ⏭ để xem từng bước.',
       hoiquy: 'Đường thẳng y = ax + b được tính bằng phương pháp bình phương nhỏ nhất; R² càng gần 1 thì đường thẳng càng khớp dữ liệu.',
       caykd: 'Ví dụ:<br>Trời có mưa?<br>&nbsp;&nbsp;Có: Ở nhà<br>&nbsp;&nbsp;Không: Đi chơi<br>Nút có nút con vẽ màu xanh dương, nút lá (kết luận) màu xanh lá. Bỏ phần "Có:" nếu không cần nhãn nhánh (dùng được cho sơ đồ phân loại).',
       nhamlan: 'Ô xanh: mô hình đoán đúng; ô đỏ: đoán sai. Các chỉ số được tính tự động từ bốn ô.',

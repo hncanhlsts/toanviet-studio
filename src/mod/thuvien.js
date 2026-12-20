@@ -71,12 +71,12 @@
             <div class="tvbtns"><button data-a="ins" class="primary">Chèn</button>${mine
               ? '<button data-a="ren">Đổi tên</button><button data-a="del">Xoá</button>' + (shared.ok ? '<button data-a="share" title="Đưa mục này lên thư viện tổ">Chia sẻ</button>' : '')
               : '<button data-a="keep" title="Chép mục này về Thư viện của tôi">Lưu về máy</button>' + (it.src === 'ThuVien-' + (shared.author || 'Chung').replace(/[\\/:*?"<>|]/g, '-').trim() ? '<button data-a="unshare" title="Gỡ mục của bạn khỏi thư viện tổ">Gỡ</button>' : '')}</div>
-          </div>`).join('') : '<p class="tvempty">' + (mine ? (items.length ? 'Không có mục nào khớp.' : 'Thư viện còn trống. Chọn một công thức hoặc hình trên trang rồi bấm “Lưu đối tượng đang chọn”.') : (!shared.dir ? 'Chọn một thư mục mà cả tổ cùng dùng (ổ mạng của trường, thư mục OneDrive / Google Drive được chia sẻ). Mỗi người bấm “Chia sẻ” ở thẻ “Của tôi” để đưa mục lên; mọi người trong tổ đều thấy ở đây.' : (shared.items.length ? 'Không có mục nào khớp.' : 'Thư viện tổ chưa có mục nào.'))) + '</p>'}</div>
+          </div>`).join('') : '<p class="tvempty">' + (mine ? (items.length ? 'Không có mục nào khớp.' : 'Thư viện còn trống.') : (!shared.dir ? 'Chọn thư mục dùng chung của tổ.' : (shared.items.length ? 'Không có mục nào khớp.' : 'Thư viện tổ chưa có mục nào.'))) + '</p>'}</div>
         <div class="tvrow tvfoot">
           ${mine ? `<button id="libimp">Nhập gói thư viện…</button>
           <button id="libexp" ${shown.length ? '' : 'disabled'}>Xuất ${shown.length} mục đang hiện thành gói…</button>
           <span style="flex:1"></span><span class="tvhint">Gói thư viện (.tvslib) gửi được cho đồng nghiệp qua email, Zalo, USB.</span>`
-            : `<button id="libreload" ${shared.ok ? '' : 'disabled'}>Tải lại</button><span style="flex:1"></span><span class="tvhint">Thư mục này cũng dùng để cập nhật: chép bộ cài ToanVietStudio-Setup-x.y.z.exe vào đây, các máy trong tổ sẽ được báo có bản mới.</span>`}
+            : `<button id="libreload" ${shared.ok ? '' : 'disabled'}>Tải lại</button><span style="flex:1"></span><span class="tvhint">Bộ cài bản mới chép vào đây cũng được báo cho cả tổ.</span>`}
         </div>`;
       body.querySelectorAll('[data-tab]').forEach((bt) => { bt.onclick = () => { tab = bt.dataset.tab; grp = ''; draw(); }; });
       const qi = body.querySelector('#libq');
@@ -155,7 +155,7 @@
       <textarea id="reptxt" rows="6" placeholder="Ví dụ: Vẽ hình bình hành ABCD rồi bấm Phân giác góc, nhưng đường phân giác không chia đôi góc A…"></textarea>
       <label class="chk"><input type="checkbox" id="repobj" ${o ? 'checked' : 'disabled'}> Kèm đối tượng đang chọn${o ? ' (' + esc(KIND_NAME[o.type] || o.type) + ')' : ' (chưa chọn đối tượng nào)'}</label>
       <label class="chk"><input type="checkbox" id="repall"> Kèm toàn bộ nội dung trang (${S.objs.length} đối tượng)</label>
-      <p class="tvhint">Phần mềm tạo một tệp văn bản và một ảnh màn hình trên Desktop. Bạn mở xem rồi tự gửi qua email; phần mềm không tự gửi gì đi.</p>
+      <p class="tvhint">Tạo tệp và ảnh màn hình trên Desktop; không tự gửi đi.</p>
       <div class="tvrow tvfoot"><span style="flex:1"></span><button id="repgo" class="primary">Tạo tệp báo lỗi</button></div>`;
     d.querySelector('#repgo').onclick = async () => {
       const txt = d.querySelector('#reptxt').value.trim();

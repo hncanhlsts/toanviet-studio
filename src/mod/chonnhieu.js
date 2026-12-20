@@ -67,7 +67,7 @@
     const n = S.multi.length, grouped = selObjs().some((o) => o.grp);
     const mk = (tag, cls, html) => { const el = document.createElement(tag); if (cls) el.className = cls; if (html !== undefined) el.innerHTML = html; return el; };
     props.appendChild(mk('h4', '', 'Đã chọn ' + n + ' đối tượng'));
-    props.appendChild(mk('div', 'help', 'Kéo một đối tượng để di chuyển cả nhóm chọn (giữ Alt để tắt bắt dính). Shift + nhấp để thêm / bớt; kéo trên vùng trống để chọn bằng khung; Ctrl+A chọn tất cả.'));
+    props.appendChild(mk('div', 'help', 'Shift+nhấp: thêm / bớt · Ctrl+A: chọn tất cả'));
     const grp = (title, items) => {
       props.appendChild(mk('h4', '', title));
       const box = mk('div'); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px';
@@ -84,7 +84,7 @@
       ['Giữa trang', 'Đưa cả vùng chọn vào giữa trang theo chiều ngang', () => alignSel('pcenter')],
     ]);
     grp('Nhóm', [
-      ['Nhóm (Ctrl+G)', 'Gộp thành một nhóm: nhấp một đối tượng là chọn cả nhóm, chèn vào Word thành một hình', () => run('group')],
+      ['Nhóm (Ctrl+G)', 'Gộp thành một nhóm', () => run('group')],
       ['Bỏ nhóm (Ctrl+Shift+G)', 'Tách nhóm thành các đối tượng riêng', () => run('ungroup'), !grouped],
       ['Lưu vào thư viện', 'Lưu cả vùng chọn thành một mục trong Thư viện', () => run('lib')],
       ['Xoá', 'Xoá các đối tượng đang chọn (Delete)', () => run('del')],

@@ -152,7 +152,7 @@
       const d = modal('ptdlg', 'Phương trình hoá học');
       d.classList.add('kbdlg');
       d.querySelector('.tvbody').innerHTML =
-        '<p class="bghint">Gõ phương trình như viết tay: <code>Fe + HCl -> FeCl2 + H2↑</code>. Mũi tên <code>-></code> (thuận nghịch <code><=></code>), điều kiện ngay sau mũi tên trong ngoặc vuông <code>->[t°, xt]</code>, ion <code>SO4^2-</code>, tinh thể ngậm nước <code>CuSO4.5H2O</code>, trạng thái <code>(s) (l) (g) (aq)</code>, khí <code>↑</code> kết tủa <code>↓</code>.</p>' +
+        '<p class="bghint">Ví dụ: <code>Fe + HCl -> FeCl2 + H2↑</code> · <code><=></code> · <code>->[t°]</code> · <code>SO4^2-</code></p>' +
         '<textarea id="ptsrc" rows="2" spellcheck="false"></textarea>' +
         '<div class="kbbar"><button type="button" data-k="↑">↑ khí</button><button type="button" data-k="↓">↓ kết tủa</button><button type="button" data-k="->[t°]">→ có t°</button><button type="button" data-k="<=>">⇌</button><span style="flex:1"></span><button type="button" id="ptcb">⚖ Cân bằng hệ số</button></div>' +
         '<div id="ptxem" style="min-height:46px;padding:8px 4px;font-size:20px"></div>' +

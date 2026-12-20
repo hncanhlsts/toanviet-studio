@@ -1031,7 +1031,7 @@
       chantri: 'Viết biểu thức bằng ∧ ∨ ¬ ⊕ → ↔ hoặc các chữ and, or, not, xor (cũng nhận A·B, A+B, A\'). Tối đa 6 biến. Cột kết quả tô nền vàng, giá trị 1 màu đỏ.',
       logic: 'Mạch được vẽ tự động từ biểu thức. Đổi giá trị đầu vào bằng các nút bên dưới hoặc ô "Giá trị đầu vào"; dây đang có điện (1) tô màu đỏ.',
       bangtinh: 'Công thức như Excel: + − * / ^ &amp; so sánh, vùng A1:B5, địa chỉ tuyệt đối $A$1; các hàm SUM, AVERAGE, MAX, MIN, COUNT, COUNTA, COUNTIF, SUMIF, AVERAGEIF, IF, AND, OR, NOT, ROUND, ABS, SQRT, INT, MOD, LEN, UPPER, LOWER, CONCAT, RANK, VLOOKUP. Dùng dấu ; ngăn tham số thì dấu phẩy là dấu thập phân (như Excel tiếng Việt). Dán từ Excel (ô ngăn bằng Tab) cũng được.',
-      thuattoan: 'Bấm ⏮ ◀ ▶ ⏭ bên dưới để xem từng bước (ô màu cam: đang so sánh, đỏ: đổi chỗ, xanh lá: tìm thấy / đã đúng chỗ). Ngăn xếp: push 5, pop, top. Hàng đợi: enqueue 5, dequeue. Danh sách liên kết: insert 9 1, delete 7, find 12. Đồ thị: mỗi dòng "A B 4" (trọng số 4), "A-B" (không trọng số), "A->B" (có hướng); đặt vị trí đỉnh "A (100, 50)".',
+      thuattoan: 'Ngăn xếp: push, pop · Hàng đợi: enqueue, dequeue · Danh sách: insert, delete, find · Đồ thị: A B 4, A-B, A->B, A (100, 50).',
       quanhe: 'Viết các lệnh CREATE TABLE như SQL: khoá chính ghi PRIMARY KEY (hoặc PRIMARY KEY (cột1, cột2) ở cuối), khoá ngoài ghi REFERENCES Bảng(cột) hoặc FOREIGN KEY (cột) REFERENCES Bảng(cột). Đường nối 1 — ∞ tự vẽ giữa các bảng.',
       mang: 'Các mô hình mạng thường gặp trong SGK Tin học: hình sao, vòng, đường trục, mạng gia đình (Internet — router — Wi-Fi — switch), bảng các thiết bị mạng.',
     },

@@ -104,7 +104,7 @@
       body.querySelector('[data-fx]').onclick = insFx;
       body.querySelectorAll('#exstem, [data-o]').forEach((f) => f.addEventListener('keydown', (ev) => { if (ev.ctrlKey && ev.key.toLowerCase() === 'm') { ev.preventDefault(); lastField = f; insFx(); } }));
       body.querySelector('[data-figsel]').onclick = async () => {
-        const ob = cur(); if (!ob) return api.info('Hãy chọn (nhấp vào) một hình hoặc công thức trên trang trước, rồi mở lại Soạn đề và bấm nút này.');
+        const ob = cur(); if (!ob) return api.info('Chọn một hình hoặc công thức trên trang trước');
         d.close(); let thumb = ''; try { thumb = await libThumb(many() ? { id: 'sel:' + S.multi.join(',') } : ob); } catch (e) { /* bỏ qua */ }
         q.fig = { obj: many() ? groupData() : cleanObj(ob), thumb }; touch(); d.showModal(); draw();
       };

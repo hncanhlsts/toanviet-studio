@@ -453,7 +453,7 @@
         '<div id="kbbang" class="kbbang" hidden></div>' +
 
         '<textarea id="kbsrc" rows="10" spellcheck="false" placeholder="Dán câu trả lời của AI hoặc kịch bản\n\n```toanviet\nB = (0, 0)\nC = (6, 0)\nA = (2.3, 3.8)\ndagiac ABC\nM = trungdiem(B, C)\ndoan AM\n```"></textarea>' +
-        '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbquen" hidden>Quên cách vẽ này</button><button type="button" id="kbkho" title="Chép mọi cách vẽ đã lưu (đề kèm kịch bản) để gửi đi">Chép kho cách vẽ</button><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
+        '<div class="kbbar"><span id="kbstat" class="bgstat"></span><button type="button" id="kbquen" hidden>Quên cách vẽ này</button><button type="button" id="kbkho" title="Chép mọi cách vẽ đã lưu (đề kèm kịch bản) để gửi đi">Chép kho cách vẽ</button><button type="button" id="kbsua" class="primary" hidden>🔧 Chép yêu cầu sửa cho AI</button><button type="button" id="kbok" class="primary">Chèn hình</button></div>';
       const src = $('#kbsrc'), stat = $('#kbstat');
       const doc = () => BaiGiai.docKhoi(LoiNhacAI.tachDe(src.value).conLai)[0]; // phẳng / không gian: theo thẻ hoặc toạ độ ba số
       // bảng ý (hình phẳng có đề): ý nào máy đọc, ý nào AI đọc, ý nào chưa đo được; kèm chỗ hình sai với đề
@@ -462,15 +462,36 @@
         const de = $('#kbde').value.trim(), o = $('#kbbang');
         kiem = de && sp && sp.type === 'plane' ? DeY.kiemAI(DeHinh.norm(de), sp.script) : null;
         o.hidden = !kiem;
-        $('#kbok').textContent = kiem && !kiem.dat ? 'Chèn bản nháp (chưa kiểm đủ)' : 'Chèn hình';
         if (!kiem) return;
         const nhan = { may: ['✔', 'đã đo'], ai: ['✔', 'AI đọc — thầy cô xem lại'], bo: ['–', 'phải chứng minh, không vẽ'], chua: ['?', 'chưa đọc được, chưa đo'] };
         o.innerHTML = kiem.y.map((x) => '<div class="kby ' + x.trangThai + '"><b>' + nhan[x.trangThai][0] + '</b> <span>' + esc(x.cau) + '</span><i>' + nhan[x.trangThai][1] + '</i></div>').join('') +
           kiem.loi.map((e) => '<div class="kby sai"><b>✘</b> <span>' + esc(e) + '</span></div>').join('');
       };
+      // hình còn lỗi thì không chèn được: chỉ còn nút chép yêu cầu sửa gửi lại AI
+      const loiHinh = (sp) => (sp ? (kiem && kiem.loi.length ? kiem.loi : BaiGiai.loiKhoi(sp)) : []);
+      const nut = (sp) => {
+        const sai = loiHinh(sp).length > 0, chua = kiem ? kiem.y.filter((x) => x.trangThai === 'chua').length : 0;
+        $('#kbsua').hidden = !sai;
+        $('#kbok').disabled = sai;
+        $('#kbok').textContent = sai ? 'Hình còn lỗi' : chua ? 'Chèn hình (còn ' + chua + ' ý chưa kiểm)' : 'Chèn hình';
+      };
+      // câu trả lời AI sai mà ToanViet tự vẽ đúng trọn đề: dùng luôn hình của ToanViet
+      const tuSua = () => {
+        const sp = doc(), de = $('#kbde').value.trim();
+        if (!de || !sp || sp.type !== 'plane' || !loiHinh(sp).length) return;
+        let r = null;
+        try { r = DeHinh.plane(de); } catch (e) { return; }
+        if (!r || !r.script || (r.unknown || []).length || (r.tam || []).length) return;
+        const k = DeY.kiemAI(DeHinh.norm(de), r.script);
+        if (k.loi.length || k.y.some((x) => x.trangThai === 'chua')) return;
+        src.value = '```toanviet\n' + r.script + '\n```';
+        show();
+        msg('Hình AI trả về còn sai — đã thay bằng hình ToanViet vẽ đúng đề');
+      };
       const show = () => {
         const sp = doc();
         bang(sp);
+        nut(sp);
         if (!src.value.trim()) { stat.textContent = ''; return; }
         if (!sp) { stat.innerHTML = '<span class="bgerr">Chưa thấy kịch bản hình</span>'; return; }
         const er = BaiGiai.loiKhoi(sp);
@@ -484,6 +505,14 @@
         msg('Đã lấy đề từ câu trả lời — dò lại với đề gốc' + (/KHÔNG RÕ/.test(de) ? ', nhất là chỗ [KHÔNG RÕ]' : ''), /KHÔNG RÕ/.test(de));
       });
       src.addEventListener('input', show);
+      src.addEventListener('input', (e) => { if (!e.inputType || e.inputType === 'insertFromPaste') tuSua(); });
+      $('#kbsua').onclick = () => {
+        const sp = doc(), de = $('#kbde').value.trim();
+        if (!sp) return;
+        const lenh = de && sp.type === 'plane' ? DeY.lenhAI(LoiNhacAI.nhoDung(de), DeHinh.norm(de), sp.script)
+          : 'Kịch bản ToanViet sau bị lỗi:\n' + loiHinh(sp).join('\n') + '\n\n```toanviet' + (sp.type === 'space' ? '-khonggian' : '') + '\n' + sp.script + '\n```\n\nSửa hết các lỗi trên và trả lại đúng một khối mã đầy đủ.' + (de ? '\n\nĐề bài: ' + de : '');
+        window.TVSChep(lenh).then(() => msg('Đã chép — dán cho AI, rồi dán câu trả lời mới đè vào ô này'));
+      };
       $('#kbgem').onclick = () => window.TVSChep(LoiNhacAI.gem()).then(() => msg('Đã chép lời dặn cho AI'));
       // ảnh đề không đưa vào ô đề: AI đọc ảnh, câu trả lời của Gem tự mang đề về
       const coAnh = (files) => [...(files || [])].some((x) => /^image\//.test(x.type));
@@ -527,15 +556,12 @@
       $('#kbok').onclick = () => {
         const sp = doc();
         if (!sp) { msg('Chưa thấy kịch bản hình — dán khối mã ```toanviet AI trả về', true); return; }
-        const er = BaiGiai.loiKhoi(sp);
-        // lỗi "Hình sai với đề" vẫn chèn được làm bản nháp; lỗi cú pháp thì không
-        if (er.some((e) => e.indexOf('Hình sai với đề') !== 0)) { msg('Kịch bản còn lỗi: ' + deHieu(er)[0], true); return; }
+        if (loiHinh(sp).length) { msg('Hình còn lỗi: ' + deHieu(loiHinh(sp))[0], true); return; }
         // hình theo môn (```toanviet-mon): mọi trường của mẫu; hình học: kịch bản
         if (sp.type === 'khtn') { const o = Object.assign({}, sp); delete o.type; delete o.scale; C.insert('khtn', sp.kind, o); } else C.insert(sp.type, sp.kind, { script: sp.script, w: sp.w, h: sp.h });
         C.commit();
         if (sp.type === 'plane' && kiem && kiem.dat) KhoHinh.luu($('#kbde').value.trim(), sp);
         d.close();
-        if (kiem && !kiem.dat) { msg('Đã chèn BẢN NHÁP — còn ' + (kiem.loi.length ? kiem.loi.length + ' chỗ sai với đề: ' + kiem.loi[0] : kiem.y.filter((x) => x.trangThai === 'chua').length + ' ý chưa đo được'), true); return; }
         msg('Đã chèn ' + (sp.type === 'khtn' ? KhoaHoc.KINDS[sp.kind][0].toLowerCase() : sp.type === 'space' ? 'hình không gian' : 'hình phẳng') + ' theo kịch bản — sửa tiếp ở khung Thuộc tính');
       };
       d.showModal();
