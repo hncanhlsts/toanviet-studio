@@ -412,6 +412,17 @@
     }
   });
 
+  await step('Khung trình bày như sách', async () => {
+    const nhom = SoanBai.GROUPS.find((g) => g[0] === 'Khung trình bày như sách')[2];
+    for (const k in nhom) {
+      __clear(); await w(60);
+      document.getElementById('sbKind').value = k; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(220);
+      const el = document.querySelector('.obj.sel'), b = el && el.querySelector('.sb-body');
+      ok('chèn ' + k, !!el && el.querySelector('svg').innerHTML.length > 80 && !el.querySelector('.empty') && (!SoanBai.coNoiDung(nhom[k][1].kieu) || (!!b && b.textContent.trim().length > 5)));
+      if (b) ok(k + ': nội dung mẫu nằm trọn trong khung', b.scrollHeight <= b.clientHeight + 2, b.scrollHeight + ' > ' + b.clientHeight);
+    }
+  });
+
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word
   // 2.8.1: mặc định nền trong suốt (chèn lên trang, ô bảng, slide có màu); Xem ▸ Ảnh xuất ra: nền trắng
   await step('Chụp hàng loạt: nền ảnh trong suốt (mặc định) hoặc trắng, kể cả công thức nằm ngoài trang', async () => {

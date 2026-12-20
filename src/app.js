@@ -1148,7 +1148,7 @@
       const g = textSegs(o.text)[+fx.dataset.i];
       if (!g || g.m === undefined) return editText(o);
       openFx(g.m, (v) => { if (v === null) return; const q = g.disp ? '$$' : '$'; o.text = o.text.slice(0, g.s) + q + v + q + o.text.slice(g.e); renderObj(o); buildProps(); commit(); });
-    } else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) {
+    } else if (o.type === 'soanbai' && SoanBai.coNoiDung(o.kieu)) {
       editSoanBai(o);
     }
   });
@@ -1639,7 +1639,7 @@
           });
         }
       });
-      if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) {
+      if (o.type === 'soanbai' && SoanBai.coNoiDung(o.kieu)) {
         btn('📝 Soạn nội dung (hoặc nhấp đúp trên hình)', () => editSoanBai(o), true);
       }
       // nút bấm riêng của loại hình (Tin học: ◀ ▶ xem thuật toán từng bước, đổi 0 / 1 ở đầu vào mạch logic)
@@ -2016,7 +2016,7 @@
     if (e.key === 'Escape' && S.placing) { S.placing = false; page.classList.remove('placing'); msg('Sẵn sàng'); return; }
     if (typing()) return;
     const o = cur(), k = e.key.toLowerCase();
-    if (o && e.key === 'F2') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'shape' && sodo.CLOSED.includes(o.kind)) editShapeText(o); else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) editSoanBai(o); return; }
+    if (o && e.key === 'F2') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'shape' && sodo.CLOSED.includes(o.kind)) editShapeText(o); else if (o.type === 'soanbai' && SoanBai.coNoiDung(o.kieu)) editSoanBai(o); return; }
     // sơ đồ tư duy: Tab thêm nhánh con cho ô đang chọn; Enter gõ chữ trong ô
     if (o && e.key === 'Tab' && !many() && o.type === 'shape' && sodo.CLOSED.includes(o.kind)) { e.preventDefault(); const n = sodo.addBranch(o); if (n) setTimeout(() => editShapeText(n, true), 0); return; }
     if (o && e.key === 'Enter' && !many() && o.type === 'shape' && sodo.CLOSED.includes(o.kind)) { e.preventDefault(); editShapeText(o); return; }
@@ -2026,7 +2026,7 @@
     if (!o) return;
     if (e.ctrlKey && k === 'g') { e.preventDefault(); run(e.shiftKey ? 'ungroup' : 'group'); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); run('del'); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) editSoanBai(o); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'soanbai' && SoanBai.coNoiDung(o.kieu)) editSoanBai(o); }
     else if (e.ctrlKey && k === 'd') { e.preventDefault(); run('dup'); }
     else if (e.ctrlKey && (k === 'c' || k === 'x')) {
       e.preventDefault();

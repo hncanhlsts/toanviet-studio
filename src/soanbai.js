@@ -66,6 +66,21 @@
       sgklt:    ['Nhãn Luyện tập', { ve: 'badge', kieu: 'tag', icon: 'pencil', tieuDe: 'Luyện tập', so: '1', mau: 'tim', noiDung: '', w: 135, h: 32 }],
       sgkvd:    ['Nhãn Vận dụng', { ve: 'badge', kieu: 'tag', icon: 'star', tieuDe: 'Vận dụng', so: '1', mau: 'cam', noiDung: '', w: 135, h: 32 }],
     }],
+    ['Khung trình bày như sách', 'all', {
+      khtenbai: ['Tên bài học (số bài lớn)', { ve: 'badge', kieu: 'tenbai', icon: 'book', tieuDe: 'Phương trình quy về bậc nhất', so: '4', mau: 'tim', noiDung: '', chuyi: '', coChu: 16, w: 620, h: 70 }],
+      khbaivong: ['Tên bài học (vòng tròn số bài)', { ve: 'badge', kieu: 'baivong', icon: 'book', tieuDe: 'Phép cộng và phép trừ số nguyên', so: '14', mau: 'xanhduong', noiDung: '', chuyi: '', coChu: 16, w: 620, h: 90 }],
+      khbang: ['Băng LUYỆN TẬP CHUNG / BÀI TẬP', { ve: 'badge', kieu: 'bang', icon: 'pencil', tieuDe: 'Luyện tập chung', so: '', mau: 'xanhla', noiDung: '', chuyi: '', coChu: 16, w: 620, h: 54 }],
+      khmuctieu: ['Bảng thuật ngữ | kiến thức, kĩ năng', { ve: 'badge', kieu: 'haicot', icon: 'target', tieuDe: 'Thuật ngữ|Kiến thức, kĩ năng', so: '', mau: 'cam', noiDung: '• Phương trình tích\n• Phương trình chứa ẩn ở mẫu', chuyi: '• Giải phương trình tích dạng $(ax+b)(cx+d)=0$.\n• Giải phương trình chứa ẩn ở mẫu quy về bậc nhất.', coChu: 16, w: 620, h: 150 }],
+      khvidu: ['Khung Ví dụ (viền chấm, có Giải)', { ve: 'badge', kieu: 'vidu', icon: 'magnifier', tieuDe: 'Ví dụ', so: '1', mau: 'cam', noiDung: 'Giải phương trình $(2x+1)(3x-1)=0$.\nGiải\nTa có $2x+1=0$ hoặc $3x-1=0$.\nVậy $x=-\\dfrac{1}{2}$ hoặc $x=\\dfrac{1}{3}$.', chuyi: '', coChu: 16, w: 620, h: 175 }],
+      khquytac: ['Khung quy tắc nền màu', { ve: 'badge', kieu: 'nen', icon: 'compass', tieuDe: '', so: '', mau: 'cam', noiDung: 'Để giải phương trình tích $(ax+b)(cx+d)=0$, ta giải hai phương trình $ax+b=0$ và $cx+d=0$, rồi lấy tất cả các nghiệm.', chuyi: '', coChu: 16, w: 620, h: 90 }],
+      khkienthuc: ['Khung kiến thức viền tròn có biểu tượng', { ve: 'badge', kieu: 'tron', icon: 'lightbulb', tieuDe: '', so: '', mau: 'xanhduong', noiDung: 'Tổng ba góc trong một tam giác bằng $180^\\circ$.', chuyi: '', coChu: 16, w: 620, h: 90 }],
+      khbaitoan: ['Khung Bài toán', { ve: 'badge', kieu: 'baitoan', icon: 'question', tieuDe: 'Bài toán', so: '', mau: 'do', noiDung: 'Một mảnh vườn hình chữ nhật có chu vi $52$ m. Tính kích thước mảnh vườn, biết chiều dài hơn chiều rộng $4$ m.', chuyi: '', coChu: 16, w: 620, h: 110 }],
+      khtinhchat: ['Khung tính chất đánh số ❶ ❷', { ve: 'badge', kieu: 'soto', icon: 'key', tieuDe: 'Tính chất', so: '', mau: 'xanhla', noiDung: 'Nếu $a<b$ thì $a+c<b+c$.\nNếu $a<b$ và $c>0$ thì $ac<bc$.\nNếu $a<b$ và $c<0$ thì $ac>bc$.', chuyi: '', coChu: 16, w: 620, h: 140 }],
+      khbongbong: ['Bong bóng lời thoại', { ve: 'badge', kieu: 'bong', icon: 'users', tieuDe: '', so: '', mau: 'ngoc', noiDung: 'Theo bạn, có thể chia cả hai vế cho $x$ được không?', chuyi: '', coChu: 16, w: 260, h: 100 }],
+      khhoi: ['Câu hỏi ? (gợi suy nghĩ)', { ve: 'badge', kieu: 'hoi', icon: 'question', tieuDe: '', so: '', mau: 'tim', noiDung: 'Nhận xét gì về nghiệm của hai phương trình trên?', chuyi: '', coChu: 16, w: 620, h: 48 }],
+      khtranhluan: ['Tranh luận / Thử thách nhỏ / Chú ý', { ve: 'badge', kieu: 'nhanhop', icon: 'users', tieuDe: 'Tranh luận', so: '', mau: 'cam', noiDung: 'Vuông nói: "$x^2=9$ thì $x=3$". Em có đồng ý không? Vì sao?', chuyi: '', coChu: 16, w: 620, h: 95 }],
+      khbaitap: ['Lưới bài tập hai cột (số bài màu đỏ)', { ve: 'badge', kieu: 'baitap2', icon: 'paper', tieuDe: 'Bài tập', so: '', mau: 'do', noiDung: '2.1. Giải phương trình $x(x-2)=0$.\n2.2. Giải phương trình $(x+1)(2x-3)=0$.\n2.3. Giải phương trình $x^2-4=0$.\n2.4. Giải phương trình $\\dfrac{2}{x+1}=1$.', chuyi: '', coChu: 16, w: 620, h: 150 }],
+    }],
     ['Cấu trúc bài giảng & Chuyên đề', 'all', {
       chude:   ['Chủ đề',            { ve: 'badge', kieu: 'ribbon', icon: 'flag', tieuDe: 'Chủ đề', so: '1', mau: 'xanhduong', noiDung: '', w: 160, h: 44 }],
       bai:     ['Bài học',           { ve: 'badge', kieu: 'ribbon', icon: 'book', tieuDe: 'Bài', so: '1', mau: 'ngoc', noiDung: '', w: 140, h: 44 }],
@@ -112,6 +127,9 @@
         muc: 'Đề mục đánh số như SGK',
         tag: 'Nhãn đặc (HĐ, Luyện tập…)',
         khung: 'Khung hoạt động viền chấm',
+        tenbai: 'Tên bài học (số bài lớn)', baivong: 'Tên bài học (vòng tròn)', bang: 'Băng tiêu đề', haicot: 'Bảng hai cột', vidu: 'Khung Ví dụ',
+        nen: 'Khung nền màu', tron: 'Khung viền tròn', baitoan: 'Khung Bài toán', soto: 'Khung tính chất đánh số', bong: 'Bong bóng lời thoại',
+        hoi: 'Câu hỏi ?', nhanhop: 'Khung có nhãn', baitap2: 'Lưới bài tập',
       }],
       ['mau', 'Màu nhận diện SGK', 'sel', {
         xanhduong: 'Xanh dương (Kết Nối Tri Thức)',
@@ -152,11 +170,19 @@
     badge: '<b>Thẻ đề mục & Icon bài học chuẩn SGK GDPT 2018</b>: Hỗ trợ gõ công thức toán học giữa hai dấu <code>$...$</code> (trong dòng) hoặc <code>$$...$$</code> (dòng riêng căn giữa), chèn phần <b>Chú ý / Lưu ý</b> trang nhã và đồng bộ màu sắc chuẩn SGK.',
   };
 
+  // kiểu có phần nội dung gõ được (nhấp đúp để sửa)
+  const coNoiDung = (kieu) => /^(box|khung|haicot|vidu|nen|tron|baitoan|soto|bong|hoi|nhanhop|baitap2)$/.test(kieu);
   const fieldUse = (o, k) => {
-    if (k === 'noiDung' || k === 'chuyi' || k === 'coChu') return o.kieu === 'box' || o.kieu === 'khung';
+    if (k === 'noiDung' || k === 'coChu') return coNoiDung(o.kieu);
+    if (k === 'chuyi') return /^(box|khung|haicot)$/.test(o.kieu);
     return true;
   };
-  const fieldLabel = (o, k, d) => d;
+  const fieldLabel = (o, k, d) => {
+    if (o.kieu === 'haicot') return k === 'noiDung' ? 'Cột trái (mỗi dòng một ý)' : k === 'chuyi' ? 'Cột phải (mỗi dòng một ý)' : k === 'tieuDe' ? 'Hai tên cột, cách nhau dấu |' : d;
+    if (o.kieu === 'baitap2' && k === 'noiDung') return 'Mỗi dòng một bài, mở đầu bằng số (vd: 2.1. …)';
+    if (o.kieu === 'vidu' && k === 'noiDung') return 'Đề bài, dòng "Giải", rồi lời giải';
+    return d;
+  };
 
   // ---------------- HÀM ĐỊNH DẠNG CÔNG THỨC TOÁN HỌC ----------------
   function formatMathHtml(str, texFn) {
@@ -320,6 +346,79 @@
       html = `<div class="sb-body" style="position:absolute;left:40px;top:36px;right:14px;bottom:6px;overflow-y:auto;pointer-events:auto;user-select:text;font-family:'Segoe UI',Roboto,sans-serif;font-size:${fs}px;line-height:1.6;color:#111111;"><div class="sb-noidung">${dong}</div></div>`;
     }
 
+    // ---------- khung trình bày như sách ----------
+    else if (/^(tenbai|baivong|bang)$/.test(kieu) || coNoiDung(kieu)) {
+      const texFn = opt && opt.tex, fs = o.coChu || 16, font = "font-family:'Segoe UI',Roboto,sans-serif;";
+      const thoat = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      const chu = (x, y, t, co, mau, giua, rong) => { const r = doRong(t, co, true), f = rong && r > rong ? Math.max(9, co * rong / r) : co; svg += `<text x="${x}" y="${y}" ${giua ? 'text-anchor="middle" ' : ''}font-family="Segoe UI, Roboto, sans-serif" font-size="${f}" font-weight="800" fill="${mau}">${thoat(t)}</text>`; };
+      const hinh = (x, y, c, co) => { svg += `<g transform="translate(${x}, ${y}) scale(${co || 1})">${drawIcon(c)}</g>`; };
+      const dong = () => String(o.noiDung || '').split(/\r?\n/);
+      const toan = (t) => formatMathHtml(t, texFn) || '&nbsp;';
+      const than = (x, y, phai, duoi, inner, them) => { html = `<div class="sb-body" style="position:absolute;left:${x}px;top:${y}px;right:${phai}px;bottom:${duoi}px;overflow-y:auto;pointer-events:auto;user-select:text;${font}font-size:${fs}px;line-height:1.6;color:#111111;${them || ''}"><div class="sb-noidung">${inner}</div></div>`; };
+      const thuong = () => dong().map((d) => `<div>${toan(d)}</div>`).join('');
+      if (kieu === 'tenbai') {
+        const o1 = H * 1.05;
+        svg += `<rect x="${o1}" y="${H * 0.16}" width="${W - o1 - 1}" height="${H * 0.68}" fill="${th.bg}"/><path d="M2,2H${o1}V${H - 2}L${o1 / 2 + 1},${H - 12}L2,${H - 2}Z" fill="${th.main}"/>`;
+        chu(o1 / 2 + 1, H * 0.24, 'Bài', H * 0.17, '#ffffff', true); chu(o1 / 2 + 1, H * 0.66, so, H * 0.42, '#ffffff', true);
+        chu(o1 + 14, H * 0.5 + H * 0.11, tieuDe.toUpperCase(), H * 0.3, th.dark, false, W - o1 - 24);
+      } else if (kieu === 'baivong') {
+        const r = H / 2 - 3, cx = r + 3;
+        svg += `<rect x="${cx}" y="${H * 0.22}" width="${W - cx - 2}" height="${H * 0.56}" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.6"/><rect x="${cx}" y="${H * 0.78 + 3}" width="${(W - cx) * 0.55}" height="4" rx="2" fill="${th.main}"/><circle cx="${cx}" cy="${H / 2}" r="${r}" fill="${th.main}" stroke="#ffffff" stroke-width="3"/>`;
+        chu(cx, H * 0.38, 'BÀI', H * 0.15, '#ffffff', true); chu(cx, H * 0.72, so, H * 0.34, '#ffffff', true);
+        chu(cx + r + 14, H * 0.5 + H * 0.085, tieuDe.toUpperCase(), H * 0.24, th.dark, false, W - cx - r - 26);
+      } else if (kieu === 'bang') {
+        const t = (tieuDe + (so ? ' ' + so : '')).toUpperCase(), co = H * 0.4, r = Math.min(doRong(t, co, true) + 60, W - 80);
+        svg += `<rect x="1" y="${H * 0.42}" width="${W - 2}" height="${H * 0.16}" fill="${th.border}" opacity="0.55"/><rect x="${(W - r) / 2}" y="3" width="${r}" height="${H - 6}" rx="${(H - 6) / 2}" fill="${th.main}"/>`;
+        [(W - r) / 2 - 18, (W + r) / 2 + 18].forEach((x, i) => { svg += `<circle cx="${x}" cy="${H / 2}" r="9" fill="${th.main}"/><circle cx="${x + (i ? 18 : -18)}" cy="${H / 2}" r="5" fill="${th.border}"/>`; });
+        chu(W / 2, H / 2 + co * 0.36, t, co, '#ffffff', true, r - 36);
+      } else if (kieu === 'haicot') {
+        const g = Math.round(W * 0.34), ten = tieuDe.split('|');
+        svg += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="8" fill="none" stroke="${th.main}" stroke-width="1.4"/><path d="M1,9Q1,1 9,1H${W - 9}Q${W - 1},1 ${W - 1},9V34H1Z" fill="${th.bg}"/><line x1="1" y1="34" x2="${W - 1}" y2="34" stroke="${th.main}"/><line x1="${g}" y1="1" x2="${g}" y2="${H - 1}" stroke="${th.main}"/>`;
+        chu(g / 2, 23, (ten[0] || '').trim(), 15, th.dark, true, g - 12); chu((g + W) / 2, 23, (ten[1] || '').trim(), 15, th.dark, true, W - g - 12);
+        const cot = (t) => String(t || '').split(/\r?\n/).map((d) => `<div>${toan(d)}</div>`).join('');
+        html = `<div class="sb-body" style="position:absolute;left:0;top:38px;right:0;bottom:4px;overflow-y:auto;pointer-events:auto;user-select:text;display:flex;${font}font-size:${fs}px;line-height:1.55;color:#111111;"><div class="sb-noidung" style="width:${g}px;box-sizing:border-box;padding:0 10px;flex:none">${cot(o.noiDung)}</div><div style="padding:0 12px;flex:1">${cot(o.chuyi)}</div></div>`;
+      } else if (kieu === 'vidu') {
+        svg += `<path d="M10,30V${H - 16}Q10,${H - 4} 24,${H - 4}H${W - 10}" fill="none" stroke="${th.main}" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="0 6"/><circle cx="${W - 7}" cy="${H - 4}" r="4.5" fill="${th.main}"/>`;
+        const t = tieuDe + (so ? ' ' + so : ''), r = doRong(t, 15, true) + 28;
+        svg += `<path d="M1,4H${r - 12}Q${r},4 ${r},18V28H1Z" fill="#16a34a"/>`; chu(14, 21, t, 15, '#ffffff');
+        than(24, 34, 12, 14, dong().map((d) => (/^\s*Giải\s*:?\s*$/i.test(d) ? `<div style="color:${th.dark};font-weight:800">Giải</div>` : `<div>${toan(d)}</div>`)).join(''));
+      } else if (kieu === 'nen') {
+        svg += `<path d="M10,1H${W - 14}Q${W - 1},1 ${W - 1},14V${H - 14}Q${W - 1},${H - 1} ${W - 14},${H - 1}H10Z" fill="#fde7bd"/><rect x="1" y="1" width="9" height="${H - 2}" fill="${th.main}"/>`;
+        than(22, 8, 14, 6, thuong());
+      } else if (kieu === 'tron') {
+        svg += `<rect x="14" y="14" width="${W - 16}" height="${H - 16}" rx="14" fill="${th.bg}" stroke="${th.main}" stroke-width="2"/><circle cx="18" cy="18" r="17" fill="#ffffff" stroke="${th.main}" stroke-width="2"/>`;
+        hinh(7.2, 7.2, th.main, 0.9);
+        than(44, 22, 14, 8, thuong());
+      } else if (kieu === 'baitoan') {
+        const t = tieuDe + (so ? ' ' + so : ''), r = doRong(t, 15, true) + 44;
+        svg += `<rect x="1" y="14" width="${W - 2}" height="${H - 15}" rx="12" fill="#fdf2f8" stroke="#ec4899" stroke-width="1.6"/><rect x="18" y="2" width="${r}" height="26" rx="13" fill="#db2777"/>`;
+        hinh(26, 6, '#ffffff', 0.75); chu(48, 20, t, 15, '#ffffff');
+        than(16, 34, 14, 8, thuong());
+      } else if (kieu === 'soto') {
+        svg += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="10" fill="${th.bg}" stroke="${th.border}" stroke-width="1.4"/>`;
+        hinh(12, 8, th.main); chu(42, 26, tieuDe + (so ? ' ' + so : ''), 16, th.dark);
+        than(14, 36, 12, 6, dong().filter((d) => d.trim()).map((d, i) => `<div style="display:flex;gap:9px;align-items:baseline"><span style="background:${th.main};color:#fff;border-radius:50%;width:1.35em;height:1.35em;line-height:1.35em;text-align:center;font-weight:800;font-size:${fs - 2}px;flex:none">${i + 1}</span><span>${toan(d)}</span></div>`).join(''));
+      } else if (kieu === 'bong') {
+        const b = H - 18;
+        svg += `<path d="M14,1H${W - 14}Q${W - 1},1 ${W - 1},14V${b - 13}Q${W - 1},${b} ${W - 14},${b}H${W * 0.42}L${W * 0.22},${H - 1}L${W * 0.28},${b}H14Q1,${b} 1,${b - 13}V14Q1,1 14,1Z" fill="${th.bg}" stroke="${th.border}" stroke-width="1.6"/>`;
+        than(14, 8, 12, 22, thuong());
+      } else if (kieu === 'hoi') {
+        const r = 16;
+        svg += `<circle cx="${r + 2}" cy="${H / 2}" r="${r}" fill="${th.main}"/><line x1="${r * 2 + 10}" y1="${H - 3}" x2="${W - 2}" y2="${H - 3}" stroke="${th.border}" stroke-width="1.6" stroke-dasharray="2 4"/>`;
+        chu(r + 2, H / 2 + 8, '?', 23, '#ffffff', true);
+        than(r * 2 + 12, 8, 6, 5, thuong());
+      } else if (kieu === 'nhanhop') {
+        const t = tieuDe + (so ? ' ' + so : ''), r = doRong(t, 15, true) + 44;
+        svg += `<rect x="1" y="13" width="${W - 2}" height="${H - 14}" rx="8" fill="none" stroke="${th.main}" stroke-width="1.5" stroke-dasharray="6 3"/><rect x="14" y="1" width="${r}" height="26" rx="6" fill="${th.bg}" stroke="${th.main}" stroke-width="1.5"/>`;
+        hinh(21, 5, th.main, 0.75); chu(43, 19, t, 15, th.dark);
+        than(16, 33, 14, 6, thuong());
+      } else if (kieu === 'baitap2') {
+        const t = (tieuDe + (so ? ' ' + so : '')).toUpperCase(), r = doRong(t, 16, true) + 34;
+        svg += `<rect x="1" y="12" width="${W - 2}" height="3" fill="${th.main}"/><path d="M1,1H${r - 10}L${r + 6},27H1Z" fill="${th.main}"/>`; chu(12, 20, t, 16, '#ffffff');
+        than(10, 36, 10, 4, dong().filter((d) => d.trim()).map((d) => { const m = d.match(/^\s*(\d+(?:\.\d+)?)[.)]?\s+(.*)$/); return `<div style="break-inside:avoid;margin-bottom:5px">${m ? `<b style="color:${th.main};margin-right:6px">${m[1]}.</b>${toan(m[2])}` : toan(d)}</div>`; }).join(''), 'column-count:2;column-gap:26px;column-rule:1px solid #e5e7eb;');
+      } else if (kieu === 'box' || kieu === 'khung') { /* đã vẽ ở trên */ }
+    }
+
     // 4. KIỂU ICON ĐỘC LẬP (STANDALONE ICON)
     else if (kieu === 'icon') {
       const size = Math.min(W, H);
@@ -345,5 +444,6 @@
     ICONS,
     fieldUse,
     fieldLabel,
+    coNoiDung,
   };
 })(typeof window !== 'undefined' ? window : global);
