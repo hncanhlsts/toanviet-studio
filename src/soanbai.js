@@ -59,6 +59,13 @@
       luyentap: ['Luyện tập', { ve: 'badge', kieu: 'pill', icon: 'pencil', tieuDe: 'Luyện tập', so: '1', mau: 'xanhduong', noiDung: '', w: 145, h: 42 }],
       vandung:  ['Vận dụng',  { ve: 'badge', kieu: 'pill', icon: 'star', tieuDe: 'Vận dụng', so: '1', mau: 'tim', noiDung: '', w: 145, h: 42 }],
     }],
+    ['Đề mục, hoạt động như SGK Toán', 'all', {
+      sgkmuc:   ['Đề mục đánh số (1 · TÊN MỤC)', { ve: 'badge', kieu: 'muc', icon: 'flag', tieuDe: 'Tên mục của bài học', so: '1', mau: 'tim', noiDung: '', w: 620, h: 40 }],
+      sgkkhung: ['Khung hoạt động khám phá (HĐ1, HĐ2)', { ve: 'badge', kieu: 'khung', icon: 'magnifier', tieuDe: 'Hiệu của hai đa thức', so: '', mau: 'do', noiDung: 'Cho hai đa thức $P = 2x^2 + x - 3$ và $Q = x^2 - 4x + 1$.\nHĐ1 Tính $P - Q$ bằng cách bỏ dấu ngoặc rồi thu gọn.\nHĐ2 Tính $P - Q$ bằng cách đặt tính theo cột.', chuyi: '', coChu: 16, w: 620, h: 165 }],
+      sgkhd:    ['Nhãn hoạt động HĐ', { ve: 'badge', kieu: 'tag', icon: 'pencil', tieuDe: 'HĐ', so: '1', mau: 'do', noiDung: '', w: 70, h: 30 }],
+      sgklt:    ['Nhãn Luyện tập', { ve: 'badge', kieu: 'tag', icon: 'pencil', tieuDe: 'Luyện tập', so: '1', mau: 'tim', noiDung: '', w: 135, h: 32 }],
+      sgkvd:    ['Nhãn Vận dụng', { ve: 'badge', kieu: 'tag', icon: 'star', tieuDe: 'Vận dụng', so: '1', mau: 'cam', noiDung: '', w: 135, h: 32 }],
+    }],
     ['Cấu trúc bài giảng & Chuyên đề', 'all', {
       chude:   ['Chủ đề',            { ve: 'badge', kieu: 'ribbon', icon: 'flag', tieuDe: 'Chủ đề', so: '1', mau: 'xanhduong', noiDung: '', w: 160, h: 44 }],
       bai:     ['Bài học',           { ve: 'badge', kieu: 'ribbon', icon: 'book', tieuDe: 'Bài', so: '1', mau: 'ngoc', noiDung: '', w: 140, h: 44 }],
@@ -102,6 +109,9 @@
         ribbon: 'Thẻ ruy băng vạt cờ (Ribbon)',
         box: 'Khung kiến thức SGK (có viền trái & nội dung)',
         icon: 'Icon độc lập (kèm vòng tròn)',
+        muc: 'Đề mục đánh số như SGK',
+        tag: 'Nhãn đặc (HĐ, Luyện tập…)',
+        khung: 'Khung hoạt động viền chấm',
       }],
       ['mau', 'Màu nhận diện SGK', 'sel', {
         xanhduong: 'Xanh dương (Kết Nối Tri Thức)',
@@ -143,7 +153,7 @@
   };
 
   const fieldUse = (o, k) => {
-    if (k === 'noiDung' || k === 'chuyi' || k === 'coChu') return o.kieu === 'box';
+    if (k === 'noiDung' || k === 'chuyi' || k === 'coChu') return o.kieu === 'box' || o.kieu === 'khung';
     return true;
   };
   const fieldLabel = (o, k, d) => d;
@@ -281,6 +291,33 @@
         `<div class="sb-noidung">${bodyHtml}</div>` +
         (chuyiHtml ? `<div class="sb-chuyi" style="margin-top:8px;padding:5px 10px;background:${th.border}33;border-left:3.5px solid ${th.main};border-radius:4px;font-size:${Math.max(12, fs - 1.5)}px;color:${th.dark};line-height:1.45;"><span style="font-weight:700;margin-right:5px;">⚠️ Chú ý:</span><span>${chuyiHtml}</span></div>` : '') +
         `</div>`;
+    }
+
+    // đề mục đánh số như SGK: ô số màu đậm, tên mục viết hoa trên dải màu nhạt
+    else if (kieu === 'muc') {
+      const fs = Math.round(H * 0.46), oso = so ? H : 0, chu = tieuDe.toUpperCase();
+      svg += `<rect x="${oso}" y="3" width="${W - oso}" height="${H - 6}" fill="${th.bg}"/>`;
+      if (so) svg += `<path d="M2,6Q2,1 8,1H${oso - 2}V${H - 8}L2,${H - 1}Z" fill="${th.main}"/><text x="${oso / 2}" y="${H / 2 + fs * 0.36}" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-size="${fs + 2}" font-weight="800" fill="#ffffff">${so}</text>`;
+      const rong = doRong(chu, fs, true), cho = W - oso - 24;
+      svg += `<text x="${oso + 12}" y="${H / 2 + fs * 0.36}" font-family="Segoe UI, Roboto, sans-serif" font-size="${rong > cho ? Math.max(10, fs * cho / rong) : fs}" font-weight="800" fill="${th.dark}">${chu}</text>`;
+    }
+    // nhãn đặc: HĐ1, Luyện tập 2…
+    else if (kieu === 'tag') {
+      const nhan = /^HĐ$/i.test(tieuDe) ? tieuDe + so : textStr, rong = doRong(nhan, 16, true), fs = Math.min(Math.round(H * 0.55), rong ? 16 * (W - 14) / rong : 16);
+      svg += `<path d="M1,1H${W - H * 0.35}Q${W - 1},1 ${W - 1},${H * 0.4}V${H - 1}H1Z" fill="${th.main}"/><text x="${W / 2}" y="${H / 2 + fs * 0.36}" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-size="${fs}" font-weight="800" fill="#ffffff">${nhan}</text>`;
+    }
+    // khung hoạt động: viền chấm, vạch chấm tròn bên trái; dòng mở đầu bằng "HĐ1 " thành nhãn
+    else if (kieu === 'khung') {
+      svg += `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" fill="none" stroke="${THEMES.tim.border}" stroke-width="1.4" stroke-dasharray="4 4"/>`;
+      svg += `<line x1="14" y1="12" x2="14" y2="${H - 10}" stroke="${th.main}" stroke-width="7" stroke-linecap="round" stroke-dasharray="0 9"/>`;
+      svg += `<g transform="translate(26, 8)">${drawIcon(th.main)}</g><text x="58" y="26" font-family="Segoe UI, Roboto, sans-serif" font-size="16" font-weight="800" fill="#111111">${textStr}</text>`;
+      const texFn = opt && opt.tex, fs = o.coChu || 16;
+      const dong = String(o.noiDung || '').split(/\r?\n/).map((d) => {
+        const m = d.match(/^\s*(HĐ\s?\d*)\s+(.*)$/);
+        if (!m) return `<div>${formatMathHtml(d, texFn) || '&nbsp;'}</div>`;
+        return `<div style="display:flex;gap:8px;align-items:flex-start"><span style="background:${th.main};color:#fff;font-weight:800;border-radius:0 8px 0 0;padding:0 6px;font-size:${fs - 1}px;margin-left:-22px;flex:none">${m[1]}</span><span>${formatMathHtml(m[2], texFn)}</span></div>`;
+      }).join('');
+      html = `<div class="sb-body" style="position:absolute;left:40px;top:36px;right:14px;bottom:6px;overflow-y:auto;pointer-events:auto;user-select:text;font-family:'Segoe UI',Roboto,sans-serif;font-size:${fs}px;line-height:1.6;color:#111111;"><div class="sb-noidung">${dong}</div></div>`;
     }
 
     // 4. KIỂU ICON ĐỘC LẬP (STANDALONE ICON)

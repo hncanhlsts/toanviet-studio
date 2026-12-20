@@ -203,6 +203,10 @@
   }
 
   function renderDatTinh(o) {
+    // cùng loại đối tượng "đặt tính": bảng GT – KL (Toán 7) và đặt tính đa thức có bộ vẽ riêng
+    if (o.kind === 'gtkl') return root.GTKL.render(o);
+    if (root.HinhSGK && root.HinhSGK.KINDS[o.kind]) return root.HinhSGK.render(o);
+    if (root.DaThuc && root.DaThuc.la(o.expr)) return root.DaThuc.render(o);
     const size = +o.size || 24, cw = size * 0.62, rh = size * 1.32, pad = Math.round(size * 0.3);
     const col = o.color || '#111111', red = o.acolor || RED;
     const P = parseOp(o.expr);

@@ -19,7 +19,8 @@ env.TVS_MDFILES = path.join(tmp, 'a-cuoi.md') + '|' + path.join(tmp, 'b-dau.md')
 // thư mục dùng chung giả, có sẵn một "bộ cài" bản 99.0.0 (tệp giả) để thử phát hiện bản mới
 fs.mkdirSync(path.join(tmp, 'to')); fs.writeFileSync(path.join(tmp, 'to', 'ToanVietStudio-Setup-99.0.0.exe'), 'gia');
 const electron = require('electron'); // đường dẫn tới electron.exe
-const r = spawnSync(electron, ['.', '--shot=' + path.join(tmp, 'ui.png'), '--evalfile=' + path.join(__dirname, 'ui-kichban.js')], { cwd: root, env, encoding: 'utf8', timeout: 300000 }); // kịch bản dài (~2,5 phút)
+const batDau = Date.now();
+const r = spawnSync(electron, ['.', '--shot=' + path.join(tmp, 'ui.png'), '--evalfile=' + path.join(__dirname, 'ui-kichban.js')], { cwd: root, env, encoding: 'utf8', timeout: 1500000 }); // kịch bản dài (~6 phút)
 const out = (r.stdout || '') + (r.stderr || '');
 let pass = 0, fail = 0;
 out.split(/\r?\n/).forEach((l) => {
@@ -35,6 +36,6 @@ const shf = path.join(tmp, 'to', 'ThuVien-Thầy A.tvslib');
 if (fs.existsSync(shf) && JSON.parse(fs.readFileSync(shf, 'utf8')).items.length === 1) { pass++; console.log('✔ tệp thư viện tổ được ghi vào thư mục chung'); } else { fail++; console.log('✘ không thấy tệp thư viện tổ'); }
 const upl = path.join(tmp, 'update.log');
 if (fs.existsSync(upl) && /ToanVietStudio-Setup-99\.0\.0\.exe/.test(fs.readFileSync(upl, 'utf8'))) { pass++; console.log('✔ phát hiện bản 99.0.0 và chép bộ cài ra máy'); } else { fail++; console.log('✘ không phát hiện bản mới'); }
-if (!/UI-DONE/.test(out)) { fail++; console.log('✘ kịch bản giao diện không chạy hết\n' + out.split(/\r?\n/).filter((l) => /ERROR|Error/.test(l)).slice(0, 5).join('\n')); }
+if (!/UI-DONE/.test(out)) { fail++; console.log('  dừng: status=' + r.status + ' signal=' + r.signal + ' error=' + (r.error && r.error.code) + ' sau ' + Math.round((Date.now() - batDau) / 1000) + ' s; dòng cuối: ' + out.trim().split(/\r?\n/).slice(-4).join(' | ').slice(0, 600)); console.log('✘ kịch bản giao diện không chạy hết\n' + out.split(/\r?\n/).filter((l) => /ERROR|Error/.test(l)).slice(0, 5).join('\n')); }
 console.log(`\nGiao diện: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

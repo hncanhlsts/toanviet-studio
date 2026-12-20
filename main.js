@@ -10,6 +10,8 @@ let win;
 // kiểm thử: dùng thư mục dữ liệu riêng để không đụng thư viện thật của người dùng
 if (process.env.TVS_USERDATA) app.setPath('userData', process.env.TVS_USERDATA);
 const shotArg = process.argv.find((a) => a.startsWith('--shot='));
+// kiểm thử giao diện: cửa sổ bị cửa sổ khác che vẫn phải vẽ và chạy đúng tốc độ
+if (process.argv.some((a) => a.startsWith('--evalfile='))) ['disable-backgrounding-occluded-windows', 'disable-renderer-backgrounding', 'disable-background-timer-throttling'].forEach((s) => app.commandLine.appendSwitch(s));
 // Chế độ gọi từ add-in Word/PowerPoint: --office=word|ppt --mode=new|edit|full
 const argVal = (name) => { const a = process.argv.find((t) => t.startsWith(name + '=')); return a ? a.slice(name.length + 1) : ''; };
 const office = /^(word|ppt)$/.test(argVal('--office')) ? { app: argVal('--office'), mode: /^(new|edit|full|convert)$/.test(argVal('--mode')) ? argVal('--mode') : 'new', op: /^(mt2tv|tv2mt|eq2tv|tv2eq|tex2tv|tv2tex|canword|capnhat|capnhatdoi|linkchiase)$/.test(argVal('--op')) ? argVal('--op') : '' } : null;

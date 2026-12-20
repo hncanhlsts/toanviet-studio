@@ -264,7 +264,7 @@
     const boxes = () => [...mf.shadowRoot.querySelectorAll('span')].filter((s) => !s.children.length && s.textContent === '▢');
     const ten = ['mẫu số', 'tử số', 'dấu mũ góc']; // thứ tự MathLive dựng các ô
     for (let i = 0; i < 3; i++) {
-      mf.setValue(tex); mf.focus(); mf.executeCommand('moveToMathfieldStart'); await w(700);
+      mf.blur(); await w(50); mf.setValue(tex); mf.focus(); mf.executeCommand('moveToMathfieldStart'); await w(700); // blur trước: cửa sổ thử không có tiêu điểm thì MathLive giữ trạng thái "đang gõ" cũ
       const r = boxes()[i].getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
       await window.api.testClick(x, y); await w(600);
       const k = khung.getBoundingClientRect();
@@ -323,6 +323,93 @@
     ok('thêm SH vuông góc đáy', /H = chanmp\(S, A, B, C\)\ndoan SH\nvuong SH[A-D]\ndiem H/.test(sc), sc);
     const svg = document.querySelector('.obj.sel svg').innerHTML;
     ok('có chấm H trên hình, không báo lỗi', !!document.querySelector('.obj.sel .pth[data-pt="H"]') && !document.querySelector('.obj.sel .empty') && /stroke-dasharray/.test(svg));
+  });
+
+  await step('Kẻ thêm theo điểm đã chọn: mọi gợi ý đều dựng được, không lỗi', async () => {
+    const chon = async (n) => { const h = document.querySelector('.obj.sel .pth[data-pt="' + n + '"]'), r = h.getBoundingClientRect(), p = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 }; h.dispatchEvent(new PointerEvent('pointerdown', p)); window.dispatchEvent(new PointerEvent('pointerup', p)); await w(150); };
+    const chop = '```toanviet-khonggian\nA = (0, 0, 0)\nB = (4.4, 0, 0)\nC = (4.4, 3.6, 0)\nD = (0, 3.6, 0)\nS = (1.5, 1.8, 4)\nchop S ABCD\n```';
+    const tg = '```toanviet\nA = (1, 4)\nB = (0, 0)\nC = (6, 0)\ndagiac ABC\n```';
+    const quad = '```toanviet\nA = (1, 4)\nB = (0, 0)\nC = (6, 0)\nD = (5, 3)\ndagiac ABCD\n```';
+    const vuongC = '```toanviet\nA = (6, 4)\nB = (0, 0)\nC = (6, 0)\ndagiac ABC\n```'; // vuông tại C: chân đường cao trùng đỉnh
+    const circ = '```toanviet\nO = (0, 0)\nA = (3, 0)\nM = (6, 2)\nduongtron O A\ndiem O A M\n```';
+    for (const [kb, pts] of [[chop, ['S']], [chop, ['A']], [chop, ['C', 'D']], [chop, ['A', 'C']], [tg, ['B', 'C']], [tg, ['A', 'B', 'C']], [chop, ['S', 'A', 'B']], [tg, []], [tg, ['A']], [quad, []], [quad, ['A', 'B', 'C', 'D']], [chop, []], [chop, ['A', 'B', 'C', 'D']], [circ, ['A']], [circ, ['M']], [vuongC, []], [vuongC, ['A', 'B', 'C']]]) {
+      const mo = async () => { __clear(); await w(80); window.__kichban.open(); await w(150); document.getElementById('kbsrc').value = kb; document.getElementById('kbok').click(); await w(300); for (const n of pts) await chon(n); return [...document.querySelectorAll('#goiy button')]; };
+      let ds = await mo(); const ten = ds.map((b) => b.textContent);
+      ok(pts.join('') + ': có gợi ý', ten.length > 0, ten.join(' | '));
+      for (let i = 0; i < ten.length; i++) {
+        if (i) ds = await mo();
+        const truoc = document.querySelector('#props textarea').value;
+        ds[i].click(); await w(250);
+        const sau = document.querySelector('#props textarea').value, loi = (document.getElementById('perr') || {}).textContent || '';
+        ok(ten[i], sau.length > truoc.length && !loi.trim() && !document.querySelector('.obj.sel .empty'), loi + ' :: ' + sau.slice(truoc.length));
+      }
+    }
+  });
+
+  await step('Chia đoạn theo tỉ số, chia đoạn và chia góc thành phần bằng nhau', async () => {
+    const chon = async (n) => { const h = document.querySelector('.obj.sel .pth[data-pt="' + n + '"]'), r = h.getBoundingClientRect(), p = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 }; h.dispatchEvent(new PointerEvent('pointerdown', p)); window.dispatchEvent(new PointerEvent('pointerup', p)); await w(150); };
+    for (const [kb, pts, id, mau] of [
+      ['```toanviet\nB = (0, 0)\nC = (6, 0)\nD = (2, 4)\ndagiac BCD\n```', ['C', 'D'], 'chiats', /M = chia\(C, D, 2\/3\)/],
+      ['```toanviet\nB = (0, 0)\nC = (6, 0)\nD = (2, 4)\ndagiac BCD\n```', ['C', 'D'], 'chiadeu', /bang CM MN ND/],
+      ['```toanviet\nB = (0, 0)\nC = (6, 0)\nD = (2, 4)\ndagiac BCD\n```', ['C', 'B', 'D'], 'chiadeu', /chiagoc\(C, B, D, 2\/3\)/],
+      ['```toanviet-khonggian\nA = (0, 0, 0)\nB = (4, 0, 0)\nC = (4, 3, 0)\nS = (1, 1, 4)\nchop S ABC\n```', ['A', 'S', 'B'], 'chiadeu', /chiagoc\(A, S, B, 1\/3\)/]]) {
+      __clear(); await w(80); window.__kichban.open(); await w(150); document.getElementById('kbsrc').value = kb; document.getElementById('kbok').click(); await w(300);
+      for (const n of pts) await chon(n);
+      document.querySelector('#' + id + ' button').click(); await w(250);
+      const sc = document.querySelector('#props textarea').value, loi = (document.getElementById('perr') || {}).textContent || '';
+      ok(id + ' ' + pts.join(''), mau.test(sc) && !loi.trim() && !document.querySelector('.obj.sel .empty'), loi + ' :: ' + sc);
+    }
+  });
+
+  await step('Đa thức theo cột và bảng GT – KL', async () => {
+    __clear(); await w(100);
+    const chenThe = async (v) => { document.getElementById('sbKind').value = v; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(300); };
+    await chenThe('x:ins-dathuc');
+    const txt = () => { const el = document.querySelector('.obj.sel'); return el ? el.textContent + ' | ' + el.querySelectorAll('.lb').length : ''; };
+    ok('đa thức: chèn ví dụ SGK, có nhãn và vạch', document.querySelectorAll('.obj.sel .lb').length > 10 && !!document.querySelector('.obj.sel line') && !document.querySelector('.obj.sel .empty'), txt());
+    for (const op of ['-', '×', ':']) {
+      const q = document.getElementById('dt_q'); q.value = 'x - 2'; q.dispatchEvent(new Event('input'));
+      const s = document.getElementById('dt_op'); s.value = op; s.dispatchEvent(new Event('change')); await w(250);
+      ok('đa thức: phép ' + op, !document.querySelector('.obj.sel .empty') && document.querySelectorAll('.obj.sel .lb').length > 5, txt());
+    }
+    __clear(); await w(100);
+    await chenThe('x:ins-gtkl');
+    const de = document.querySelector('#props textarea[data-k="de"]');
+    de.value = 'Cho tam giác ABC, trên BC lấy M sao cho BM = 2MC. Chứng minh BM = 2MC.'; de.dispatchEvent(new Event('input'));
+    document.getElementById('tachgtkl').click(); await w(300);
+    const gt = document.querySelector('#props textarea[data-k="gt"]').value, kl = document.querySelector('#props textarea[data-k="kl"]').value;
+    ok('GT – KL: tách từ đề', /BM = 2MC/.test(gt) && /triangle ABC/.test(gt) && /BM = 2MC/.test(kl), gt + ' || ' + kl);
+    ok('GT – KL: có hai vạch và chữ GT, KL', document.querySelectorAll('.obj.sel line').length === 2 && /GT/.test(txt()) && /KL/.test(txt()));
+  });
+
+  await step('Đề mục, hoạt động như SGK', async () => {
+    __clear(); await w(100);
+    for (const k of ['sgkmuc', 'sgkkhung', 'sgkhd', 'sgklt', 'sgkvd']) {
+      const s = document.getElementById('sbKind'); s.value = k; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(250);
+      const el = document.querySelector('.obj.sel');
+      ok('chèn ' + k, s.value === k && !!el && !el.querySelector('.empty') && el.querySelector('svg').innerHTML.length > 100);
+      if (k === 'sgkkhung') ok('khung hoạt động: có nhãn HĐ1, HĐ2 và công thức', /HĐ1[\s\S]*HĐ2/.test(el.querySelector('.sb-body').textContent) && el.querySelectorAll('.sb-body .ifx').length >= 3);
+    }
+  });
+
+  await step('Hình và bảng theo chủ đề, ghi chú kích thước', async () => {
+    const coTrongDs = new Set([...document.querySelectorAll('#sbKind option')].map((op) => op.value));
+    ok('mọi loại hình và bảng đều có trong danh sách', Object.keys(HinhSGK.KINDS).every((k) => coTrongDs.has('h:' + k)));
+    for (const k of Object.keys(HinhSGK.KINDS)) {
+      __clear(); await w(60);
+      document.getElementById('sbKind').value = 'h:' + k; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(220);
+      const el = document.querySelector('.obj.sel');
+      ok('chèn ' + k, !!el && !el.querySelector('.empty') && el.querySelector('svg').innerHTML.length > 80 && !!document.querySelector('#props input, #props textarea'), el && el.textContent.slice(0, 120));
+    }
+    for (const kb of ['```toanviet\nA = (0, 0)\nB = (5, 0)\nC = (1, 3)\ndagiac ABC\n```', '```toanviet-khonggian\nA = (0, 0, 0)\nB = (4, 0, 0)\nC = (4, 3, 0)\nS = (1, 1, 4)\nchop S ABC\n```']) {
+      __clear(); await w(80); window.__kichban.open(); await w(150); document.getElementById('kbsrc').value = kb; document.getElementById('kbok').click(); await w(300);
+      for (const lenh of ['ghi', 'kichthuoc', 'chimui']) {
+        for (const n of ['A', 'B']) { const h = document.querySelector('.obj.sel .pth[data-pt="' + n + '"]'), r = h.getBoundingClientRect(), p = { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2, button: 0 }; h.dispatchEvent(new PointerEvent('pointerdown', p)); window.dispatchEvent(new PointerEvent('pointerup', p)); await w(120); }
+        document.getElementById('ghichu').value = '3,2 m'; document.querySelector('#props button[data-lenh="' + lenh + '"]').click(); await w(250);
+        const sc = document.querySelector('#props textarea').value, loi = (document.getElementById('perr') || {}).textContent || '';
+        ok('ghi chú đoạn: ' + lenh, sc.includes(lenh + ' AB = 3{,}2\\,\\text{m}') && !loi.trim(), loi + ' :: ' + sc);
+      }
+    }
   });
 
   // lỗi 2.7.5: chuyển hàng loạt — công thức nằm quá đáy trang bị chụp trên nền xám → "vết mờ" trong Word

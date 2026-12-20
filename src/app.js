@@ -173,7 +173,7 @@
   function labelsHtml(labels) {
     return labels.map((l) => {
       const tr = (l.ax === 'l' ? '0' : l.ax === 'r' ? '-100%' : '-50%') + ',-50%';
-      return `<span class="lb${l.bg ? ' bg' : ''}" style="left:${Math.round(l.x * 10) / 10}px;top:${Math.round(l.y * 10) / 10}px;font-size:${l.size || 14}px;color:${l.color || '#111'};transform:translate(${tr})">${l.tex !== undefined ? tex(l.tex, true) : esc(l.text)}</span>`;
+      return `<span class="lb${l.bg ? ' bg' : ''}" style="left:${Math.round(l.x * 10) / 10}px;top:${Math.round(l.y * 10) / 10}px;font-size:${l.size || 14}px;color:${l.color || '#111'};transform:translate(${tr})">${l.tex !== undefined ? tex(l.tex, true) : l.rich !== undefined ? textHtml({ text: l.rich }) : esc(l.text)}</span>`;
     }).join('');
   }
   function shapeSvg(o) {
@@ -209,7 +209,7 @@
       : '<span class="ifx' + (g.disp ? ' disp' : '') + '" data-i="' + i + '" title="Nhấp đúp để sửa công thức">' + tex(g.m, !g.disp) + '</span>')).join('');
   }
   // ---------- Kéo điểm (toạ độ, thông số), chọn điểm / mặt phẳng, xoay hình không gian: src/mod/keodiem.js ----------
-  let ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag;
+  let ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag, goiY, chiaDoan, chiaDeu;
   // ---------- Sơ đồ, sơ đồ tư duy (ô chữ, đường nối bám ô, thêm nhánh): src/mod/sodo.js ----------
   let sodo = { CLOSED: [], isConn: () => false, connSvg: () => "", refreshConns() {}, refreshAll() {} };
   // Thu gọn khung vừa hình (hình phẳng, không gian): hình thu vừa khung theo một chiều, chiều kia thừa khoảng trống.
@@ -1148,7 +1148,7 @@
       const g = textSegs(o.text)[+fx.dataset.i];
       if (!g || g.m === undefined) return editText(o);
       openFx(g.m, (v) => { if (v === null) return; const q = g.disp ? '$$' : '$'; o.text = o.text.slice(0, g.s) + q + v + q + o.text.slice(g.e); renderObj(o); buildProps(); commit(); });
-    } else if (o.type === 'soanbai' && o.kieu === 'box') {
+    } else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) {
       editSoanBai(o);
     }
   });
@@ -1197,12 +1197,13 @@
     const quickEd = (dim) => {
       const sel = ptSel(o), N = sel.length, Q = (t) => t, PLS = dim === 3 ? plSel(o) : [], NP = PLS.length;
       h4('Dựng nhanh');
-      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp vào các chấm tròn trên hình để chọn điểm (nhấp lại để bỏ). Chấm xanh dương: kéo để đổi toạ độ; chấm xanh lá: kéo để đổi thông số (a, h, góc…); chấm rỗng: điểm dựng từ điểm khác. Giữ <b>Alt</b> khi kéo: thả hẳn điểm khỏi ràng buộc.');
+      help(N || NP ? 'Đã chọn: <b>' + sel.join(', ') + '</b>' + (NP ? (N ? '; ' : '') + 'mặt phẳng <b>' + PLS.join(', ') + '</b>' : '') + ' (theo thứ tự nhấp)' : 'Nhấp vào các chấm tròn trên hình để chọn (nhấp lại để bỏ): <b>1</b> điểm, <b>2</b> điểm = đoạn thẳng, <b>3</b> điểm = góc / tam giác (đỉnh góc ở giữa), <b>4</b> điểm = tứ giác. Đường kẻ được sẽ hiện ngay bên dưới. Chấm xanh dương: kéo để đổi toạ độ; chấm xanh lá: kéo để đổi thông số (a, h, góc…); chấm rỗng: điểm dựng từ điểm khác. Giữ <b>Alt</b> khi kéo: thả hẳn điểm khỏi ràng buộc.');
       const td = mk('label'); td.style.cssText = 'display:flex;gap:6px;align-items:center;margin:2px 0 6px;font-size:12px';
       td.title = 'Đỉnh đi theo chuột, không giữ dạng hình thang, tam giác đều… của mẫu. Điểm dựng (trung điểm, giao điểm) vẫn bám theo.';
       td.innerHTML = '<input type="checkbox" id="keotudo"' + (o.tudo ? ' checked' : '') + '> <b>Kéo tự do các đỉnh</b> (tứ giác bất kỳ…)';
       td.querySelector('input').onchange = (ev) => { o.tudo = ev.target.checked || undefined; renderObj(o); commit(); buildProps(); };
       add(td);
+      add(field('chuthich', 'Chú thích dưới hình (vd: Hình 1.3)'));
       const box = mk('div'); box.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:2px 0 6px';
       const addLines = (lines) => { o.script = String(o.script || '').replace(/\s*$/, '') + '\n' + lines.join('\n'); S.ptSel = null; renderObj(o); commit(); buildProps(); };
       const B = (label, need, title, fn) => { const b = mk('button', '', label); b.title = title; b.style.cssText = 'width:auto;padding:3px 8px;font-size:12px;margin:0'; const ok = typeof need === 'number' ? N === need : need(N); b.disabled = !ok; b.onclick = () => addLines(fn(sel)); box.appendChild(b); };
@@ -1252,7 +1253,42 @@
         B('Điểm trên mặt phẳng', need(1, (n) => n === 0), 'Thêm một điểm luôn nằm trên mặt phẳng đã chọn (kéo chấm xanh lá để di chuyển trên mặt phẳng)', () => { const n = freshName(o, 'M'), u = freshParam('u'), v = freshParam('v'); return [u + ' = 0.5   # Vị trí ' + n + ' trên (' + pl + ') theo chiều thứ nhất', v + ' = 0.5   # Vị trí ' + n + ' trên (' + pl + ') theo chiều thứ hai', n + ' = trenmp(' + pl + ', ' + u + ', ' + v + ')', 'diem ' + n]; });
         B('Mặt phẳng qua 3 điểm', need(0, (n) => n === 3), 'Vẽ mặt phẳng (tam giác) qua 3 điểm đã chọn', (a) => { const used = new Set(String(o.script).split('\n').map((l) => (l.trim().match(/^mp\s+([^\s:]+)/) || [])[1]).filter(Boolean)); const nm = ['Q', 'R', 'alpha', 'beta', 'P1', 'P2'].find((x) => !used.has(x)) || 'P' + used.size; return ['mp ' + nm + ': ' + a.join(' ')]; });
       }
+      // đường kẻ thêm hợp với các điểm đang chọn (ghi rõ tên điểm), mỗi đường một nút
+      const gy = goiY(o);
+      if (gy.length) {
+        const g = mk('div'); g.id = 'goiy'; g.style.cssText = 'display:flex;flex-direction:column;gap:3px;margin:2px 0 8px';
+        gy.forEach(([nhan, dong]) => { const b = mk('button', '', nhan); b.style.cssText = 'text-align:left;padding:4px 8px;font-size:12px;margin:0'; b.onclick = () => addLines(dong()); g.appendChild(b); });
+        h4(sel.length ? 'Kẻ thêm với ' + sel.join(', ') : 'Kẻ thêm trên hình'); add(g);
+        h4('Công cụ khác');
+      }
       add(box);
+      // ghi chú kích thước lên đoạn nối hai điểm đang chọn
+      if (N === 2) {
+        const [a, b] = sel;
+        h4('Ghi chú đoạn ' + a + b);
+        const t = mk('input'); t.type = 'text'; t.id = 'ghichu'; t.placeholder = 'vd: 3,2 m · 60 cm · x + 1'; t.style.width = '100%'; add(t);
+        const g = mk('div'); g.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;margin:3px 0 6px';
+        [['Ghi lên cạnh', 'ghi'], ['Đường kích thước ⟷', 'kichthuoc'], ['Mũi tên chỉ vào', 'chimui']].forEach(([nhan, lenh]) => {
+          const bt = mk('button', '', nhan); bt.dataset.lenh = lenh; bt.style.cssText = 'width:auto;padding:3px 8px;font-size:12px;margin:0';
+          bt.onclick = () => {
+            const v = t.value.trim().replace(/[\\{}$#=]/g, ''); if (!v) return msg('Gõ số đo vào ô trước', true);
+            const m = v.match(/^([\d.,]+)\s*(mm|cm|dm|m|km)([²³]?)$/);
+            addLines([lenh + ' ' + a + b + ' = ' + (m ? m[1].replace(',', '{,}') + '\\,\\text{' + m[2] + '}' + (m[3] ? '^' + (m[3] === '²' ? 2 : 3) : '') : /\p{L}{2,}/u.test(v) ? '\\text{' + v + '}' : v.replace(',', '{,}'))]);
+          };
+          g.appendChild(bt);
+        });
+        add(g);
+      }
+      // chia theo tỉ số / thành các phần bằng nhau: số phần do người dùng nhập
+      if (N === 2 || N === 3) {
+        const hang = (id, ...ph) => { const d = mk('div'); d.id = id; d.style.cssText = 'display:flex;gap:4px;align-items:center;margin:3px 0;font-size:12px'; ph.forEach((p) => d.appendChild(typeof p === 'string' ? mk('span', '', p) : p)); add(d); };
+        const so = (v) => { const i = mk('input'); i.type = 'number'; i.min = '1'; i.value = v; i.style.cssText = 'width:46px;margin:0'; return i; };
+        const nut = (t, fn) => { const b = mk('button', '', t); b.style.cssText = 'width:auto;padding:3px 8px;font-size:12px;margin:0'; b.onclick = () => { const L = fn(); if (L.length) addLines(L); else msg('Số phần chưa hợp lệ (chia đều: từ 2 đến 8)', true); }; return b; };
+        const [a, b, c] = sel;
+        h4(N === 2 ? 'Chia đoạn ' + a + b : 'Chia góc ' + a + b + c);
+        if (N === 2) { const m = so(2), n = so(1); m.id = 'tsm'; n.id = 'tsn'; hang('chiats', 'Lấy M:', m, '/', n, '(' + a + 'M : M' + b + ')', nut('Lấy điểm', () => chiaDoan(o, +m.value, +n.value))); }
+        const k = so(3); k.id = 'sophan'; hang('chiadeu', 'Chia đều thành', k, 'phần', nut('Chia', () => chiaDeu(o, +k.value)));
+      }
       if (N) { const c = mk('button', '', 'Bỏ chọn'); c.style.cssText = 'padding:2px 8px;font-size:12px;margin-bottom:6px'; c.onclick = () => { S.ptSel = null; renderObj(o); buildProps(); }; add(c); }
     };    // các điểm cho bằng toạ độ số trong kịch bản: hiện thành ô số để sửa nhanh
     const coordEd = (dim) => {
@@ -1493,6 +1529,40 @@
       row(field('style', 'Kiểu tô', 'sel', { fill: 'Tô màu', hatch: 'Gạch chéo' }), field('fill', 'Màu tô', 'color'));
       add(field('colorful', 'Mỗi tập một màu viền', 'chk'));
       row(field('esize', 'Cỡ chữ phần tử', 'num'), field('stroke', 'Độ dày nét', 'num', 0.1), field('color', 'Màu', 'color'));
+    } else if (o.type === 'dattinh' && HinhSGK.KINDS[o.kind]) {
+      const K = HinhSGK.KINDS[o.kind];
+      help('<b>' + esc(K.ten) + '</b>');
+      K.o.forEach((f) => {
+        if (f.type === 'chk') return add(field(f.k, f.label, 'chk'));
+        if (f.type === 'sel') return add(field(f.k, f.label, 'sel', f.opts));
+        add(mk('label', '', f.label));
+        const i = mk(f.type === 'area' ? 'textarea' : 'input'); if (f.type === 'area') i.rows = 3; else i.type = 'text';
+        i.value = o[f.k] === undefined ? '' : o[f.k]; i.dataset.k = f.k; i.style.width = '100%'; i.spellcheck = false;
+        i.oninput = () => { o[f.k] = i.value; renderObj(o); }; i.onchange = () => commit(); add(i);
+      });
+      try { const nt = HinhSGK.render(o).note; if (nt) help('<b>' + esc(nt) + '</b>'); } catch (e) { /* lỗi nhập: hiện ở dưới */ }
+      add(field('chuthich', 'Chú thích dưới hình (vd: Hình 2.1)'));
+      row(field('size', 'Cỡ chữ', 'num'), field('color', 'Màu nét', 'color'));
+    } else if (o.type === 'dattinh' && o.kind === 'gtkl') {
+      const o2 = (k, label, rows, val) => { add(mk('label', '', label)); const t = mk('textarea'); t.rows = rows; t.value = val || ''; t.dataset.k = k; t.style.width = '100%'; t.spellcheck = false; t.oninput = () => { o[k] = t.value; renderObj(o); }; t.onchange = () => commit(); add(t); return t; };
+      const de = o2('de', 'Đề bài (dán vào rồi bấm Tách)', 4, o.de);
+      const b = mk('button', '', 'Tách GT, KL từ đề'); b.id = 'tachgtkl'; b.onclick = () => { if (!de.value.trim()) return msg('Dán đề bài vào ô trên trước', true); const r = GTKL.tachDe(de.value); o.gt = r.gt.join('\n'); o.kl = r.kl.join('\n'); renderObj(o); commit(); buildProps(); msg(r.kl.length ? 'Đã tách — kiểm tra lại và sửa ở hai ô GT, KL' : 'Đề không có "Chứng minh / Tính / Tìm": tự gõ phần KL', !r.kl.length); }; add(b);
+      o2('gt', 'GT (mỗi dòng một ý, công thức đặt giữa $…$)', 5, o.gt);
+      o2('kl', 'KL', 4, o.kl);
+      row(field('size', 'Cỡ chữ', 'num'), field('color', 'Màu', 'color'));
+    } else if (o.type === 'dattinh' && DaThuc.la(o.expr)) {
+      const P = DaThuc.tach(o.expr) || { p: '', op: '+', q: '' };
+      const ghep = () => { o.expr = '(' + P.p + ') ' + ({ '-': '-', '×': '×', ':': ':', '+': '+' })[P.op] + ' (' + P.q + ')'; renderObj(o); };
+      const nhap = (k, label) => { add(mk('label', '', label)); const i = mk('input'); i.type = 'text'; i.value = P[k]; i.id = 'dt_' + k; i.spellcheck = false; i.style.width = '100%'; i.oninput = () => { P[k] = i.value.replace(/[()]/g, ''); ghep(); }; i.onchange = () => commit(); add(i); };
+      nhap('p', 'Đa thức P');
+      add(mk('label', '', 'Phép tính')); const s = mk('select'); s.id = 'dt_op'; [['+', 'Cộng  P + Q'], ['-', 'Trừ  P − Q'], ['×', 'Nhân  P · Q'], [':', 'Chia  P : Q']].forEach(([v, t]) => { const op = mk('option', '', t); op.value = v; s.appendChild(op); }); s.value = P.op; s.onchange = () => { P.op = s.value; ghep(); commit(); buildProps(); }; add(s);
+      nhap('q', 'Đa thức Q');
+      help('Gõ <code>x^4 + 3x^3 - 5x^2 + 7x</code> hoặc dán <code>x⁴ + 3x³</code>; phân số <code>1/2x</code>, số thập phân <code>0,5x</code>.');
+      if (P.op !== ':') add(field('ten', 'Tên dòng kết quả (bỏ trống: P + Q)'));
+      row(field('size', 'Cỡ chữ', 'num'), field('color', 'Màu', 'color'));
+      add(field('an', 'Phiếu bài tập', 'sel', { none: 'Hiện đầy đủ', kq: 'Giấu phần học sinh phải làm' }));
+      if (o.an === 'kq') add(field('dapan', 'Hiện đáp án (chữ đỏ)', 'chk'));
+      if (P.op === '×' || P.op === ':') add(field('loichu', 'Ghi lời chú từng bước', 'chk'));
     } else if (o.type === 'dattinh') {
       const kinds = { __on: (k) => Object.assign(o, { kieuchia: 'day', thapphan: 0 }, TieuHoc.DT_KINDS[k][1]) };
       for (const k in TieuHoc.DT_KINDS) kinds[k] = TieuHoc.DT_KINDS[k][0];
@@ -1569,7 +1639,7 @@
           });
         }
       });
-      if (o.type === 'soanbai' && o.kieu === 'box') {
+      if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) {
         btn('📝 Soạn nội dung (hoặc nhấp đúp trên hình)', () => editSoanBai(o), true);
       }
       // nút bấm riêng của loại hình (Tin học: ◀ ▶ xem thuật toán từng bước, đổi 0 / 1 ở đầu vào mạch logic)
@@ -1748,6 +1818,8 @@
     'ins-sym': () => { insert('sym', $('#symKind').value); commit(); },
     'ins-numline': () => { insert('numline', document.body.classList.contains('tieuhoc') ? 'tiaso' : 'bpt'); commit(); },
     'ins-venn': () => { insert('venn', 'phantu'); commit(); },
+    'ins-dathuc': () => { const o = insert('dattinh', 'cong'); Object.assign(o, { expr: '(x^4 + 3x^3 - 5x^2 + 7x) + (-x^3 + 4x^2 - 2x + 1)', size: 20 }); renderObj(o); select(o.id); buildProps(); commit(); },
+    'ins-gtkl': () => { const o = insert('dattinh', 'cong'); Object.assign(o, { kind: 'gtkl', expr: '', size: 18, de: '', gt: '$\\triangle ABC$ có $AB = AC$\n$M$ là trung điểm của $BC$', kl: 'a) $\\triangle ABM = \\triangle ACM$\nb) $AM \\perp BC$' }); renderObj(o); select(o.id); buildProps(); commit(); },
     'ins-dattinh': () => { insert('dattinh', $('#dtKind').value); commit(); },
     'ins-baitap': () => { insert('baitap', $('#btKind').value); commit(); },
     ptpu: () => openPhuongTrinh(),
@@ -1759,7 +1831,7 @@
         commit();
       }
     },
-    'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; insert('soanbai', v); commit(); },
+    'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; if (v.startsWith('x:')) return CMD[v.slice(2)](); if (v.startsWith('h:')) { const o = insert('dattinh', 'cong'); Object.assign(o, { kind: v.slice(2), expr: '', size: 16 }, HinhSGK.KINDS[v.slice(2)].md); renderObj(o); select(o.id); buildProps(); commit(); return; } insert('soanbai', v); commit(); },
     'ins-sb-khainiem': () => { insert('soanbai', 'khainiem'); commit(); },
     'ins-sb-dinhly': () => { insert('soanbai', 'dinhly'); commit(); },
     'ins-sb-vidu': () => { insert('soanbai', 'vidu'); commit(); },
@@ -1944,7 +2016,7 @@
     if (e.key === 'Escape' && S.placing) { S.placing = false; page.classList.remove('placing'); msg('Sẵn sàng'); return; }
     if (typing()) return;
     const o = cur(), k = e.key.toLowerCase();
-    if (o && e.key === 'F2') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'shape' && sodo.CLOSED.includes(o.kind)) editShapeText(o); else if (o.type === 'soanbai' && o.kieu === 'box') editSoanBai(o); return; }
+    if (o && e.key === 'F2') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'shape' && sodo.CLOSED.includes(o.kind)) editShapeText(o); else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) editSoanBai(o); return; }
     // sơ đồ tư duy: Tab thêm nhánh con cho ô đang chọn; Enter gõ chữ trong ô
     if (o && e.key === 'Tab' && !many() && o.type === 'shape' && sodo.CLOSED.includes(o.kind)) { e.preventDefault(); const n = sodo.addBranch(o); if (n) setTimeout(() => editShapeText(n, true), 0); return; }
     if (o && e.key === 'Enter' && !many() && o.type === 'shape' && sodo.CLOSED.includes(o.kind)) { e.preventDefault(); editShapeText(o); return; }
@@ -1954,7 +2026,7 @@
     if (!o) return;
     if (e.ctrlKey && k === 'g') { e.preventDefault(); run(e.shiftKey ? 'ungroup' : 'group'); return; }
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); run('del'); }
-    else if (e.key === 'Enter') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'soanbai' && o.kieu === 'box') editSoanBai(o); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (o.type === 'formula') editFormula(o); else if (o.type === 'text') editText(o); else if (o.type === 'soanbai' && /^(box|khung)$/.test(o.kieu)) editSoanBai(o); }
     else if (e.ctrlKey && k === 'd') { e.preventDefault(); run('dup'); }
     else if (e.ctrlKey && (k === 'c' || k === 'x')) {
       e.preventDefault();
@@ -1985,6 +2057,19 @@
   Space.KINDS.forEach((g) => { const og = document.createElement('optgroup'); og.label = g[0]; for (const k in g[1]) { const op = document.createElement('option'); op.value = 'sp:' + k; op.textContent = g[1][k][0]; og.appendChild(op); } sk.appendChild(og); });
   const sbk = $('#sbKind');
   if (sbk && window.SoanBai) {
+    // bảng GT – KL và đặt tính đa thức nằm chung danh sách này (thêm nút thì thanh công cụ xuống hàng)
+    const theo = [
+      ['Số và đại số', ['x:ins-dathuc', 'h:caygt', 'h:cotnt', 'h:trucso', 'h:hinhps', 'h:sodops', 'h:hangdt']],
+      ['Hàm số và toạ độ', ['h:bangdt', 'h:oxy']],
+      ['Hình học', ['x:ins-gtkl', 'h:khaitrien', 'h:catgoc', 'h:bekhoi']],
+      ['Lượng giác', ['h:nuadtron']],
+    ];
+    const tenKhac = { 'x:ins-gtkl': 'Bảng GT – KL (dán đề, tự tách)', 'x:ins-dathuc': 'Đa thức theo cột (cộng, trừ, nhân, chia)' };
+    theo.forEach(([nhom, ds]) => {
+      const og = document.createElement('optgroup'); og.label = nhom;
+      ds.forEach((v) => { const op = document.createElement('option'); op.value = v; op.textContent = tenKhac[v] || HinhSGK.KINDS[v.slice(2)].ten; og.appendChild(op); });
+      sbk.appendChild(og);
+    });
     SoanBai.GROUPS.forEach((g) => {
       const og = document.createElement('optgroup');
       og.label = g[0];
@@ -2096,7 +2181,7 @@
   setTimeout(() => checkUpdate(false), 4000);
   // nạp các mô-đun (src/mod/*.js) trước lần vẽ đầu tiên
   ({ isSel, selObjs, many, cleanObj, paintSel, groupOf, setSel, toggleSel, elOf, boxOf, groupData, pasteGroup, pasteMany, multiProps, rubberBand, snapper } = TVM.chonnhieu({ page, props, S, msg, get, commit, title, renderObj, pagePt, buildProps, run }));
-  ({ ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag } = TVM.keodiem({ $, S, msg, cur, commit, title, renderObj, buildProps }));
+  ({ ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag, goiY, chiaDoan, chiaDeu } = TVM.keodiem({ $, S, msg, cur, commit, title, renderObj, buildProps }));
   sodo = TVM.sodo({ S, get, renderObj, commit, select, setSel, buildProps, msg, insert, elOf });
   ({ modal, libThumb, openLib, openReport } = TVM.thuvien({ $, stage, api, S, esc, LOG, msg, cur, title, many, groupData, pasteGroup, select, paste }));
   ({ startPresent, stopPresent, openMau, isPresenting } = TVM.trinhchieu({ $, page, stage, S, esc, msg, insert, renderObj, renderAll, buildProps, commit, setSel, elOf, modal, setZoom }));

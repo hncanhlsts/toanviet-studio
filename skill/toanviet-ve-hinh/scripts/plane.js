@@ -31,6 +31,13 @@
     chan: (p, a, b) => foot(p, a, b),
     phangiac: (a, b, c) => { const lb = dist(a, b), lc = dist(a, c); return [(b[0] * lc + c[0] * lb) / (lb + lc), (b[1] * lc + c[1] * lb) / (lb + lc)]; },
     trongtam: (a, b, c) => mul(add(add(a, b), c), 1 / 3),
+    // chiagoc(X, A, Y, k): điểm trên tia Ax' nằm trong góc XAY sao cho góc XAx' = k · góc XAY (cách A một đoạn AX)
+    chiagoc: (x, a, y, k) => {
+      const u = x.map((t, i) => t - a[i]), v = y.map((t, i) => t - a[i]), lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const th = Math.acos(Math.max(-1, Math.min(1, u.reduce((s, t, i) => s + t * v[i], 0) / (lu * lv || 1))));
+      if (!lu || !lv || th < 1e-6 || Math.PI - th < 1e-6) throw new Error('chiagoc: góc phải lớn hơn 0° và nhỏ hơn 180°');
+      return a.map((t, i) => t + (Math.sin((1 - k) * th) * u[i] + Math.sin(k * th) * v[i] * lu / lv) / Math.sin(th));
+    },
     tamngoai: circum,
     tamnoi: incenter,
     tructam: (a, b, c) => sub(add(add(a, b), c), mul(circum(a, b, c), 2)),
@@ -137,6 +144,8 @@
           case 'ssong': pairs().forEach((s) => cmds.push({ k: 'par', a: s[0], b: s[1] })); break;
           case 'to': cmds.push({ k: 'fill', pts: names(rest), color: color || '#aed6f1' }); break;
           case 'ghi': { const n = names(rest); if (n.length !== 2 || !label) throw new Error('viết: ghi AB = 5\\,cm'); let lb = label; if (lb[0] === '?') { const unit = lb.slice(1).trim(); lb = fmt(dist(pt(n[0]), pt(n[1]))) + (unit ? '\\,\\text{' + unit + '}' : ''); } cmds.push({ k: 'len', a: n[0], b: n[1], label: lb }); break; }
+          // đường kích thước hai đầu mũi tên / mũi tên chỉ vào đoạn, nằm ngoài hình
+          case 'kichthuoc': case 'chimui': { const n = names(rest); if (n.length !== 2 || !label) throw new Error('viết: ' + kw + ' AB = 3{,}2\\,m'); n.forEach((t) => pt(t)); cmds.push({ k: kw, a: n[0], b: n[1], label }); break; }
           case 'diem': names(rest).forEach((n) => dots.add(n)); break;
           case 'an': names(rest).forEach((n) => hidden.add(n)); break;
           case 'nhan': { const m = rest.match(new RegExp('^(' + NAME + ')\\s*=\\s*(.*)$')); if (!m) throw new Error('viết: nhan A = x'); pt(m[1]); relabel[m[1]] = m[2]; break; }
@@ -252,7 +261,7 @@
       if (c.k === 'axes') { grow([c.x0, c.y0]); grow([c.x1, c.y1]); }
       if (c.k === 'circle') { grow([c.c[0] - c.r, c.c[1] - c.r]); grow([c.c[0] + c.r, c.c[1] + c.r]); }
     });
-    const M = 26;
+    const M = (26) + (cmds.some((c) => c.k === 'kichthuoc' || c.k === 'chimui') ? 36 : 0) + (o.chuthich ? 10 : 0); // chừa chỗ cho ghi chú ngoài hình
     let sc = Math.min((w - 2 * M) / Math.max(1e-6, x1 - x0), (h - 2 * M) / Math.max(1e-6, y1 - y0)), vx = (x0 + x1) / 2, vy = (y0 + y1) / 2;
     // khi đang kéo điểm: giữ nguyên khung nhìn để hình không nhảy theo
     if (o._view && o._view.sc) { sc = o._view.sc; vx = o._view.cx; vy = o._view.cy; }
@@ -340,6 +349,24 @@
       } else if (c.k === 'par') {
         const p = S[c.a], q = S[c.b], m = mid(p, q), u = unit(p, q), nrm = [-u[1], u[0]], tip = add(m, mul(u, 5));
         marks.push(`<path d="M${r1(tip[0] - u[0] * 8 + nrm[0] * 4.5)},${r1(tip[1] - u[1] * 8 + nrm[1] * 4.5)}L${r1(tip[0])},${r1(tip[1])}L${r1(tip[0] - u[0] * 8 - nrm[0] * 4.5)},${r1(tip[1] - u[1] * 8 - nrm[1] * 4.5)}" fill="none" stroke="${col}" stroke-width="${Math.max(0.9, sw * 0.75)}"/>`);
+      } else if (c.k === 'kichthuoc' || c.k === 'chimui') {
+        const p = S[c.a], q = S[c.b], all = names.map((n) => S[n]), tam = [all.reduce((t, v) => t + v[0], 0) / all.length, all.reduce((t, v) => t + v[1], 0) / all.length];
+        const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+        let nx = -dy / l, ny = dx / l; if (nx * (mx - tam[0]) + ny * (my - tam[1]) < 0) { nx = -nx; ny = -ny; }
+        const mau = '#2471a3', net = (x1, y1, x2, y2, them) => marks.push(`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${mau}" stroke-width="1"${them || ''}/>`);
+        const dau = (x, y, ux, uy) => marks.push(`<polygon points="${r1(x)},${r1(y)} ${r1(x - 8 * ux - 3 * uy)},${r1(y - 8 * uy + 3 * ux)} ${r1(x - 8 * ux + 3 * uy)},${r1(y - 8 * uy - 3 * ux)}" fill="${mau}"/>`);
+        const rong = c.label.replace(/\\[a-zA-Z]+/g, '').replace(/[{}\\,^_]/g, '').length * 13 * 0.28;
+        if (c.k === 'kichthuoc') {
+          const d = 24, A = [p[0] + nx * d, p[1] + ny * d], B = [q[0] + nx * d, q[1] + ny * d];
+          [[p, A], [q, B]].forEach(([u, v]) => net(u[0], u[1], v[0] + nx * 4, v[1] + ny * 4, ' stroke-dasharray="4 3"'));
+          net(A[0], A[1], B[0], B[1]); dau(B[0], B[1], dx / l, dy / l); dau(A[0], A[1], -dx / l, -dy / l);
+          const off = 11 + Math.abs(nx) * rong;
+          labels.push({ x: mx + nx * (d + off), y: my + ny * (d + off), tex: c.label, size: 13 });
+        } else {
+          const d = 40, x = mx + nx * d, y = my + ny * d;
+          net(x, y, mx + nx * 3, my + ny * 3); dau(mx + nx * 2, my + ny * 2, -nx, -ny);
+          labels.push({ x: x + nx * (9 + Math.abs(nx) * rong), y: y + ny * 9, tex: c.label, size: 13 });
+        }
       } else if (c.k === 'len') {
         const p = S[c.a], q = S[c.b], m = mid(p, q), u = unit(p, q), nrm = away(m, [-u[1], u[0]]);
         const tl = c.label.replace(/\\[a-zA-Z]+/g, '').replace(/[{}\\,^_]/g, '').length, off = 13 + Math.abs(nrm[0]) * tl * 3.3;
@@ -391,6 +418,7 @@
     let defs = '';
     vecCols.forEach((cc) => { defs += `<marker id="pv${o.id}${cc.replace('#', '')}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1.5 L10,5 L0,8.5 L2.5,5 z" fill="${cc}"/></marker>`; });
     if (defs) defs = '<defs>' + defs + '</defs>';
+    if (o.chuthich) labels.push({ x: w / 2, y: h - 9, text: String(o.chuthich), size: 13 });
     return { svg: defs + fills.join('') + parts.join('') + marks.join(''), labels, errors, pts: S, view: { sc, cx: vx, cy: vy, dim: 2 }, buoc: tongBuoc };
   }
 

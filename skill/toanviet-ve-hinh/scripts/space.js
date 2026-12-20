@@ -38,6 +38,13 @@
     phangiacgoc: (x, a, y, p, q) => { const u = unit(sub(x, a)), v = unit(sub(y, a)); let d = add(u, v); if (len(d) < 1e-9) throw new Error('góc bẹt'); const t = add(a, mul(unit(d), len(sub(x, a)))); return p === undefined ? t : FN.giao(a, t, p, q); },
     chia: (a, b, k) => add(a, mul(sub(b, a), k)),
     trongtam: (a, b, c) => mul(add(add(a, b), c), 1 / 3),
+    // chiagoc(X, A, Y, k): điểm trên tia Ax' nằm trong góc XAY sao cho góc XAx' = k · góc XAY (cách A một đoạn AX)
+    chiagoc: (x, a, y, k) => {
+      const u = x.map((t, i) => t - a[i]), v = y.map((t, i) => t - a[i]), lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const th = Math.acos(Math.max(-1, Math.min(1, u.reduce((s, t, i) => s + t * v[i], 0) / (lu * lv || 1))));
+      if (!lu || !lv || th < 1e-6 || Math.PI - th < 1e-6) throw new Error('chiagoc: góc phải lớn hơn 0° và nhỏ hơn 180°');
+      return a.map((t, i) => t + (Math.sin((1 - k) * th) * u[i] + Math.sin(k * th) * v[i] * lu / lv) / Math.sin(th));
+    },
     tinhtien: (m, a, b) => add(m, sub(b, a)),
     hbh: (a, b, c) => sub(add(a, c), b),
     doixung: (a, o) => sub(mul(o, 2), a),
@@ -154,6 +161,8 @@
           case 'ghi': { const n = names(rest); if (n.length !== 2 || !label) throw new Error('viết: ghi AB = 5\\,cm  hoặc  ghi AB = ?'); let lb = label; if (lb[0] === '?') { const u = lb.slice(1).trim(); lb = fmt(len(sub(pt(n[0]), pt(n[1])))) + (u ? '\\,\\text{' + u + '}' : ''); } cmds.push({ k: 'len', a: n[0], b: n[1], label: lb }); break; }
           case 'to': { const t = rest.trim(); if (PL[t]) cmds.push({ k: 'fill', pts: PL[t].pts, color: color || '#aed6f1' }); else cmds.push({ k: 'fill', pts: names(t).map(pt), color: color || '#aed6f1' }); break; }
           case 'nhanmp': { const m = rest.split(/\s+/); const pl = plane(m[0]); pl.corner = m[1] === undefined ? -1 : m[1] === '0' ? -2 : parseInt(m[1], 10) - 1; if (label) pl.label = label; break; }
+          // đường kích thước hai đầu mũi tên / mũi tên chỉ vào đoạn, nằm ngoài hình
+          case 'kichthuoc': case 'chimui': { const n = names(rest); if (n.length !== 2 || !label) throw new Error('viết: ' + kw + ' AB = 3{,}2\\,m'); n.forEach((t) => pt(t)); cmds.push({ k: kw, a: n[0], b: n[1], label }); break; }
           case 'diem': names(rest).forEach((n) => dots.add(n)); break;
           case 'oxyz': oxyz = true; break;
           case 'khoi': addSolid(rest.split(/[,;]+/).map((t) => names(t.replace(/\s+/g, ''))), color); break;
@@ -214,7 +223,7 @@
       if (c.k === 'axes') [c.X, c.Y, c.Z].forEach(grow);
       if (c.k === 'round') [c.c0, c.c1].filter(Boolean).forEach((q, i) => { const r = i ? c.r2 : c.r1; for (let k = 0; k < 8; k++) grow(add(q, [r * Math.cos(k * Math.PI / 4), r * Math.sin(k * Math.PI / 4), 0])); if (c.type === 'cau') { grow(add(q, [0, 0, r])); grow(add(q, [0, 0, -r])); grow(add(q, [r, 0, 0])); grow(add(q, [-r, 0, 0])); } });
     });
-    const M = 24;
+    const M = (24) + (cmds.some((c) => c.k === 'kichthuoc' || c.k === 'chimui') ? 36 : 0) + (o.chuthich ? 10 : 0); // chừa chỗ cho ghi chú ngoài hình
     let sc = Math.min((w - 2 * M) / Math.max(1e-6, x1 - x0), (h - 2 * M) / Math.max(1e-6, y1 - y0)), vx = (x0 + x1) / 2, vy = (y0 + y1) / 2;
     if (o._view && o._view.sc) { sc = o._view.sc; vx = o._view.cx; vy = o._view.cy; }
     const T = (p3) => { const p = cam.proj(p3); return [w / 2 + (p[0] - vx) * sc, h / 2 + (p[1] - vy) * sc]; };
@@ -344,6 +353,24 @@
       } else if (c.k === 'tick') {
         const p = T(P[c.a]), q = T(P[c.b]), m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], d = s2.sub(q, p), l = s2.len(d) || 1, u = [d[0] / l, d[1] / l], nrm = [-u[1], u[0]];
         for (let k = 0; k < c.n; k++) { const off = (k - (c.n - 1) / 2) * 3.6, ct = [m[0] + u[0] * off, m[1] + u[1] * off]; marks.push(`<line x1="${r1(ct[0] + nrm[0] * 5)}" y1="${r1(ct[1] + nrm[1] * 5)}" x2="${r1(ct[0] - nrm[0] * 5)}" y2="${r1(ct[1] - nrm[1] * 5)}" stroke="${c.color || col}" stroke-width="${Math.max(0.9, sw * 0.75)}"/>`); }
+      } else if (c.k === 'kichthuoc' || c.k === 'chimui') {
+        const p = T(P[c.a]), q = T(P[c.b]), all = names.map((n) => T(P[n])), tam = [all.reduce((t, v) => t + v[0], 0) / all.length, all.reduce((t, v) => t + v[1], 0) / all.length];
+        const dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+        let nx = -dy / l, ny = dx / l; if (nx * (mx - tam[0]) + ny * (my - tam[1]) < 0) { nx = -nx; ny = -ny; }
+        const mau = '#2471a3', net = (x1, y1, x2, y2, them) => marks.push(`<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" stroke="${mau}" stroke-width="1"${them || ''}/>`);
+        const dau = (x, y, ux, uy) => marks.push(`<polygon points="${r1(x)},${r1(y)} ${r1(x - 8 * ux - 3 * uy)},${r1(y - 8 * uy + 3 * ux)} ${r1(x - 8 * ux + 3 * uy)},${r1(y - 8 * uy - 3 * ux)}" fill="${mau}"/>`);
+        const rong = c.label.replace(/\\[a-zA-Z]+/g, '').replace(/[{}\\,^_]/g, '').length * 14 * 0.28;
+        if (c.k === 'kichthuoc') {
+          const d = 24, A = [p[0] + nx * d, p[1] + ny * d], B = [q[0] + nx * d, q[1] + ny * d];
+          [[p, A], [q, B]].forEach(([u, v]) => net(u[0], u[1], v[0] + nx * 4, v[1] + ny * 4, ' stroke-dasharray="4 3"'));
+          net(A[0], A[1], B[0], B[1]); dau(B[0], B[1], dx / l, dy / l); dau(A[0], A[1], -dx / l, -dy / l);
+          const off = 11 + Math.abs(nx) * rong;
+          labels.push({ x: mx + nx * (d + off), y: my + ny * (d + off), tex: c.label, size: 14 });
+        } else {
+          const d = 40, x = mx + nx * d, y = my + ny * d;
+          net(x, y, mx + nx * 3, my + ny * 3); dau(mx + nx * 2, my + ny * 2, -nx, -ny);
+          labels.push({ x: x + nx * (9 + Math.abs(nx) * rong), y: y + ny * 9, tex: c.label, size: 14 });
+        }
       } else if (c.k === 'len') {
         const p = T(P[c.a]), q = T(P[c.b]), d = s2.sub(q, p), l = s2.len(d) || 1;
         labels.push({ x: (p[0] + q[0]) / 2 - d[1] / l * 13, y: (p[1] + q[1]) / 2 + d[0] / l * 13, tex: c.label, size: 14 });
@@ -388,6 +415,7 @@
     vecIds.forEach((c) => { defs += `<marker id="sv${o.id}${c.replace('#', '')}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,1.5 L10,5 L0,8.5 L2.5,5 z" fill="${c}"/></marker>`; });
     // hướng trên màn hình của ba trục (để đổi chuyển động chuột thành toạ độ khi kéo điểm)
     const axes = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => { const p = cam.proj(e); return [p[0] * sc, p[1] * sc]; });
+    if (o.chuthich) labels.push({ x: w / 2, y: h - 9, text: String(o.chuthich), size: 13 });
     return { svg: (defs ? '<defs>' + defs + '</defs>' : '') + fills.join('') + parts.join('') + marks.join(''), labels, errors, pts: S, planes: planeAt, view: { sc, cx: vx, cy: vy, dim: 3, axes, oxyz } };
   }
 

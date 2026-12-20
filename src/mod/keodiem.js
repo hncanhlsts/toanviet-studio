@@ -122,6 +122,129 @@
     for (const c of (pref || '') + 'MNPQHKIEFGTUVXYZRJL') if (!u.has(c)) return c;
     for (let i = 1; ; i++) if (!u.has((pref || 'M') + i)) return (pref || 'M') + i;
   }
+  // các đường thường kẻ thêm, theo những điểm đang chọn: trả về [[tên nút, () => các dòng kịch bản], …]
+  function goiY(o) {
+    const sel = ptSel(o), N = sel.length, khong = o.type === 'space', M = khong ? Space : Plane, out = [];
+    if (N > 4) return out;
+    const tach = (s) => s.match(/[A-Z](?:'{1,2}|_?\d)?/g) || [];
+    const chop = khong && String(o.script).match(/^\s*chop\s+([A-Z]'?)[\s.]+([A-Z'_0-9 ]+)/m);
+    const S0 = chop && chop[1], day = chop ? tach(chop[2]) : [];
+    const P = M.points(o.script), xa = (a, b) => Math.hypot(...P[a].map((t, i) => t - P[b][i]));
+    // tên mới lần lượt, không trùng nhau; them(dòng) ghi nhận tên đã dùng
+    const keo = (x) => (khong ? ' keo ' + x : ''); // hình phẳng: đường thẳng tự kéo hết khung
+    const lam = (fn) => () => { const L = [], ten = (p) => freshName({ script: o.script + '\n' + L.join('\n') }, p); fn((...d) => L.push(...d), ten); return L; };
+    const add = (nhan, fn) => out.push([nhan, lam(fn)]);
+    // chân đường cao của hình chóp (trùng đỉnh đáy thì dùng luôn đỉnh đó)
+    const chan = (them, ten) => {
+      const h = ten('H'), dong = h + ' = chanmp(' + S0 + ', ' + day.slice(0, 3).join(', ') + ')', H = M.points(o.script + '\n' + dong)[h];
+      const v = day.find((d) => H && Math.hypot(...P[d].map((t, i) => t - H[i])) < 1e-6);
+      if (v) { them('doan ' + S0 + v); return v; }
+      them(dong, 'doan ' + S0 + h, 'diem ' + h); return h;
+    };
+    // đầu cạnh pq xa chân đường cao hạ từ x hơn (để kí hiệu góc vuông không bị suy biến khi chân trùng một đầu)
+    const dauXa = (x, p, q) => { let t = 0, n = 0; P[p].forEach((v, i) => { const u = P[q][i] - v; t += (P[x][i] - v) * u; n += u * u; }); return t / n < 0.5 ? q : p; };
+    const coChop = day.length >= 3;
+    const [a, b, c] = sel;
+    // trung trực của đoạn pq trong mặt phẳng (p, q, r): phương vuông góc lấy bằng đoạn từ chân đường cao của r tới r
+    const trungTruc = (p, q, r) => (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + p + ', ' + q + ')'); const k = ten('K'); them(k + ' = chan(' + r + ', ' + p + ', ' + q + ')'); const t = ten('T'); them(t + ' = tinhtien(' + m + ', ' + k + ', ' + r + ')', 'duongthang ' + m + t + '' + keo(0.3), 'vuong ' + t + m + q, 'bang ' + p + m + ' ' + m + q, 'an ' + k + ' ' + t, 'diem ' + m); };
+    // đa giác đầu tiên của hình phẳng
+    const dg = !khong && String(o.script).match(/^\s*dagiac\s+([A-Z'_0-9]+)/m), dinh = dg ? tach(dg[1]) : [];
+    const cheo = (p, q, r, s) => (them, ten) => { const t = ten('O'); them(t + ' = giao(' + p + ', ' + r + ', ' + q + ', ' + s + ')', 'doan ' + p + r, 'doan ' + q + s, 'diem ' + t); };
+    const baDuong = (p, ham, ky) => (them, ten) => { const [x, y, z] = p, hs = [[x, y, z], [y, z, x], [z, x, y]].map(([d, e, g]) => { const h = ten(ham === 'chan' ? 'H' : 'M'); them(h + ' = ' + (ham === 'chan' ? 'chan(' + d + ', ' + e + ', ' + g + ')' : 'trungdiem(' + e + ', ' + g + ')'), 'doan ' + d + h, 'diem ' + h); if (ham === 'chan') them('vuong ' + d + h + dauXa(d, e, g)); return h; }); const t = ten(ky); them(t + ' = ' + (ham === 'chan' ? 'tructam' : 'trongtam') + '(' + p.join(', ') + ')', 'diem ' + t); return hs; };
+    const tron = (ham, p) => (them, ten) => { const m = ten(ham === 'tamngoai' ? 'O' : 'I'); them(m + ' = ' + ham + '(' + p.join(', ') + ')'); if (ham === 'tamngoai') them('duongtron ' + m + ' ' + p[0], 'diem ' + m); else { const h = ten('H'); them(h + ' = chan(' + m + ', ' + p[1] + ', ' + p[2] + ')', 'duongtron ' + m + ' ' + h, 'diem ' + m, 'an ' + h); } };
+    if (!N) {
+      if (dinh.length === 3) {
+        add('Ba đường trung tuyến và trọng tâm', baDuong(dinh, 'trungdiem', 'G'));
+        add('Ba đường cao và trực tâm', baDuong(dinh, 'chan', 'K'));
+        add('Đường tròn ngoại tiếp tam giác', tron('tamngoai', dinh));
+        add('Đường tròn nội tiếp tam giác', tron('tamnoi', dinh));
+      }
+      if (dinh.length === 4) add('Hai đường chéo và giao điểm', cheo(...dinh));
+      if (day.length === 4) add('Hai đường chéo đáy và tâm đáy', cheo(...day));
+      return out;
+    }
+    if (N === 4 && sel.every((v) => P[v])) {
+      const [p, q, r, s] = sel, ten4 = sel.join('');
+      if (!khong || sel.every((v) => day.includes(v))) add('Hai đường chéo của ' + ten4 + ' và giao điểm', cheo(p, q, r, s));
+      add('Nối trung điểm các cạnh ' + ten4, (them, ten) => { const ms = [[p, q], [q, r], [r, s], [s, p]].map(([x, y]) => { const m = ten('M'); them(m + ' = trungdiem(' + x + ', ' + y + ')', 'diem ' + m); return m; }); ms.forEach((m, i) => them('doan ' + m + ms[(i + 1) % 4])); });
+    }
+    if (N === 1 && !khong) {
+      const k = dinh.indexOf(a);
+      if (dinh.length === 3 && k >= 0) {
+        const u = dinh[(k + 1) % 3], v = dinh[(k + 2) % 3];
+        add('Đường cao từ ' + a, (them, ten) => { const h = ten('H'); them(h + ' = chan(' + a + ', ' + u + ', ' + v + ')', 'doan ' + a + h, 'vuong ' + a + h + dauXa(a, u, v), 'diem ' + h); });
+        add('Trung tuyến từ ' + a, (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + u + ', ' + v + ')', 'doan ' + a + m, 'bang ' + u + m + ' ' + m + v, 'diem ' + m); });
+        add('Phân giác góc ' + a, (them, ten) => { const d = ten('D'); them(d + ' = phangiacgoc(' + u + ', ' + a + ', ' + v + ', ' + u + ', ' + v + ')', 'doan ' + a + d, 'goc ' + u + a + d + ' ' + d + a + v, 'diem ' + d); });
+      }
+      // đường tròn trong hình: tiếp tuyến tại điểm trên đường tròn, hoặc hai tiếp tuyến từ điểm ở ngoài
+      String(o.script).split('\n').forEach((ln) => {
+        const m = ln.match(/^\s*duongtron\s+([A-Z]'?)\s+([A-Z]'?|[\d.]+)(?![\w(])/);
+        if (!m || !P[m[1]] || m[1] === a) return;
+        const tam = m[1], bk = m[2], r = P[bk] ? xa(tam, bk) : parseFloat(bk), d = xa(tam, a);
+        if (!(r > 0)) return;
+        if (Math.abs(d - r) < 0.02 * r) add('Tiếp tuyến tại ' + a + ' của đường tròn ' + tam, (them, ten) => { const t = ten('T'); them(t + ' = quay(' + tam + ', ' + a + ', 90)', 'doan ' + tam + a, 'duongthang ' + a + t + '' + keo(0.8), 'vuong ' + tam + a + t, 'an ' + t); });
+        else if (d > r) add('Hai tiếp tuyến từ ' + a + ' đến đường tròn ' + tam, (them, ten) => { [1, 2].forEach((i) => { const t = ten('T'); them(t + ' = tiepdiem(' + a + ', ' + tam + ', ' + bk + ', ' + i + ')', 'duongthang ' + a + t + '' + keo(0.2), 'doan ' + tam + t, 'vuong ' + tam + t + a, 'diem ' + t); }); });
+      });
+    }
+    if (N === 1 && coChop) {
+      if (a === S0 && (day.length === 3 || day.length === 4)) add('Nối ' + a + ' với tâm đáy', (them, ten) => { const t = ten('O'); them(t + ' = ' + (day.length === 4 ? 'giao(' + day[0] + ', ' + day[2] + ', ' + day[1] + ', ' + day[3] + ')' : 'trongtam(' + day.join(', ') + ')')); if (day.length === 4) them('doan ' + day[0] + day[2], 'doan ' + day[1] + day[3]); them('doan ' + a + t, 'diem ' + t); });
+      if (day.includes(a)) add('Góc giữa cạnh ' + S0 + a + ' và đáy', (them, ten) => { const h = chan(them, ten); if (h === a) return; them('doan ' + h + a, 'vuong ' + S0 + h + a, 'goc ' + S0 + a + h); });
+    }
+    if (N === 2) {
+      const i = day.indexOf(a), canhDay = coChop && i >= 0 && [day[(i + 1) % day.length], day[(i + day.length - 1) % day.length]].includes(b);
+      if (canhDay) {
+        const goc = (them, ten) => { const h = chan(them, ten), k = ten('K'), dong = k + ' = chan(' + h + ', ' + a + ', ' + b + ')', pre = o.script + '\n' + lam((t, tn) => chan(t, tn))().join('\n') + '\n' + dong, Q = M.points(pre), K = Q[k], H = Q[h]; if (!K || Math.hypot(...K.map((t, j) => t - H[j])) < 1e-6) return null; const d = Math.hypot(...K.map((t, j) => t - P[a][j])) < 1e-6 ? b : a; them(dong, 'doan ' + h + k, 'doan ' + S0 + k, 'vuong ' + S0 + k + d, 'diem ' + k); return { h, k }; };
+        add('Góc giữa mặt (' + S0 + a + b + ') và đáy', (them, ten) => { const g = goc(them, ten); if (g) them('goc ' + S0 + g.k + g.h); });
+        add('Khoảng cách từ chân đường cao đến (' + S0 + a + b + ')', (them, ten) => { const g = goc(them, ten); if (!g) return; const n = ten('I'); them(n + ' = chan(' + g.h + ', ' + S0 + ', ' + g.k + ')', 'doan ' + g.h + n, 'vuong ' + g.h + n + S0, 'diem ' + n); });
+        add('Đường từ ' + S0 + ' đến trung điểm ' + a + b, (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + a + ', ' + b + ')', 'doan ' + S0 + m, 'diem ' + m); });
+        add('Giao tuyến qua ' + S0 + ' song song ' + a + b, (them, ten) => { const t = ten('T'); them(t + ' = tinhtien(' + S0 + ', ' + a + ', ' + b + ')', 'duongthang ' + S0 + t + ' = d' + keo(0.6), 'an ' + t); });
+      }
+      if (khong && coChop && day.includes(a) && day.includes(b)) {
+        // điểm thứ ba của đáy xa đường ab nhất về một đầu, không thẳng hàng với ab
+        const r = day.find((d) => d !== a && d !== b);
+        add('Đường trung trực của ' + a + b + ' (trong đáy)', trungTruc(a, b, r));
+      }
+      if (!khong) {
+        add('Đường trung trực của ' + a + b, (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + a + ', ' + b + ')'); const t = ten('T'); them(t + ' = quay(' + b + ', ' + m + ', 90)', 'duongthang ' + m + t + '' + keo(0.8), 'vuong ' + t + m + b, 'bang ' + a + m + ' ' + m + b, 'an ' + t, 'diem ' + m); });
+        add('Đường tròn đường kính ' + a + b, (them, ten) => { const m = ten('O'); them(m + ' = trungdiem(' + a + ', ' + b + ')', 'duongtron ' + m + ' ' + a, 'diem ' + m); });
+      }
+    }
+    if (N === 3) {
+      add('Tia phân giác góc ' + a + b + c, (them, ten) => { const d = ten('D'); them(d + ' = phangiacgoc(' + a + ', ' + b + ', ' + c + ')', 'tia ' + b + d, 'goc ' + a + b + d + ' ' + d + b + c, 'an ' + d); });
+      add('Phân giác góc ' + b + ' cắt ' + a + c, (them, ten) => { const d = ten('D'); them(d + ' = phangiacgoc(' + a + ', ' + b + ', ' + c + ', ' + a + ', ' + c + ')', 'doan ' + b + d, 'goc ' + a + b + d + ' ' + d + b + c, 'diem ' + d); });
+      add('Đường cao từ ' + a + ' xuống ' + b + c, (them, ten) => { const h = ten('H'); them(h + ' = chan(' + a + ', ' + b + ', ' + c + ')', 'doan ' + a + h, 'vuong ' + a + h + dauXa(a, b, c), 'diem ' + h); });
+      add('Trung tuyến từ ' + a + ' đến ' + b + c, (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + b + ', ' + c + ')', 'doan ' + a + m, 'bang ' + b + m + ' ' + m + c, 'diem ' + m); });
+      add('Đường qua ' + a + ' song song ' + b + c, (them, ten) => { const t = ten('T'); them(t + ' = tinhtien(' + a + ', ' + b + ', ' + c + ')', 'duongthang ' + a + t + '' + keo(0.6), 'an ' + t); });
+      add('Đường trung bình song song ' + b + c, (them, ten) => { const m = ten('M'); them(m + ' = trungdiem(' + a + ', ' + b + ')'); const n = ten('N'); them(n + ' = trungdiem(' + a + ', ' + c + ')', 'doan ' + m + n, 'diem ' + m + ' ' + n); });
+      if (khong) add('Đường trung trực của ' + b + c + ' (trong tam giác)', trungTruc(b, c, a));
+      else add('Đường trung trực của ' + b + c, trungTruc(b, c, a));
+      if (!khong) {
+        add('Đường tròn ngoại tiếp ' + a + b + c, (them, ten) => { const m = ten('O'); them(m + ' = tamngoai(' + a + ', ' + b + ', ' + c + ')', 'duongtron ' + m + ' ' + a, 'diem ' + m); });
+        add('Đường tròn nội tiếp ' + a + b + c, (them, ten) => { const m = ten('I'); them(m + ' = tamnoi(' + a + ', ' + b + ', ' + c + ')'); const h = ten('H'); them(h + ' = chan(' + m + ', ' + b + ', ' + c + ')', 'duongtron ' + m + ' ' + h, 'diem ' + m, 'an ' + h); });
+      }
+    }
+    return out;
+  }
+  // chia đoạn thẳng (2 điểm) hoặc góc (3 điểm, đỉnh ở giữa) theo số phần do người dùng nhập
+  function chiaDoan(o, m, n) {
+    const [a, b] = ptSel(o), M = freshName(o, 'M');
+    if (!(m > 0 && n > 0)) return [];
+    return [M + ' = chia(' + a + ', ' + b + ', ' + m + '/' + (m + n) + ')', 'doan ' + a + b, 'diem ' + M];
+  }
+  function chiaDeu(o, k) {
+    const [a, b, c] = ptSel(o), goc = ptSel(o).length === 3, L = [], ten = [];
+    if (!(k >= 2 && k <= 8)) return L;
+    for (let i = 1; i < k; i++) { const t = freshName({ script: o.script + '\n' + L.join('\n') }, goc ? 'D' : 'M'); ten.push(t); L.push(t + ' = ' + (goc ? 'chiagoc(' + a + ', ' + b + ', ' + c + ', ' + i + '/' + k + ')' : 'chia(' + a + ', ' + b + ', ' + i + '/' + k + ')')); }
+    if (goc) {
+      const tia = [a].concat(ten, c);
+      ten.forEach((t) => L.push('tia ' + b + t));
+      L.push('goc ' + tia.slice(1).map((t, i) => tia[i] + b + t).join(' '), 'an ' + ten.join(' '));
+    } else {
+      const moc = [a].concat(ten, b);
+      L.push('doan ' + a + b, 'bang ' + moc.slice(1).map((t, i) => moc[i] + t).join(' '), 'diem ' + ten.join(' '));
+    }
+    return L;
+  }
   function pointDrag(e, o, el, name) {
     const view = o._res && o._res.view;
     let fr = freePts(o)[name];
@@ -199,6 +322,6 @@
     window.addEventListener('pointerup', up);
     e.preventDefault(); e.stopPropagation();
   }
-    return { ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag };
+    return { ptSel, plSel, togglePlane, rotateDrag, pointHandles, freshName, pointDrag, goiY, chiaDoan, chiaDeu };
   };
 })(window);
