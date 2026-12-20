@@ -15,6 +15,15 @@
   const giaoDiem = (s, I, a, b, c, d) => { s.dung(I, I + ' = giao(' + a + ', ' + b + ', ' + c + ', ' + d + ')'); [[a, b], [c, d]].forEach(([u, v]) => { s.ve('noi ' + u + v + I); s.kiem(I + ' thang ' + u + v); }); };
   const phanGiac = (s, V, a, b, D) => { s.dung(D, D + ' = phangiac(' + V + ', ' + a + ', ' + b + ')'); s.ve('doan ' + V + D); s.ve('goc ' + a + V + D + ' x1'); s.ve('goc ' + D + V + b + ' x1'); s.kiem(D + ' tren ' + a + b); s.pg.push([V, a, b, D]); };
 
+  const catTron = (s, a, b, c, d, E, F) => {
+    if (!s.kinh || s.co(E) || s.co(F) || !s.co('O')) return false;
+    for (const [u, v, X] of [[a, b, E], [c, d, F]]) {
+      const K = [u, v].find((x) => s.kinh.includes(x)), A = [u, v].find((x) => x !== K);
+      if (!K || s.kinh.includes(A) || !s.co(A)) return false;
+      s.dung(X, X + ' = giaotronkhac(' + A + ', ' + K + ', O, ' + K + ', ' + K + ')');
+      s.ve('noi ' + A + K + X); s.kiem(X + ' thang ' + A + K); s.kiem('O' + X + ' = O' + K);
+    }
+  };
   // [mẫu, việc dựng]; việc dựng trả false khi không áp dụng được (thiếu điểm) → ý đó là "chưa hiểu"
   const LUAT = [
     // tam giác (nhọn, cân, đều, vuông, vuông cân; AB < AC, AB > AC, AB = AC): đỉnh đặc biệt ở trên, hai đỉnh kia là đáy
@@ -34,7 +43,7 @@
       }
       const can = (kieu && /cân/.test(kieu)) || dau === '=', vuong = kieu && /vuông/.test(kieu);
       const dinh = deu ? '(3, 5.196)' : vuong ? (can ? '(3, 3)' : lech ? '(3.84, 2.88)' : '(2.16, 2.88)') : can ? '(3, 4.4)' : lech ? '(3.8, 4)' : '(2.2, 4)';
-      s.tamGiac = ten; s.dung(p, p + ' = (0, 0)'); s.dung(q, q + ' = (6, 0)'); s.dung(v, v + ' = ' + dinh);
+      s.tamGiac = ten; s.goc3 = { p, q, v, vuong: !!vuong }; s.dung(p, p + ' = (0, 0)'); s.dung(q, q + ' = (6, 0)'); s.dung(v, v + ' = ' + dinh);
       s.ve('dagiac ' + ten.join(''));
       if (vuong) { s.ve('vuong ' + p + v + q); s.kiem(v + p + ' vuonggoc ' + v + q); }
       if (can || deu) { s.ve('bang ' + v + p + ' ' + v + q); s.kiem(v + p + ' = ' + v + q); }
@@ -44,7 +53,7 @@
     [re('(?:gọi )?X , X (?:lần lượt )?là (?:các )?hình chiếu (?:vuông góc )?của X (?:trên|lên|xuống) XY , XY'), (s, [M, N, H, a, b, c, d]) => {
       [[M, a, b], [N, c, d]].forEach(([X, U, V]) => { s.dung(X, X + ' = chan(' + H + ', ' + U + ', ' + V + ')'); s.ve('doan ' + H + X); s.ve('vuong ' + H + X + U); s.kiem(X + ' tren ' + U + V); s.kiem(H + X + ' vuonggoc ' + U + V); });
     }],
-    [re('(?:cho )?(nửa )?đường tròn (?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ])) (?:có )?đường kính XY(?: = 2 R)?'), (s, [nua, A, B]) => {
+    [re('(?:cho |vẽ |kẻ |dựng )?(nửa )?đường tròn (?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ])) (?:có )?đường kính XY(?: = 2 R)?'), (s, [nua, A, B]) => {
       if (s.tron) return false;
       // đường kính là cạnh đã có (cạnh BC của tam giác): tâm là trung điểm cạnh đó
       if (s.co(A) || s.co(B)) {
@@ -148,14 +157,27 @@
       s.ve('doan ' + C + D); s.ve('doan O' + M); s.ve('vuong O' + M + C); s.ve('vuong ' + C + 'O' + D); s.kiem(M + ' tren ' + C + D); s.kiem('O' + M + ' vuonggoc ' + C + D);
     }],
     // đường tròn đường kính BC cắt hai cạnh AB, AC tại E, F (mỗi giao khác đầu mút đường kính)
-    [re('(?:lần lượt )?cắt (?:các |hai )?(?:cạnh |đường thẳng )?XY , XY (?:lần lượt )?(?:tại|ở) (?:các điểm )?X (?:và|,) X'), (s, [a, b, c, d, E, F]) => {
-      if (!s.kinh || s.co(E) || s.co(F)) return false;
-      for (const [u, v, X] of [[a, b, E], [c, d, F]]) {
-        const K = [u, v].find((x) => s.kinh.includes(x)), A = [u, v].find((x) => x !== K);
-        if (!K || s.kinh.includes(A) || !s.co(A) || !s.co('O')) return false;
-        s.dung(X, X + ' = giaotronkhac(' + A + ', ' + K + ', O, ' + K + ', ' + K + ')');
-        s.ve('noi ' + A + K + X); s.kiem(X + ' thang ' + A + K); s.kiem('O' + X + ' = O' + K);
-      }
+    [re('(?:lần lượt )?cắt (?:các |hai )?(?:cạnh |đường thẳng )?XY (?:,|và) (?:cạnh )?XY (?:lần lượt )?(?:tại|ở) (?:các điểm |hai điểm )?X (?:và|,) X'), (s, [a, b, c, d, E, F]) => catTron(s, a, b, c, d, E, F)],
+    [re('(?:lần lượt )?cắt (?:cạnh |đường thẳng )?XY (?:tại|ở) X (?:và|,) (?:cắt )?(?:cạnh |đường thẳng )?XY (?:tại|ở) X'), (s, [a, b, E, c, d, F]) => catTron(s, a, b, c, d, E, F)],
+    // số đo các cạnh của tam giác (lúc chưa dựng gì thêm): đặt lại đỉnh cho đúng tỉ lệ
+    [re('(?:, )?(?:biết |có |với )?(?:độ dài )?(?:cạnh (?:huyền )?)?XY = (\\d+(?:[.,]\\d+)?) (?: ?(?:cm|dm|m))? (?:, |và )(?:cạnh (?:huyền )?)?XY = (\\d+(?:[.,]\\d+)?) (?: ?(?:cm|dm|m))?(?![\\d²√])(?: (?:, |và )XY = (\\d+(?:[.,]\\d+)?) (?: ?(?:cm|dm|m))?(?![\\d²√]))?'), (s, [a, b, x, c, d, y, e, f, z]) => {
+      const g = s.goc3;
+      if (!g || s.pts.size !== 3) return false;
+      const { p, q, v } = g, ma = (u, w) => [u, w].sort().join(''), dai = {};
+      [[a, b, x], [c, d, y], [e, f, z]].forEach(([u, w, so]) => { if (u) dai[ma(u, w)] = +so.replace(',', '.'); });
+      if (Object.keys(dai).some((k) => k !== ma(p, q) && k !== ma(v, p) && k !== ma(v, q))) return false;
+      let m = dai[ma(v, p)], n = dai[ma(v, q)], c0 = dai[ma(p, q)];
+      if (g.vuong) { if (!c0 && m && n) c0 = Math.hypot(m, n); else if (!m && c0 > n) m = Math.sqrt(c0 * c0 - n * n); else if (!n && c0 > m) n = Math.sqrt(c0 * c0 - m * m); }
+      if (!(m > 0 && n > 0 && c0 > 0) || m + n <= c0 || m + c0 <= n || n + c0 <= m || (g.vuong && Math.abs(m * m + n * n - c0 * c0) > 0.02 * c0 * c0)) return false;
+      const k = 6 / c0, X = (m * m - n * n + c0 * c0) / (2 * c0) * k, Y = Math.sqrt(Math.max(0, m * m * k * k - X * X)), r4 = (t) => Math.round(t * 10000) / 10000;
+      s.L[s.L.findIndex((l) => l.startsWith(v + ' = '))] = v + ' = (' + r4(X) + ', ' + r4(Y) + ')';
+      s.kiem(v + p + ' = ' + r4(m * k)); s.kiem(v + q + ' = ' + r4(n * k));
+    }],
+    // phân giác từ một đỉnh tam giác: "phân giác AD", "đường phân giác BD"
+    [re('(?:, )?(?:kẻ |vẽ )?(?:đường |tia )?phân giác XY(?! (?:của )?(?:góc|[A-Z]{3}))(?![A-Z])'), (s, [V, D]) => {
+      const c = (s.tamGiac || []).filter((x) => x !== V);
+      if (c.length !== 2 || !s.co(V) || s.co(D)) return false;
+      phanGiac(s, V, c[0], c[1], D);
     }],
     // đường tròn (O; R) và một điểm trên đó; tiếp tuyến Ax tại điểm ấy
     [re('cho (?:đường tròn )(?:tâm )?(?:\\( O(?: ; R)? \\)|O(?![a-zà-ỹ]))(?: và|,) (?:một )?(?:điểm )?X (?:cố định )?(?:thuộc|nằm trên|ở trên) (?:đường tròn)?(?: \\( O \\))?'), (s, [A]) => {
@@ -417,6 +439,11 @@
   function gon(de) {
     return String(de || '').replace(/\s+/g, ' ').replace(/\*\*/g, '').replace(/^\s*(?:#C\s*)?(?:(?:Câu|Bài|Ví dụ)\s*\d+\s*[.:]?\s*)?/i, '')
       .replace(/^[\s\-–]*(?:(?:MĐ|mĐ)\s*\d|NB|TH|VDC|VD)(?![A-Za-zÀ-ỹ])[\s\-–:.]*/, '')
+      // chữ chép từ PDF: ghi chú đề thi, số thứ tự, "( ) O" thay cho "(O)", "12cm = AB" thay cho "AB = 12cm"
+      .replace(/\(\s*(?:[Đđ]ề\s+)?(?:thi|Thi)\s[^()]*\)|\([^()]*\b20\d\d\s*[-–]\s*20\d\d[^()]*\)/g, ' ')
+      .replace(/^\s*\d{1,2}\s*[:.)]\s*(?=[A-Za-zÀ-ỹ])/, '')
+      .replace(/\(\s*\)\s*;\s*O\s+R(?![a-zà-ỹ])/g, '(O; R)').replace(/\(\s*\)\s*O(?![a-zà-ỹ])/g, '(O)')
+      .replace(/(^|[,;]\s*|(?:biết|có|và)\s+)(\d+(?:[.,]\d+)?\s*(?:cm|dm|m))\s*=\s*([A-Z]{2})(?![A-Za-z])/g, '$1$3 = $2').replace(/\s+/g, ' ').trim()
       .replace(/tam giác\s+tam giác/g, 'tam giác')
       .replace(/(^|[.;]\s*)([Cc]ho)\s+([A-Z]{3})(?=\s+(?:vuông|cân|đều|nhọn|có\s+ba\s+góc|nội tiếp))/g, '$1$2 tam giác $3') // ký hiệu ∆ bị rơi khi chép từ PDF
       .replace(/(tam giác\s+[A-Z]{3})\s+(?:có\s+)?(?:ba|cả ba)\s+góc\s+(?:đều\s+)?(?:là\s+góc\s+)?nhọn/g, '$1 nhọn')
