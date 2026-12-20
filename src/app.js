@@ -1766,6 +1766,7 @@
     }
     const lb = $('#gHinhLbl'); if (lb) { lb.textContent = M.kyhieu ? 'Ký hiệu ' + M.ten : 'Hình học'; lb.closest('.grp').dataset.ten = lb.textContent; }
     locSoanBai(m);
+    locHinh(m);
     fitRibbon(); // danh sách mới làm đổi bề rộng các nhóm: thu gọn lại thanh công cụ
     const ld = document.querySelector('.g-dai > span'); if (ld) { ld.textContent = m === 'li' ? 'Đồ thị' : 'Đại số & Giải tích'; ld.dataset.ngan = m === 'li' ? 'Đồ thị' : 'Đại số'; }
     const b = $('#modeBadge'); if (b && b.value !== m) b.value = m;
@@ -1781,6 +1782,28 @@
     s.replaceChildren(...sbNhom.filter((og) => !og.dataset.mon || og.dataset.mon === m));
     s.value = cu;
     if (!s.value && s.options.length) s.selectedIndex = 0;
+  }
+  // Tiểu học: hai ô Hình không gian, Hình phẳng chỉ liệt kê các hình học ở lớp 1 – 5
+  const HINH_TH = {
+    solidKind: ['sp:k_hop', 'sp:k_lapphuong', 'sp:k_tru', 'sp:k_cau'],
+    planeKind: ['doan', 'goc', 'tamgiac', 'vuong', 'can', 'deu', 'chunhat', 'vuongh', 'binhhanh', 'thoi', 'hinhthang', 'duongtron'],
+  };
+  const hinhNhom = {};
+  function locHinh(m) {
+    for (const id in HINH_TH) {
+      const s = $('#' + id);
+      if (!s || !s.options.length && !hinhNhom[id]) continue;
+      if (!hinhNhom[id]) {
+        const th = document.createElement('optgroup'); th.label = 'Hình ở Tiểu học';
+        const all = [...s.querySelectorAll('option')];
+        HINH_TH[id].forEach((v) => { const op = all.find((x) => x.value === v); if (op) th.appendChild(op.cloneNode(true)); });
+        hinhNhom[id] = { du: [...s.children], th };
+      }
+      const cu = s.value;
+      s.replaceChildren(...(m === 'tieuhoc' ? [hinhNhom[id].th] : hinhNhom[id].du));
+      s.value = cu;
+      if (!s.value) s.selectedIndex = 0;
+    }
   }
   // ô Mẫu của Tin học: các mẫu thuộc chủ đề đang chọn ở ô Chủ đề
   function dienMauTin() {
@@ -2066,6 +2089,7 @@
   Plane.KINDS.forEach((g) => { const og = document.createElement('optgroup'); og.label = g[0]; for (const k in g[1]) { const op = document.createElement('option'); op.value = k; op.textContent = g[1][k][0]; og.appendChild(op); } pk.appendChild(og); });
   const sk = $('#solidKind');
   Space.KINDS.forEach((g) => { const og = document.createElement('optgroup'); og.label = g[0]; for (const k in g[1]) { const op = document.createElement('option'); op.value = 'sp:' + k; op.textContent = g[1][k][0]; og.appendChild(op); } sk.appendChild(og); });
+  locHinh(monHien);
   const sbk = $('#sbKind');
   if (sbk && window.SoanBai) {
     // bảng GT – KL và đặt tính đa thức nằm chung danh sách này (thêm nút thì thanh công cụ xuống hàng)

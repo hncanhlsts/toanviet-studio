@@ -436,7 +436,15 @@
     ok('Lí: không có hình, bảng toán trong Thẻ đề mục', !ds().some((v) => /^[hx]:/.test(v)) && ds().includes('khainiem'));
     await chon('tieuhoc');
     ok('Tiểu học: không có soạn đề THPT, máy tính, ký hiệu, hình THCS – THPT', !hien('[data-cmd="exam"]') && !hien('[data-cmd="maytinh"]') && !hien('#symKind') && !ds().some((v) => /^[hx]:/.test(v)));
+    const gt = (id) => [...document.querySelectorAll('#' + id + ' option')].map((o) => o.value);
+    ok('Tiểu học: hai ô hình chỉ có hình lớp 1–5', gt('solidKind').join() === 'sp:k_hop,sp:k_lapphuong,sp:k_tru,sp:k_cau' && gt('planeKind').length === 12 && !gt('planeKind').includes('noitiep'), gt('solidKind').join() + ' | ' + gt('planeKind').join());
+    for (const [id, cmd] of [['solidKind', 'ins-solid'], ['planeKind', 'ins-plane']]) for (const v of gt(id)) {
+      __clear(); await w(50); document.getElementById(id).value = v; __run(cmd); await w(220);
+      const el = document.querySelector('.obj.sel');
+      ok('Tiểu học chèn ' + v, !!el && !el.querySelector('.empty') && el.querySelector('svg').innerHTML.length > 60);
+    }
     await chon('toan');
+    ok('Toán: hai ô hình đủ lại', document.querySelectorAll('#solidKind option').length > 30 && document.querySelectorAll('#planeKind option').length > 40);
     ok('trở lại Toán: đủ công cụ', hien('.g-dai') && hien('[data-cmd="maytinh"]') && ds().includes('h:gauss'));
   });
 
