@@ -102,6 +102,7 @@ namespace ToanViet
                   "<contextMenu idMso=\"ContextMenuPicture\">" + string.Format(edit, "tvCtxPic") + "</contextMenu>";
             string conv = ppt ? "" :
                 "<group id=\"tvConv\" label=\"Thống nhất định dạng công thức\">" +
+                "<button id=\"tvCan\" label=\"Căn công thức\" imageMso=\"EquationOptions\" onAction=\"OnCan\" screentip=\"Căn công thức ToanViet theo dòng chữ\" supertip=\"Công thức nhảy lên khỏi dòng (thường sau khi qua Google Docs): căn lại toàn bộ trong tài liệu đang mở.\"/>" +
                 "<button id=\"tvMt2Tv\" label=\"MathType → ToanViet\" imageMso=\"EquationInsertGallery\" onAction=\"OnMt2Tv\" screentip=\"Chuyển toàn bộ công thức MathType sang ToanViet\" supertip=\"Tìm mọi công thức MathType trong tài liệu và thay bằng công thức ToanViet tương ứng. Hoàn tác bằng Ctrl+Z.\"/>" +
                 "<button id=\"tvTv2Mt\" label=\"ToanViet → MathType\" imageMso=\"EquationOptions\" onAction=\"OnTv2Mt\" screentip=\"Chuyển toàn bộ công thức ToanViet sang MathType\" supertip=\"Thay mọi công thức ToanViet trong tài liệu bằng đối tượng MathType. Hoàn tác bằng Ctrl+Z.\"/>" +
                 "<button id=\"tvEq2Tv\" label=\"Equation → ToanViet\" imageMso=\"EquationInsertGallery\" onAction=\"OnEq2Tv\" screentip=\"Chuyển toàn bộ công thức Equation của Word sang ToanViet\" supertip=\"Tìm mọi công thức Equation trong tài liệu và thay bằng công thức ToanViet tương ứng. Hoàn tác bằng Ctrl+Z.\"/>" +
@@ -146,6 +147,7 @@ namespace ToanViet
         }
 
         public void OnNew(object control) { Launch("new"); }
+        public void OnCan(object control) { Launch("convert", " --op=canword"); }
         public void OnMt2Tv(object control) { Launch("convert", " --op=mt2tv"); }
         public void OnTv2Mt(object control) { Launch("convert", " --op=tv2mt"); }
         public void OnEq2Tv(object control) { Launch("convert", " --op=eq2tv"); }

@@ -9,7 +9,7 @@ contextBridge.exposeInMainWorld('api', {
   renderPng: (target, withData, release) => ipcRenderer.invoke('renderPng', target, !!withData, !!release),
   renderBatch: (ids) => ipcRenderer.invoke('renderBatch', ids),
   makeDocx: (o) => ipcRenderer.invoke('makeDocx', o),
-  canPick: () => ipcRenderer.invoke('canPick'),
+  canPick: (liveOnly) => ipcRenderer.invoke('canPick', liveOnly),
   canApply: (files) => ipcRenderer.invoke('canApply', files),
   testClick: (x, y) => ipcRenderer.invoke('test-click', { x, y }),
   testShot: (file) => ipcRenderer.invoke('test-shot', file),

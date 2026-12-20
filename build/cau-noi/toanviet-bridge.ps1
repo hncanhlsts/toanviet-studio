@@ -211,6 +211,38 @@ try {
       }
     } finally { $a.ScreenUpdating = $true; try { $a.Options.SmartCutPaste = $scp } catch {}; try { if ($ur) { $ur.EndCustomRecord() } } catch {} }
     "OK:$n"
+  } elseif ($act -eq 'canscan') {
+    # căn lại công thức ngay trên tài liệu đang mở: xuất nội dung (để đo ảnh) và chỉ số các hình ToanViet
+    $a = WordApp
+    if (-not $a -or $a.Documents.Count -eq 0) { 'ERR:NOAPP'; return }
+    $doc = $a.ActiveDocument; $sb = New-Object Text.StringBuilder; $n = 0
+    for ($i = 1; $i -le $doc.InlineShapes.Count; $i++) {
+      try { $al = "$($doc.InlineShapes.Item($i).AlternativeText)"; if ($al.StartsWith('TVS1:')) { [void]$sb.AppendLine("$i|" + $al.Substring(5)); $n++ } } catch {}
+    }
+    $u8 = New-Object Text.UTF8Encoding $false
+    if ($n) { [IO.File]::WriteAllText($env:TVS_OUT, $doc.Content.WordOpenXML, $u8) }
+    [IO.File]::WriteAllText($env:TVS_JOB, $sb.ToString(), $u8)
+    "OK:$n|$($doc.Name)"
+  } elseif ($act -eq 'canapply') {
+    # mỗi dòng: chỉ số | độ hạ (point) | dữ liệu — dữ liệu không còn khớp (tài liệu đã bị sửa) thì bỏ qua
+    $a = WordApp
+    if (-not $a -or $a.Documents.Count -eq 0) { 'ERR:NOAPP'; return }
+    $doc = $a.ActiveDocument; $n = 0
+    $ur = $null; try { $ur = $a.UndoRecord; $ur.StartCustomRecord('ToanViet') } catch {}
+    $a.ScreenUpdating = $false
+    try {
+      foreach ($line in [IO.File]::ReadAllLines($env:TVS_JOB, [Text.Encoding]::UTF8)) {
+        if (-not $line) { continue }
+        $f = $line.Split('|')
+        try {
+          $s = $doc.InlineShapes.Item([int]$f[0])
+          if ("$($s.AlternativeText)" -ceq ('TVS1:' + $f[2])) {
+            $ft = $s.Range.Font; $ft.Subscript = 0; $ft.Superscript = 0; $ft.Position = -[int]$f[1]; $n++
+          }
+        } catch {}
+      }
+    } finally { $a.ScreenUpdating = $true; try { if ($ur) { $ur.EndCustomRecord() } } catch {} }
+    "OK:$n"
   } elseif ($act -eq 'buildexam') {
     # dựng đề kiểm tra thành một tài liệu Word mới: chữ thường + công thức Equation, hình chèn sau theo chỗ đánh dấu
     $a = $null; try { $a = WordApp } catch {}

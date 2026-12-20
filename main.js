@@ -12,7 +12,7 @@ if (process.env.TVS_USERDATA) app.setPath('userData', process.env.TVS_USERDATA);
 const shotArg = process.argv.find((a) => a.startsWith('--shot='));
 // Chế độ gọi từ add-in Word/PowerPoint: --office=word|ppt --mode=new|edit|full
 const argVal = (name) => { const a = process.argv.find((t) => t.startsWith(name + '=')); return a ? a.slice(name.length + 1) : ''; };
-const office = /^(word|ppt)$/.test(argVal('--office')) ? { app: argVal('--office'), mode: /^(new|edit|full|convert)$/.test(argVal('--mode')) ? argVal('--mode') : 'new', op: /^(mt2tv|tv2mt|eq2tv|tv2eq|tex2tv|tv2tex)$/.test(argVal('--op')) ? argVal('--op') : '' } : null;
+const office = /^(word|ppt)$/.test(argVal('--office')) ? { app: argVal('--office'), mode: /^(new|edit|full|convert)$/.test(argVal('--mode')) ? argVal('--mode') : 'new', op: /^(mt2tv|tv2mt|eq2tv|tv2eq|tex2tv|tv2tex|canword)$/.test(argVal('--op')) ? argVal('--op') : '' } : null;
 
 // Nhật ký khởi động (thư mục dữ liệu: %APPDATA%\ToanViet Studio\khoi-dong.log): ghi lúc mở, lúc cửa sổ sẵn sàng và mọi lỗi
 // làm phần mềm thoát — để biết vì sao "bấm trong Word mà không thấy ToanViet mở" trên máy người dùng.
@@ -599,9 +599,25 @@ ipcMain.handle('makeDocx', async (e, o) => {
 // Căn lại công thức trong tệp Word (bị mất độ hạ dòng sau khi qua Google Docs): chọn tệp → cửa sổ soạn dựng lại
 // từng công thức → đo nét so với ảnh đang có trong tệp → ghi độ hạ vào bản sao "…-da-can.docx"
 let canJob = null;
-ipcMain.handle('canPick', async () => {
+// tài liệu đang mở trong Word có công thức ToanViet → căn ngay tại đó; không thì trả null (để chọn tệp)
+async function canLive(liveOnly) {
+  const tmp = path.join(app.getPath('temp'), 'toanviet-can-' + Date.now()), xmlFile = tmp + '.xml', idxFile = tmp + '.txt';
+  try {
+    const out = await runOffice({ TVS_ACT: 'canscan', TVS_OUT: xmlFile, TVS_JOB: idxFile });
+    const m = out.match(/^OK:(\d+)\|(.*)$/);
+    if (!m) return liveOnly ? { error: out === 'ERR:NOAPP' ? 'Chưa mở tài liệu Word nào.' : 'Lỗi Word: ' + out.slice(4) } : null;
+    if (!+m[1]) return liveOnly ? { error: m[2] + ': không có công thức ToanViet nào để căn' } : null;
+    const shapes = fs.readFileSync(idxFile, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { const p = l.split('|'); return { i: +p[0], data: p[1] }; });
+    const job = require('./docx-canlai').scanFlat(fs.readFileSync(xmlFile, 'utf8'), shapes);
+    canJob = Object.assign(job, { live: m[2], data: new Map(shapes.map((s) => [s.i, s.data])) });
+    return { name: m[2], count: job.jobs.length, list: job.list };
+  } catch (err) { return { error: 'Không đọc được tài liệu đang mở: ' + err.message }; } finally { for (const f of [xmlFile, idxFile]) fs.unlink(f, () => {}); }
+}
+ipcMain.handle('canPick', async (e, liveOnly) => {
   let file = process.env.TVS_CAN_IN || '';
   if (!file) {
+    const live = await canLive(liveOnly);
+    if (live) return live;
     const r = await dialog.showOpenDialog(win, { title: 'Chọn tệp Word cần căn lại công thức', properties: ['openFile'], filters: [{ name: 'Tài liệu Word', extensions: ['docx'] }] });
     if (r.canceled || !r.filePaths[0]) return { canceled: true };
     file = r.filePaths[0];
@@ -631,6 +647,14 @@ ipcMain.handle('canApply', async (e, files) => {
     depths.set(j.i, Math.max(0, (x.H - x.b - 1) * pt + k * below));
   }
   if (!depths.size) return { error: 'Không căn được công thức nào' };
+  if (s.live !== undefined) {
+    const jobFile = path.join(app.getPath('temp'), 'toanviet-can-' + Date.now() + '.txt');
+    fs.writeFileSync(jobFile, [...depths].map(([i, d]) => i + '|' + Math.round(d) + '|' + s.data.get(i)).join('\r\n'), 'utf8');
+    const out = await runOffice({ TVS_ACT: 'canapply', TVS_JOB: jobFile });
+    fs.unlink(jobFile, () => {});
+    const m = out.match(/^OK:(\d+)$/);
+    return m ? { ok: true, live: s.live, count: +m[1], total: s.jobs.length } : { error: 'Lỗi Word: ' + out.slice(4) };
+  }
   const base = s.path.replace(/\.docx$/i, '').replace(/-da-can( \(\d+\))?$/, '') + '-da-can';
   let out = process.env.TVS_CAN_OUT || base + '.docx';
   for (let n = 2; !process.env.TVS_CAN_OUT && fs.existsSync(out); n++) out = base + ' (' + n + ').docx';

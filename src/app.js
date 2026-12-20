@@ -2148,11 +2148,11 @@
   const objToB64 = (o) => { const bytes = new TextEncoder().encode(JSON.stringify(o, (k, v) => (k[0] === '_' || k === 'id' ? undefined : v))); let bin = ''; bytes.forEach((b) => { bin += String.fromCharCode(b); }); return btoa(bin); };
   // Căn lại công thức trong một tệp Word: tạm thay trang bằng các công thức cần dựng, chụp, rồi trả trang như cũ
   let dangCan = false;
-  async function canLaiWord() {
+  async function canLaiWord(liveOnly) {
     if (!api || !api.canPick || dangCan) return null;
     dangCan = true;
     try {
-      const job = await api.canPick();
+      const job = await api.canPick(!!liveOnly);
       if (job.canceled) return null;
       if (job.error) { msg(job.error, true); return job; }
       if (!job.count) { msg(job.name + ': không có công thức ToanViet nào để căn', true); return job; }
@@ -2180,7 +2180,7 @@
         await shoot();
       } finally { S.objs = saved; S.sel = savedSel; renderAll(); veil.remove(); }
       const r = await api.canApply(files);
-      if (r.ok) msg('Đã căn ' + r.count + ' / ' + r.total + ' công thức, lưu thành ' + r.file);
+      if (r.ok) msg(r.text = 'Đã căn ' + r.count + ' / ' + r.total + ' công thức' + (r.live !== undefined ? ' trong tài liệu đang mở «' + r.live + '» (Ctrl+Z trong Word để hoàn tác)' : ', lưu thành ' + r.file));
       else msg(r.error, true);
       return r;
     } finally { dangCan = false; }
@@ -2188,6 +2188,11 @@
   window.__canWord = () => canLaiWord(); // kiểm thử
 
   async function runConvert() {
+    if (OFFICE.op === 'canword') { // nút "Căn công thức" trên thẻ ToanViet trong Word
+      const r = await canLaiWord(true);
+      if (r) await api.info(r.text || r.error);
+      return api.quit();
+    }
     const cv = CONVERT[OFFICE.op];
     const veil = document.createElement('div');
     veil.id = 'convveil';

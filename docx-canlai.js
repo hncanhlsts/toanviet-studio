@@ -29,29 +29,62 @@ function objOf(drawing) {
   try { return JSON.parse(Buffer.from(m[1], 'base64').toString('utf8')); } catch (e) { return null; }
 }
 
-/** → { files, xml, jobs: [{ i, key, png, w, h }] (w, h: point), list: [{ key, o }] công thức khác nhau } */
-function scan(buf) {
-  const files = unzip(buf), part = (n) => files.find((f) => f.name === n);
-  const doc = part('word/document.xml');
-  if (!doc) throw new Error('Không phải tệp Word (.docx)');
-  const xml = doc.data.toString('utf8'), rels = {};
-  for (const r of String((part('word/_rels/document.xml.rels') || { data: '' }).data).match(/<Relationship\b[^>]*>/g) || []) {
+function relsOf(files) {
+  const rels = {};
+  for (const r of String((files.find((f) => f.name === 'word/_rels/document.xml.rels') || { data: '' }).data).match(/<Relationship\b[^>]*>/g) || []) {
     const id = r.match(/\bId="([^"]+)"/), to = r.match(/\bTarget="([^"]+)"/);
     if (id && to) rels[id[1]] = to[1].startsWith('/') ? to[1].slice(1) : 'word/' + to[1];
   }
-  const jobs = [], list = new Map();
+  return rels;
+}
+
+// một ảnh công thức ToanViet → { o, key, png, w, h } (w, h: point); không phải công thức hoặc ảnh bị cắt xén: null
+function picture(drawing, files, rels) {
+  const o = objOf(drawing), ext = drawing.match(/<wp:extent cx="(\d+)" cy="(\d+)"/), em = drawing.match(/r:embed="([^"]+)"/);
+  if (!o || o.type !== 'formula' || !ext || !em || /<a:srcRect [^>]*="-?[1-9]/.test(drawing)) return null;
+  const img = files.find((f) => f.name === rels[em[1]]);
+  return img ? { o, key: JSON.stringify([o.latex, o.size, !!o.bold]), png: img.data, w: ext[1] / 12700, h: ext[2] / 12700 } : null;
+}
+
+function result(found) {
+  const list = new Map();
+  const jobs = found.map(({ i, p }) => { if (!list.has(p.key)) list.set(p.key, p.o); return { i, key: p.key, png: p.png, w: p.w, h: p.h }; });
+  return { jobs, list: [...list].map(([key, o]) => ({ key, o })) };
+}
+
+/** Tệp .docx → { files, xml, jobs: [{ i, key, png, w, h }], list: [{ key, o }] công thức khác nhau } */
+function scan(buf) {
+  const files = unzip(buf), doc = files.find((f) => f.name === 'word/document.xml');
+  if (!doc) throw new Error('Không phải tệp Word (.docx)');
+  const xml = doc.data.toString('utf8'), rels = relsOf(files), found = [];
   let i = -1;
-  for (const m of xml.matchAll(RUN)) {
-    i++;
-    const o = objOf(m[3]), ext = m[3].match(/<wp:extent cx="(\d+)" cy="(\d+)"/), em = m[3].match(/r:embed="([^"]+)"/);
-    if (!o || o.type !== 'formula' || !ext || !em || /<a:srcRect [^>]*="-?[1-9]/.test(m[3])) continue;
-    const img = part(rels[em[1]]);
-    if (!img) continue;
-    const key = JSON.stringify([o.latex, o.size, !!o.bold]);
-    if (!list.has(key)) list.set(key, o);
-    jobs.push({ i, key, png: img.data, w: ext[1] / 12700, h: ext[2] / 12700 });
+  for (const m of xml.matchAll(RUN)) { i++; const p = picture(m[3], files, rels); if (p) found.push({ i, p }); }
+  return Object.assign({ files, xml }, result(found));
+}
+
+/**
+ * Tài liệu đang mở trong Word: flat = Content.WordOpenXML, shapes = [{ i, data }] (chỉ số InlineShapes và dữ liệu TVS1).
+ * Ảnh trong XML và trong InlineShapes cùng thứ tự; ảnh nằm trong hộp chữ chỉ có ở XML nên được bỏ qua.
+ */
+function scanFlat(flat, shapes) {
+  const files = [];
+  for (const m of String(flat).matchAll(/<pkg:part pkg:name="\/([^"]+)"[^>]*>\s*<pkg:(xmlData|binaryData)[^>]*>([\s\S]*?)<\/pkg:\2>/g)) {
+    files.push({ name: m[1], data: m[2] === 'binaryData' ? Buffer.from(m[3], 'base64') : Buffer.from(m[3], 'utf8') });
   }
-  return { files, xml, jobs, list: [...list].map(([key, o]) => ({ key, o })) };
+  const doc = files.find((f) => f.name === 'word/document.xml');
+  if (!doc) throw new Error('Không đọc được nội dung tài liệu');
+  const rels = relsOf(files), found = [];
+  const inl = (doc.data.toString('utf8').match(/<wp:inline\b(?:(?!<\/wp:inline>).)*<\/wp:inline>/gs) || []).filter((d) => d.includes('descr="TVS1:'));
+  let k = 0;
+  for (const s of shapes) {
+    let j = k;
+    while (j < inl.length && !inl[j].includes('descr="TVS1:' + s.data + '"')) j++;
+    if (j >= inl.length) continue;
+    k = j + 1;
+    const p = picture(inl[j], files, rels);
+    if (p) found.push({ i: s.i, p });
+  }
+  return result(found);
 }
 
 // thứ tự phần tử trong w:rPr: w:position đứng trước các phần tử này
@@ -76,4 +109,4 @@ function apply(s, depths) {
   return zip(s.files.map((f) => (f.name === 'word/document.xml' ? { name: f.name, data: xml } : f)));
 }
 
-module.exports = { scan, apply, unzip };
+module.exports = { scan, scanFlat, apply, unzip };
