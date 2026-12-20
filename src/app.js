@@ -356,7 +356,7 @@
     switch (type) {
       case 'formula': return { latex: '', size: 16, color: '#000000' }; // 16px = cỡ 12 của Word
       case 'text': return { text: 'Nhập văn bản. Gõ công thức giữa hai dấu đô la: $x^2+1$', size: 17, w: 420, color: '#000000', align: 'left' };
-      case 'graph': return { w: 360, h: 330, funcs: 'x^3 - 3x', xmin: '-4', xmax: '4', ymin: '-4', ymax: '4', xstep: '1', ystep: '1', grid: true, ticks: true, legend: true, proj: true, points: '', guides: '', shadeA: '', shadeB: '', stroke: 1.8 };
+      case 'graph': return { w: 360, h: 330, funcs: 'x^3 - 3x', xmin: '-4', xmax: '4', ymin: '-4', ymax: '4', xstep: '1', ystep: '1', grid: true, ticks: true, legend: true, proj: true, points: '', guides: '', ten: '', kieuTC: 'dut', tenTC: true, mhx: '', shadeA: '', shadeB: '', stroke: 1.8 };
       case 'bbt': return { w: 520, h: 170, expr: 'x^3 - 3x', a: '', b: '', xrow: '', drow: '', frow: '', lx: 'x', ld: "y'", lf: 'y' };
       case 'sign': return { type: 'bbt', signOnly: true, w: 480, h: 76, expr: '(x-1)(x+2)/(x-3)', a: '', b: '', xrow: '', drow: '', frow: '', lx: 'x', ld: 'f(x)', lf: '' };
       case 'region': return { w: 360, h: 360, ineqs: 'x + y <= 4\nx - 2y <= 2\nx >= 0\ny >= 0', style: 'hatch', vertices: true, lineNames: true, xmin: '-2', xmax: '6', ymin: '-2', ymax: '6', xstep: '1', ystep: '1', grid: false, ticks: true };
@@ -1389,7 +1389,10 @@
       h4('Điểm, tiệm cận, hình phẳng');
       add(field('points', 'Điểm đánh dấu, vd: A(1; -2)', 'area', { rows: 2 }));
       add(field('proj', 'Vẽ đường gióng xuống hai trục', 'chk'));
-      add(field('guides', 'Đường nét đứt, vd: x = 1, y = 2'));
+      add(field('ten', 'Tên đồ thị, vd: (C)'));
+      add(field('guides', 'Tiệm cận, vd: x = 1, y = 2, y = x + 1'));
+      row(field('kieuTC', 'Nét tiệm cận', 'sel', { dut: 'Nét đứt', lien: 'Nét liền' }), field('tenTC', 'Ghi tên tiệm cận', 'chk'));
+      add(field('mhx', 'Điểm M trên đồ thị, hạ MH xuống tiệm cận đầu: x ='));
       row(field('shadeA', 'Tô hình phẳng từ x ='), field('shadeB', 'đến x ='));
       help('Hình phẳng giới hạn bởi hàm thứ nhất và hàm thứ hai (hoặc trục Ox nếu chỉ có một hàm).');
       add(field('stroke', 'Độ dày nét', 'num', 0.1));
