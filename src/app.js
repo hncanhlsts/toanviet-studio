@@ -372,7 +372,7 @@
       case 'khtn': return Object.assign({ kind }, JSON.parse(JSON.stringify(KhoaHoc.KINDS[kind][1])));
       case 'tinhoc': return Object.assign({ kind }, JSON.parse(JSON.stringify(TinHoc.KINDS[kind][1])));
       case 'maytinh': return Object.assign({ kind }, JSON.parse(JSON.stringify(MayTinh.KINDS[kind][1])));
-      case 'soanbai': return Object.assign({ kind }, JSON.parse(JSON.stringify(SoanBai.KINDS[kind][1])));
+      case 'soanbai': return Object.assign({ kind }, mauThe(kind));
       case 'shape':
         // ô chữ (sơ đồ): nền trắng, chữ ở giữa; đường nối: cong, mũi tên một đầu
         if (kind === 'box') return { kind, w: 160, h: 56, color: '#2e86c1', sw: 1.8, dash: false, nofill: false, fill: '#ffffff', text: 'Ô chữ', tsize: 16, tcolor: '#111111', bold: false };
@@ -1613,7 +1613,7 @@
     } else if (o.type === 'minhhoa' || o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai' || o.type === 'maytinh') {
       // hình minh hoạ tiểu học (src/minhhoa.js), hình theo môn THCS – THPT (src/khtn.js), Tin học (src/tinhoc.js), Soạn bài SGK (src/soanbai.js): cùng một cách nhập
       const MH = o.type === 'maytinh' ? MayTinh : (o.type === 'soanbai' ? SoanBai : (o.type === 'tinhoc' ? TinHoc : (o.type === 'khtn' ? KhoaHoc : MinhHoa))), base = (o.type === 'khtn' || o.type === 'tinhoc' || o.type === 'soanbai' || o.type === 'maytinh') ? {} : { color: '#222222' };
-      const kinds = { __on: (k) => { Object.keys(o).forEach((key) => { if (!/^(id|type|x|y|grp)$/.test(key)) delete o[key]; }); Object.assign(o, { kind: k }, base, JSON.parse(JSON.stringify(MH.KINDS[k][1]))); } };
+      const kinds = { __on: (k) => { Object.keys(o).forEach((key) => { if (!/^(id|type|x|y|grp)$/.test(key)) delete o[key]; }); Object.assign(o, { kind: k }, base, MH === SoanBai ? mauThe(k) : JSON.parse(JSON.stringify(MH.KINDS[k][1]))); } };
       for (const k in MH.KINDS) if (o.type === 'minhhoa' || o.type === 'soanbai' || MH.MON[k] === MH.MON[o.kind]) kinds[k] = MH.KINDS[k][0];
       add(field('kind', 'Mẫu (chọn lại sẽ thay nội dung bên dưới)', 'sel', kinds));
       (MH.FIELDS[o.ve] || []).filter((f) => MH.fieldUse(o, f[0])).forEach((f) => {
@@ -1783,24 +1783,46 @@
     s.value = cu;
     if (!s.value && s.options.length) s.selectedIndex = 0;
   }
+  function chenHinh(k) {
+    const o = insert('dattinh', 'cong');
+    Object.assign(o, { kind: k, expr: '', size: 16 }, JSON.parse(JSON.stringify(HinhSGK.KINDS[k].md)));
+    renderObj(o); select(o.id); buildProps(); commit();
+  }
+  // nội dung mẫu của thẻ, khung đề mục: môn Tiểu học dùng bản riêng
+  function mauThe(k) {
+    return Object.assign(JSON.parse(JSON.stringify(SoanBai.KINDS[k][1])), monHien === 'tieuhoc' ? SoanBai.TIEUHOC[k] : null);
+  }
   // Tiểu học: hai ô Hình không gian, Hình phẳng chỉ liệt kê các hình học ở lớp 1 – 5
+  // xếp theo lớp: 'h:…' là hình ở src/hinhth.js, còn lại là mẫu có sẵn của Hình phẳng / Hình không gian
   const HINH_TH = {
-    solidKind: ['sp:k_hop', 'sp:k_lapphuong', 'sp:k_tru', 'sp:k_cau'],
-    planeKind: ['doan', 'goc', 'tamgiac', 'vuong', 'can', 'deu', 'chunhat', 'vuongh', 'binhhanh', 'thoi', 'hinhthang', 'duongtron'],
+    solidKind: [['Lớp 1 – 5', ['sp:k_hop', 'sp:k_lapphuong', 'sp:k_tru', 'sp:k_cau', 'h:th_hop']]],
+    planeKind: [
+      ['Lớp 1', ['h:th_coban', 'h:th_xephinh']],
+      ['Lớp 2', ['h:th_duong', 'h:th_gapkhuc', 'h:th_tugiac']],
+      ['Lớp 3', ['h:th_trungdiem', 'h:th_hinhtron', 'h:th_gocvuong', 'chunhat', 'vuongh', 'h:th_chuvi', 'h:th_dientich']],
+      ['Lớp 4', ['h:th_loaigoc', 'h:th_haiduong', 'binhhanh', 'thoi']],
+      ['Lớp 5', ['h:th_tamgiac', 'h:th_thang', 'h:th_tron']],
+    ],
   };
   const hinhNhom = {};
   function locHinh(m) {
     for (const id in HINH_TH) {
       const s = $('#' + id);
-      if (!s || !s.options.length && !hinhNhom[id]) continue;
+      if (!s || (!s.options.length && !hinhNhom[id])) continue;
       if (!hinhNhom[id]) {
-        const th = document.createElement('optgroup'); th.label = 'Hình ở Tiểu học';
         const all = [...s.querySelectorAll('option')];
-        HINH_TH[id].forEach((v) => { const op = all.find((x) => x.value === v); if (op) th.appendChild(op.cloneNode(true)); });
+        const th = HINH_TH[id].map(([ten, ds]) => {
+          const og = document.createElement('optgroup'); og.label = ten;
+          ds.forEach((v) => {
+            if (v.startsWith('h:')) { const op = document.createElement('option'); op.value = v; op.textContent = HinhSGK.KINDS[v.slice(2)].ten; og.appendChild(op); return; }
+            const op = all.find((x) => x.value === v); if (op) og.appendChild(op.cloneNode(true));
+          });
+          return og;
+        });
         hinhNhom[id] = { du: [...s.children], th };
       }
       const cu = s.value;
-      s.replaceChildren(...(m === 'tieuhoc' ? [hinhNhom[id].th] : hinhNhom[id].du));
+      s.replaceChildren(...(m === 'tieuhoc' ? hinhNhom[id].th : hinhNhom[id].du));
       s.value = cu;
       if (!s.value) s.selectedIndex = 0;
     }
@@ -1845,8 +1867,8 @@
     'ins-bbt': () => { insert('bbt'); commit(); },
     'ins-sign': () => { insert('sign'); commit(); },
     'ins-region': () => { insert('region'); commit(); },
-    'ins-solid': () => { const v = $('#solidKind').value; if (v.startsWith('sp:')) insert('space', v.slice(3)); else insert('solid', v); commit(); },
-    'ins-plane': () => { insert('plane', $('#planeKind').value); commit(); },
+    'ins-solid': () => { const v = $('#solidKind').value; if (v.startsWith('h:')) return chenHinh(v.slice(2)); if (v.startsWith('sp:')) insert('space', v.slice(3)); else insert('solid', v); commit(); },
+    'ins-plane': () => { const v = $('#planeKind').value; if (v.startsWith('h:')) return chenHinh(v.slice(2)); insert('plane', v); commit(); },
     // chèn hình theo kịch bản (khối mã ```toanviet AI trả về) — hình phẳng hoặc không gian
     'ins-kichban': () => openKichBan(),
     'ins-sym': () => { insert('sym', $('#symKind').value); commit(); },
@@ -1865,7 +1887,7 @@
         commit();
       }
     },
-    'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; if (v.startsWith('x:')) return CMD[v.slice(2)](); if (v.startsWith('h:')) { const o = insert('dattinh', 'cong'); Object.assign(o, { kind: v.slice(2), expr: '', size: 16 }, HinhSGK.KINDS[v.slice(2)].md); renderObj(o); select(o.id); buildProps(); commit(); return; } insert('soanbai', v); commit(); },
+    'ins-soanbai': () => { const v = $('#sbKind') ? $('#sbKind').value : 'khainiem'; if (v.startsWith('x:')) return CMD[v.slice(2)](); if (v.startsWith('h:')) return chenHinh(v.slice(2)); insert('soanbai', v); commit(); },
     'ins-sb-khainiem': () => { insert('soanbai', 'khainiem'); commit(); },
     'ins-sb-dinhly': () => { insert('soanbai', 'dinhly'); commit(); },
     'ins-sb-vidu': () => { insert('soanbai', 'vidu'); commit(); },

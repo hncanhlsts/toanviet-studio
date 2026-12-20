@@ -394,8 +394,8 @@
 
   await step('Hình và bảng theo chủ đề, ghi chú kích thước', async () => {
     const coTrongDs = new Set([...document.querySelectorAll('#sbKind option')].map((op) => op.value));
-    ok('mọi loại hình và bảng đều có trong danh sách', Object.keys(HinhSGK.KINDS).every((k) => coTrongDs.has('h:' + k)));
-    for (const k of Object.keys(HinhSGK.KINDS)) {
+    ok('mọi loại hình và bảng đều có trong danh sách', Object.keys(HinhSGK.KINDS).filter((k) => !HinhSGK.KINDS[k].lop).every((k) => coTrongDs.has('h:' + k)));
+    for (const k of Object.keys(HinhSGK.KINDS).filter((x) => !HinhSGK.KINDS[x].lop)) {
       __clear(); await w(60);
       document.getElementById('sbKind').value = 'h:' + k; document.querySelector('[data-cmd="ins-soanbai"]').click(); await w(220);
       const el = document.querySelector('.obj.sel');
@@ -437,11 +437,24 @@
     await chon('tieuhoc');
     ok('Tiểu học: không có soạn đề THPT, máy tính, ký hiệu, hình THCS – THPT', !hien('[data-cmd="exam"]') && !hien('[data-cmd="maytinh"]') && !hien('#symKind') && !ds().some((v) => /^[hx]:/.test(v)));
     const gt = (id) => [...document.querySelectorAll('#' + id + ' option')].map((o) => o.value);
-    ok('Tiểu học: hai ô hình chỉ có hình lớp 1–5', gt('solidKind').join() === 'sp:k_hop,sp:k_lapphuong,sp:k_tru,sp:k_cau' && gt('planeKind').length === 12 && !gt('planeKind').includes('noitiep'), gt('solidKind').join() + ' | ' + gt('planeKind').join());
+    ok('Tiểu học: hai ô hình chỉ có hình lớp 1–5', gt('solidKind').join() === 'sp:k_hop,sp:k_lapphuong,sp:k_tru,sp:k_cau,h:th_hop' && Object.keys(HinhTH).every((k) => gt(HinhTH[k].khoi ? 'solidKind' : 'planeKind').includes('h:' + k)) && !gt('planeKind').includes('noitiep'), gt('solidKind').join() + ' | ' + gt('planeKind').join());
     for (const [id, cmd] of [['solidKind', 'ins-solid'], ['planeKind', 'ins-plane']]) for (const v of gt(id)) {
       __clear(); await w(50); document.getElementById(id).value = v; __run(cmd); await w(220);
       const el = document.querySelector('.obj.sel');
       ok('Tiểu học chèn ' + v, !!el && !el.querySelector('.empty') && el.querySelector('svg').innerHTML.length > 60);
+    }
+    // mọi lựa chọn của từng hình đều vẽ được
+    for (const k in HinhTH) for (const f of HinhTH[k].o.filter((x) => x[2] === 'sel')) for (const v of Object.keys(f[3].opts)) {
+      const md = Object.assign({ kind: k }, HinhTH[k].md, { [f[0]]: v, ketqua: true });
+      if (k === 'th_chuvi') md.canh = { chunhat: '6; 4', vuong: '5', tamgiac: '3; 4; 5', tugiac: '3; 4; 5; 6' }[v];
+      let loi = '';
+      try { if (!HinhSGK.render(md).svg) loi = 'trống'; } catch (e) { loi = e.message; }
+      ok(k + ' ' + f[0] + ' = ' + v, !loi, loi);
+    }
+    for (const k in SoanBai.TIEUHOC) {
+      __clear(); await w(50); document.getElementById('sbKind').value = k; __run('ins-soanbai'); await w(220);
+      const b = document.querySelector('.obj.sel .sb-body');
+      if (b) ok('khung Tiểu học ' + k + ': nội dung nằm trọn', b.scrollHeight <= b.clientHeight + 2 && !/phương trình/i.test(b.textContent), b.scrollHeight + ' > ' + b.clientHeight);
     }
     await chon('toan');
     ok('Toán: hai ô hình đủ lại', document.querySelectorAll('#solidKind option').length > 30 && document.querySelectorAll('#planeKind option').length > 40);

@@ -106,6 +106,28 @@
     }],
   ];
 
+  // nội dung mẫu thay cho bản cấp trên khi chèn ở môn Tiểu học
+  const TIEUHOC = {
+    sgkmuc: { tieuDe: 'Khám phá' },
+    sgkkhung: { tieuDe: 'Gộp hai nhóm đồ vật', noiDung: 'Mai có 8 cái kẹo, Nam có 5 cái kẹo.\nHĐ1 Lấy que tính thay cho số kẹo của mỗi bạn.\nHĐ2 Gộp lại rồi đếm: $8 + 5 = ?$', h: 165 },
+    khainiem: { tieuDe: 'Ghi nhớ', noiDung: 'Trung điểm của đoạn thẳng là điểm ở giữa và chia đoạn thẳng thành hai phần bằng nhau.' },
+    dinhly: { tieuDe: 'Tính chất', so: '', noiDung: 'Đổi chỗ các số hạng trong một tổng thì tổng không đổi:\n$$a + b = b + a$$', chuyi: 'Ví dụ: $3 + 5 = 5 + 3$.' },
+    quytac: { h: 195, noiDung: 'Muốn tính diện tích hình chữ nhật, ta lấy chiều dài nhân với chiều rộng:\n$$S = a \\times b$$', chuyi: 'Chiều dài và chiều rộng phải cùng đơn vị đo.' },
+    ghinho: { noiDung: 'Biểu thức có cộng, trừ, nhân, chia: làm nhân, chia trước; cộng, trừ sau.', chuyi: 'Có dấu ngoặc thì làm trong ngoặc trước.' },
+    phuongphap: { tieuDe: 'Các bước giải', noiDung: 'Bước 1: Đọc đề, tóm tắt bài toán.\nBước 2: Tìm phép tính phù hợp.\nBước 3: Viết bài giải và đáp số.', chuyi: 'Nhớ ghi đơn vị.' },
+    khtenbai: { so: '25', tieuDe: 'Điểm, đoạn thẳng, đường thẳng' },
+    khbaivong: { so: '7', tieuDe: 'Phép cộng qua 10 trong phạm vi 20' },
+    khmuctieu: { tieuDe: 'Từ cần nhớ|Em học được gì', noiDung: '• Điểm\n• Đoạn thẳng', chuyi: '• Nhận biết điểm, đoạn thẳng.\n• Đọc tên đoạn thẳng.' },
+    khvidu: { noiDung: 'Lan có 15 quyển vở, mẹ cho thêm 7 quyển. Hỏi Lan có bao nhiêu quyển vở?\nGiải\nSố quyển vở Lan có là:\n$15 + 7 = 22$ (quyển)\nĐáp số: 22 quyển vở.', h: 200 },
+    khquytac: { noiDung: 'Muốn tính chu vi hình vuông, ta lấy độ dài một cạnh nhân với 4.' },
+    khkienthuc: { noiDung: 'Một giờ có 60 phút. Một ngày có 24 giờ.' },
+    khbaitoan: { noiDung: 'Một sợi dây dài 36 cm được cắt thành 4 đoạn bằng nhau. Hỏi mỗi đoạn dài bao nhiêu xăng-ti-mét?' },
+    khtinhchat: { tieuDe: 'Em cần nhớ', noiDung: 'Số nào cộng với 0 cũng bằng chính số đó.\nSố nào nhân với 1 cũng bằng chính số đó.\nSố nào nhân với 0 cũng bằng 0.' },
+    khbongbong: { noiDung: 'Theo bạn, làm thế nào để tính nhẩm $9 + 6$ thật nhanh?' },
+    khhoi: { noiDung: 'Em thấy đồ vật nào có dạng hình tròn?' },
+    khtranhluan: { tieuDe: 'Thử thách nhỏ', noiDung: 'Dùng 6 que tính, em xếp được mấy hình tam giác bằng nhau?' },
+    khbaitap: { noiDung: '1. Tính nhẩm: $7 + 8$\n2. Tính: $43 + 29$\n3. Tính: $62 - 27$\n4. Đặt tính: $25 + 46$' },
+  };
   const KINDS = {}, MON = {};
   GROUPS.forEach((g) => {
     for (const k in g[2]) {
@@ -445,5 +467,6 @@
     fieldUse,
     fieldLabel,
     coNoiDung,
+    TIEUHOC,
   };
 })(typeof window !== 'undefined' ? window : global);

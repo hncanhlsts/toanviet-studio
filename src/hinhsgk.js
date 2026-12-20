@@ -951,7 +951,7 @@
     if (o.chuthich) { r.labels.push({ x: r.w / 2, y: r.h + 8, text: String(o.chuthich), size: (+o.size || 16) - 3, color: o.color || '#111111' }); r.h += 20; }
     return r;
   }
-  const api = { KINDS, render };
+  const api = { KINDS, render, Ve, F, num };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.HinhSGK = api;
 })(typeof window !== 'undefined' ? window : globalThis);
